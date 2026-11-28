@@ -1,0 +1,1 @@
+{"description":"Rex影视模块｜动漫共和国（明文试验版，drpy2 规则移植）","icon":"","logo":"","name":"dmghg","title":"动漫共和国","widgets":[{"author":"dmghg","description":"明文试验版","icon":"","id":"rex.dmghg","requiredVersion":"0.0.1","title":"动漫共和国","url":"https://raw.githubusercontent.com/q1azq1a/catpaw/main/dmghg.rex.js","version":"1.0.0"}]}

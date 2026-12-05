@@ -21,10 +21,10 @@ var SORT_OPTIONS = [
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.1.8",
+    version: "2.1.9",
     requiredVersion: "0.0.7",
     contentType: "video",
-    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
+    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（诊断版）",
     author: "dmghg",
     modules: [
         // 今日更新放首页首位: 全部频道今日 0-24 点更新合并成一个列表 (含已过时刻的, 如凌晨 01:00 更新的番),
@@ -646,14 +646,56 @@ async function searchPage(key, page) {
         return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT}, 10);
     }
 }
+// ===== 诊断标记 (v2.1.9 临时, 根因定位后移除) =====
+// 真机症状: 模块内搜索正常, Rex 主页聚合搜索全空 (其他模块正常, 删重加无效)。
+// 用 TMDB 型标记条目 (主页聚合必然接受) 切分三种可能:
+//   标记A: keyword 为空时返回 -> 聚合调用了本模块, 但 keyword 丢失/未注入;
+//   标记B: keyword 非空时追加在正常结果之后 -> 聚合调用了且 keyword 正常;
+//     主页只见 B 不见正常条目 = 聚合丢弃了我们的 url 条目; 年番+B 都见 = 已修复;
+//   两者都不见 = 聚合未调用本模块 (分发/声明问题)。
+// 标记只出现在 search 返回中, 不影响列表/详情/播放。
+function diagMarkerA(params, reason) {
+    var keys;
+    if (params && typeof params === "object") {
+        var ks = [];
+        for (var k in params) ks.push(k);
+        keys = ks.length ? ks.join(",") : "(无键)";
+    } else {
+        keys = "(params类型:" + (params == null ? "null" : typeof params) + ")";
+    }
+    return {
+        id: 550,
+        type: "tmdb",
+        mediaType: "movie",
+        title: "动漫共和国诊断A：keyword为空",
+        subtitle: "params键: " + keys + " | " + reason,
+        description: "诊断标记A: 聚合调用了动漫共和国搜索, 但关键词为空。params键: " + keys + " | " + reason
+    };
+}
+function diagMarkerB(keyword, n) {
+    return {
+        id: 603,
+        type: "tmdb",
+        mediaType: "movie",
+        title: "动漫共和国诊断B：已返回" + n + "条（关键词：" + keyword + "）",
+        subtitle: "关键词: " + keyword + " | 正常结果 " + n + " 条",
+        description: "诊断标记B: 聚合调用了动漫共和国搜索且关键词正常, 本模块返回了 " + n + " 条正常结果。关键词: " + keyword
+    };
+}
 async function search(params) {
-    var keyword = extractKeyword(params);
-    if (!keyword) return [];
-    var kwNorm = normTitle(keyword);
-    if (!kwNorm) return [];
     // 页码: 缺失/0/负数/非数字一律按第 1 页; 第 1 页已合并全部结果, page>1 返回 [] 防翻页重复
     var pageNum = Math.floor(Number(params && params.page));
     if (!isFinite(pageNum) || pageNum < 1) pageNum = 1;
+    var keyword = extractKeyword(params);
+    if (!keyword) {
+        searchDebugLog("(空)", pageNum, 0);
+        return [diagMarkerA(params, "keyword为空")];
+    }
+    var kwNorm = normTitle(keyword);
+    if (!kwNorm) {
+        searchDebugLog(keyword, pageNum, 0);
+        return [diagMarkerA(params, "keyword归一化后为空")];
+    }
     if (pageNum > 1) return [];
     // 关键词变体: 原词 -> 去空格 -> 最长词元 (上游对空格敏感, 变体只在前一变体零结果时启用)
     var variants = [keyword];
@@ -734,6 +776,8 @@ async function search(params) {
     });
     var result = finalPool.slice(0, SEARCH_MAX_RESULTS).map(function (p) { return mapItem(p.o); }).filter(Boolean);
     searchDebugLog(keyword, pageNum, result.length);
+    // 诊断标记B (v2.1.9 临时): 追加在正常结果之后, N 为正常结果数
+    result.push(diagMarkerB(keyword, result.length));
     return result;
 }
 // 诊断日志: 仅在 Rex 打开 JS 调试日志时可见 (指南: App 默认不记录 console 输出)。

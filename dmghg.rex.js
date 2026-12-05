@@ -21,7 +21,7 @@ var SORT_OPTIONS = [
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.1.9",
+    version: "2.2.0",
     requiredVersion: "0.0.7",
     contentType: "video",
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（诊断版）",
@@ -84,19 +84,20 @@ var WidgetMetadata = {
             ]
         }
     ],
-    // 搜索入口按官方契约: 须带 id "search" (主页聚合按此识别, 缺失时主页搜索整体不调用本模块);
-    // params 只声明 page —— 关键词由 App 注入 params.keyword, 若把 keyword 声明为 input 参数,
-    // Rex 的保存参数/默认值会覆盖 App 注入的关键词 (含空字符串), 导致主页搜索全部返回空。
-    // functionName 与指南示例一致取 "search"; type 显式写 "video" (指南: 普通媒体列表用 video,
-    // 也是缺省值, 显式声明无害且避免主页聚合按 type 过滤时误判)。
-    // cacheDuration 取 60: 主页聚合若缓存过旧版的空结果, 短缓存可尽快失效。
+    // 搜索入口声明与官方指南搜索示例对齐 (只有 id/title/functionName/params, 不带 type/cacheDuration):
+    // v2.2.0 三项合并修复主页聚合搜不到 (用户删掉同源复思模块后仍搜不到, 排除跨模块去重;
+    // 剩余最可能是聚合只认 TMDB 型条目且做关键词相关性过滤, url 型条目与无关标题的旧诊断标记
+    // 都被过滤): (1) search 条目 TMDB 型优先 (见搜索节 TMDB 解析); (2) params 声明 keyword
+    // 输入参数, 覆盖聚合按声明参数注入关键词的可能 (keyword 不设 placeholders/默认值, 防示例值
+    // 或默认空值干扰注入; 已知风险: 模块页搜过的值可能被 Rex 保存并覆盖主页注入值, 观察点是
+    // 主页搜出旧关键词结果, 提取逻辑的多别名+空值防御可防空字符串覆盖); (3) 诊断标记改
+    // url 型且标题含关键词 (见诊断条目节)。
     search: {
         id: "search",
         title: "搜索",
         functionName: "search",
-        type: "video",
-        cacheDuration: 60,
         params: [
+            {name: "keyword", title: "关键词", type: "input"},
             {name: "page", title: "页码", type: "page"}
         ]
     }
@@ -571,13 +572,21 @@ async function loadList(params) {
 // v2.1.8 加固 (主页聚合特有静默丢弃防御): 函数名与指南示例一致 (search); 关键词多别名+嵌套+
 // URL 解码+未知字符串字段兜底提取; 全链路软超时 (预算内分段推进, 超时返回已有结果, 永不抛错);
 // 返回条数封顶 30, 避免大结果集拖慢聚合。
+// v2.2.0: 结果条目 TMDB 型优先 (见 TMDB 解析节), 诊断标记改 url 型标题含关键词的诊断条目。
 var SEARCH_LIMIT = 40;
 var SEARCH_MAX_PAGES = 4;
 var SEARCH_MAX_RESULTS = 30;
 var SEARCH_BUDGET_MS = 4000;
-// 归一化: 去空白与标点后比较, 使「凡人修仙传」能前缀匹配「凡人修仙传 年番」
+// 归一化: 去空白与标点、繁体折简体后比较, 使「凡人修仙传」能前缀匹配「凡人修仙传 年番」,
+// TMDB 繁体名 (如海賊王/凡人修仙傳) 也能与简体标题对齐。折叠表只收动漫标题高频繁体字。
+var TRAD2SIMP = {};
+(function () {
+    var trad = "東賊傳復龍戰術師劍靈樂機動畫國萬雙門開關進遠運邊達選遺鄉鐵銀銅鏡長間隊險隱雜離難雲電霧靜響頂順須預領風飛飯館馬驅騎驗髮鬥鳥鳴鷹麗麥黃點齊齒龜俠獵獸醫藥衛裝製複規視覺覽話語說誰調談請論諸諾謀謂謎謝證識譯議護變讓豐貝負財貨質購賞賢賣賜賴趨跡躍車軍軒輕較載輔輝輻輸轟辯農迴週遊過遙遜遞鄰鄭醜釋鑄鑽閉閒閣閱闖闢陞陳陽際隸隻雞";
+    var simp = "东贼传复龙战术师剑灵乐机动画国万双门开关进远运边达选遗乡铁银铜镜长间队险隐杂离难云电雾静响顶顺须预领风飞饭馆马驱骑验发斗鸟鸣鹰丽麦黄点齐齿龟侠猎兽医药卫装制复规视觉览话语说谁调谈请论诸诺谋谓谜谢证识译议护变让丰贝负财货质购赏贤卖赐赖趋迹跃车军轩轻较载辅辉辐输轰辩农回周游过遥逊递邻郑丑释铸钻闭闲阁阅闯辟升陈阳际隶只鸡";
+    for (var i = 0; i < trad.length && i < simp.length; i++) TRAD2SIMP[trad.charAt(i)] = simp.charAt(i);
+})();
 function normTitle(s) {
-    return String(s == null ? "" : s).replace(/[\s·：:（）()【】\[\]《》「」『』・\-—_~～!！?？,，.。/、|｜"'’‘“”]/g, "").toLowerCase();
+    return String(s == null ? "" : s).replace(/[\s·：:（）()【】\[\]《》「」『』・\-—_~～!！?？,，.。/、|｜"'’‘“”]/g, "").replace(/./g, function (c) { return TRAD2SIMP[c] || c; }).toLowerCase();
 }
 // 是否连载中 (isend 字段恒为 0 不可用, 以 continu 排期文本判定)
 function isAiring(o) {
@@ -646,40 +655,131 @@ async function searchPage(key, page) {
         return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT}, 10);
     }
 }
-// ===== 诊断标记 (v2.1.9 临时, 根因定位后移除) =====
-// 真机症状: 模块内搜索正常, Rex 主页聚合搜索全空 (其他模块正常, 删重加无效)。
-// 用 TMDB 型标记条目 (主页聚合必然接受) 切分三种可能:
-//   标记A: keyword 为空时返回 -> 聚合调用了本模块, 但 keyword 丢失/未注入;
-//   标记B: keyword 非空时追加在正常结果之后 -> 聚合调用了且 keyword 正常;
-//     主页只见 B 不见正常条目 = 聚合丢弃了我们的 url 条目; 年番+B 都见 = 已修复;
-//   两者都不见 = 聚合未调用本模块 (分发/声明问题)。
-// 标记只出现在 search 返回中, 不影响列表/详情/播放。
-function diagMarkerA(params, reason) {
-    var keys;
+// ===== 搜索条目 TMDB 型解析 (v2.2.0) =====
+// 主页聚合大概率只认 TMDB 型条目 (url 型被忽略) 并按 TMDB id 跨模块合并, 且对条目做关键词
+// 相关性过滤。命中 TMDB 的条目返回 type:"tmdb" + 数字 id 并保留 link: Rex 打开 TMDB 详情时
+// 会调 loadDetail(link) 把我们的分集合并进详情页 (指南详情节), 播放资源则走 loadResource
+// 的 TMDB 上下文路径。未命中/超时/失败降级 url 型 (模块内搜索仍可达)。
+function tmdbAvailable() {
+    return typeof Widget !== "undefined" && Widget && Widget.tmdb && typeof Widget.tmdb.get === "function";
+}
+function storageAvailable() {
+    return typeof Widget !== "undefined" && Widget && Widget.storage && typeof Widget.storage.get === "function" && typeof Widget.storage.set === "function";
+}
+// TMDB 查询词: 标题去后缀 (年番/第X季/剧场版等) 与空格, 如「凡人修仙传 年番」->「凡人修仙传」
+function stripTitleSuffix(title) {
+    var t = String(title || "").trim();
+    for (var i = 0; i < 3; i++) {
+        var nt = t.replace(/\s*第[0-9一二三四五六七八九十百零]+[季部篇章]\s*$/, "")
+                  .replace(/\s*(年番|剧场版|特别篇|总集篇|最终季|OVA|SP)\s*$/i, "")
+                  .trim();
+        if (nt === t) break;
+        t = nt;
+    }
+    var q = t.replace(/\s+/g, "");
+    return q || String(title || "").replace(/\s+/g, "");
+}
+// TMDB 名称匹配分级: 0 归一化完全相等 / 1 任一方向前缀 (短边至少 2 字, 防短词误配) / 9 不命中
+function tmdbNameTier(nameNorm, strippedNorm) {
+    if (!nameNorm || !strippedNorm) return 9;
+    if (nameNorm === strippedNorm) return 0;
+    var shorter = Math.min(nameNorm.length, strippedNorm.length);
+    if (shorter >= 2 && (nameNorm.indexOf(strippedNorm) === 0 || strippedNorm.indexOf(nameNorm) === 0)) return 1;
+    return 9;
+}
+function pickTmdbMatch(results, strippedNorm) {
+    var best = null;
+    (results || []).slice(0, 5).forEach(function (r, idx) {
+        if (!r || !(Number(r.id) > 0)) return;
+        var tier = Math.min(tmdbNameTier(normTitle(r.name), strippedNorm), tmdbNameTier(normTitle(r.original_name), strippedNorm));
+        if (tier > 1) return;
+        if (!best || tier < best.tier) best = {r: r, tier: tier, idx: idx};
+    });
+    return best ? best.r : null;
+}
+// 解析一个查询词的 TMDB 条目: search/tv 名称匹配优先; 名称对不上时查前两个候选的替代标题
+// (如海贼王之于航海王、东京复仇者之于 Tokyo Revengers)。任何失败返回 null。
+async function resolveTmdb(query) {
+    if (!tmdbAvailable() || !query) return null;
+    var strippedNorm = normTitle(query);
+    if (strippedNorm.length < 2) return null;
+    var body = await Widget.tmdb.get("search/tv", {params: {query: query, page: 1, language: "zh-CN"}});
+    var results = (body && Array.isArray(body.results)) ? body.results : [];
+    var hit = pickTmdbMatch(results, strippedNorm);
+    if (hit) return hit;
+    var cands = results.filter(function (r) { return r && Number(r.id) > 0; }).slice(0, 2);
+    for (var i = 0; i < cands.length; i++) {
+        try {
+            var alt = await Widget.tmdb.get("tv/" + cands[i].id + "/alternative_titles", {params: {}});
+            var titles = (alt && Array.isArray(alt.results)) ? alt.results : [];
+            for (var j = 0; j < titles.length; j++) {
+                if (tmdbNameTier(normTitle(titles[j] && titles[j].title), strippedNorm) <= 1) return cands[i];
+            }
+        } catch (e) {}
+    }
+    return null;
+}
+function buildTmdbItem(base, m) {
+    var item = {
+        id: Number(m.id),
+        type: "tmdb",
+        mediaType: "tv",
+        title: base.title,
+        link: base.link
+    };
+    if (base.subtitle) item.subtitle = base.subtitle;
+    var poster = String(m.poster_path || "").trim();
+    if (poster) item.posterPath = poster;
+    else if (base.coverUrl) item.coverUrl = base.coverUrl;
+    var air = String(m.first_air_date || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(air)) item.releaseDate = air;
+    if (typeof m.vote_average === "number" && m.vote_average > 0) item.rating = m.vote_average;
+    var desc = stripHtml(m.overview);
+    if (desc) item.description = desc.length > 300 ? desc.slice(0, 300) : desc;
+    else if (base.description) item.description = base.description;
+    if (base.genreTitle) item.genreTitle = base.genreTitle;
+    return item;
+}
+function withTimeoutMs(p, ms) {
+    if (typeof setTimeout !== "function" || !(ms > 0)) return Promise.resolve(null);
+    return Promise.race([p, new Promise(function (resolve) { setTimeout(function () { resolve(null); }, ms); })]);
+}
+// ===== 诊断条目 (v2.2.0) =====
+// 旧 TMDB 型标记 A/B (搏击俱乐部/黑客帝国) 标题与关键词无关, 会被主页聚合的相关性过滤掉,
+// 且可能被 TMDB id 去重, 测不出东西。改为 url 型条目且标题含关键词:
+//   年番 TMDB 卡出现 = 修复; 只有诊断条目 = url 型能过聚合, 问题在 TMDB 解析;
+//   什么都没有 = 聚合未调用 (再查声明/contentType 方向)。
+// 诊断条目只出现在 search 返回中, 不影响列表/详情/播放; link 复用首条正常结果的 link
+// (点开即首条详情), 无结果时用哑 link dmghg:0 (loadDetail 返回 [])。
+function diagParamsKeys(params) {
     if (params && typeof params === "object") {
         var ks = [];
         for (var k in params) ks.push(k);
-        keys = ks.length ? ks.join(",") : "(无键)";
-    } else {
-        keys = "(params类型:" + (params == null ? "null" : typeof params) + ")";
+        return ks.length ? ks.join(",") : "(无键)";
     }
+    return "(params类型:" + (params == null ? "null" : typeof params) + ")";
+}
+function diagItemEmpty(params, reason) {
+    var keys = diagParamsKeys(params);
     return {
-        id: 550,
-        type: "tmdb",
-        mediaType: "movie",
-        title: "动漫共和国诊断A：keyword为空",
+        id: "dmghg_diag",
+        type: "url",
+        mediaType: "tv",
+        title: "动漫共和国诊断：keyword为空",
         subtitle: "params键: " + keys + " | " + reason,
-        description: "诊断标记A: 聚合调用了动漫共和国搜索, 但关键词为空。params键: " + keys + " | " + reason
+        link: "dmghg:0",
+        description: "诊断条目: 聚合调用了动漫共和国搜索, 但关键词为空。params键: " + keys + " | " + reason
     };
 }
-function diagMarkerB(keyword, n) {
+function diagItemResults(keyword, n, m, firstLink) {
     return {
-        id: 603,
-        type: "tmdb",
-        mediaType: "movie",
-        title: "动漫共和国诊断B：已返回" + n + "条（关键词：" + keyword + "）",
-        subtitle: "关键词: " + keyword + " | 正常结果 " + n + " 条",
-        description: "诊断标记B: 聚合调用了动漫共和国搜索且关键词正常, 本模块返回了 " + n + " 条正常结果。关键词: " + keyword
+        id: "dmghg_diag",
+        type: "url",
+        mediaType: "tv",
+        title: keyword + " 动漫共和国诊断",
+        subtitle: "正常结果 " + n + " 条 · TMDB型 " + m + " 条",
+        link: firstLink || "dmghg:0",
+        description: "诊断条目: 聚合调用了动漫共和国搜索, 关键词「" + keyword + "」返回正常结果 " + n + " 条, 其中 TMDB 型 " + m + " 条。"
     };
 }
 async function search(params) {
@@ -689,12 +789,12 @@ async function search(params) {
     var keyword = extractKeyword(params);
     if (!keyword) {
         searchDebugLog("(空)", pageNum, 0);
-        return [diagMarkerA(params, "keyword为空")];
+        return [diagItemEmpty(params, "keyword为空")];
     }
     var kwNorm = normTitle(keyword);
     if (!kwNorm) {
         searchDebugLog(keyword, pageNum, 0);
-        return [diagMarkerA(params, "keyword归一化后为空")];
+        return [diagItemEmpty(params, "keyword归一化后为空")];
     }
     if (pageNum > 1) return [];
     // 关键词变体: 原词 -> 去空格 -> 最长词元 (上游对空格敏感, 变体只在前一变体零结果时启用)
@@ -774,10 +874,29 @@ async function search(params) {
         if (aa !== bb) return aa - bb;
         return a.idx - b.idx;
     });
-    var result = finalPool.slice(0, SEARCH_MAX_RESULTS).map(function (p) { return mapItem(p.o); }).filter(Boolean);
+    var entries = finalPool.slice(0, SEARCH_MAX_RESULTS).map(function (p) {
+        var base = mapItem(p.o);
+        return base ? {o: p.o, base: base, q: stripTitleSuffix(p.o.name)} : null;
+    }).filter(Boolean);
+    // TMDB 解析: 按查询词去重并行, 受剩余软超时预算约束; 超时/失败降级 url 型
+    var tmdbMatches = {};
+    var remainMs = deadline - Date.now();
+    if (entries.length && remainMs > 300 && tmdbAvailable() && typeof setTimeout === "function") {
+        var seenQ = {}, queries = [];
+        entries.forEach(function (e) { if (e.q && !seenQ[e.q]) { seenQ[e.q] = 1; queries.push(e.q); } });
+        await Promise.all(queries.map(function (q) {
+            return withTimeoutMs(resolveTmdb(q).catch(function () { return null; }), remainMs).then(function (m) { tmdbMatches[q] = m; });
+        }));
+    }
+    var tmdbCount = 0;
+    var result = entries.map(function (e) {
+        var m = tmdbMatches[e.q];
+        if (m) { tmdbCount++; return buildTmdbItem(e.base, m); }
+        return e.base;
+    });
     searchDebugLog(keyword, pageNum, result.length);
-    // 诊断标记B (v2.1.9 临时): 追加在正常结果之后, N 为正常结果数
-    result.push(diagMarkerB(keyword, result.length));
+    // 诊断条目 (v2.2.0): url 型追加在正常结果之后, 标题含关键词过相关性过滤
+    result.push(diagItemResults(keyword, result.length, tmdbCount, result.length ? result[0].link : ""));
     return result;
 }
 // 诊断日志: 仅在 Rex 打开 JS 调试日志时可见 (指南: App 默认不记录 console 输出)。
@@ -1000,37 +1119,42 @@ async function loadToday(params) {
 }
 
 // ===== 详情 =====
-async function loadDetail(link) {
-    var m = String(link || "").match(/dmghg:(\d+)/) || String(link || "").match(/(\d+)/);
-    var id = m ? m[1] : "";
-    if (!id) throw new Error("详情 ID 无效");
-    var s = await apiGet("/pc/video/detail", {id: id});
-    if (!s || !s.id) return [];
-    var byName = {};
-    var episodeItems = [];
-    (Array.isArray(s.parts) ? s.parts : []).forEach(function (u) {
+// 从上游 detail 的 parts 构建分集表: 按集名去重 (同名集出现在多个 play 组时合并组),
+// 每集含解析集号、原始 part 字符串与含该集的 play 组。loadDetail 与 loadResource 的
+// TMDB 上下文路径共用。
+function buildEpisodes(detail) {
+    var byName = {}, eps = [];
+    (detail && Array.isArray(detail.parts) ? detail.parts : []).forEach(function (u) {
         if (!u || !u.play || !Array.isArray(u.part)) return;
         var gname = cleanText(u.play_zh || u.play);
         u.part.forEach(function (l) {
             if (typeof l !== "string" || !l.trim()) return;
             var name = cleanText(l);
             if (!byName[name]) {
-                byName[name] = {part: l, groups: []};
-                episodeItems.push({
-                    id: "dmghg_" + id + "-" + episodeItems.length,
-                    type: "url",
-                    title: name,
-                    episode: parseEpisodeNumber(name, episodeItems.length + 1),
-                    link: ""
-                });
+                byName[name] = {name: name, part: l, episode: parseEpisodeNumber(name, eps.length + 1), groups: []};
+                eps.push(byName[name]);
             }
-            byName[name].groups.push({p: String(u.play), n: gname});
+            byName[name].groups.push({play: String(u.play), name: gname});
         });
     });
+    return eps;
+}
+async function loadDetail(link) {
+    var m = String(link || "").match(/dmghg:(\d+)/) || String(link || "").match(/(\d+)/);
+    var id = m ? m[1] : "";
+    if (!id) throw new Error("详情 ID 无效");
+    if (id === "0") return []; // 诊断条目哑 link
+    var s = await apiGet("/pc/video/detail", {id: id});
+    if (!s || !s.id) return [];
     // 把含该集的 play 组编码进 link, loadResource 可免去重复拉 detail (旧 link 无 g 时回退拉 detail)
-    episodeItems.forEach(function (ep) {
-        var rec = byName[ep.title];
-        ep.link = "dmghgplay:" + b64UrlEncodeUtf8(JSON.stringify({id: id, part: rec.part, g: rec.groups}));
+    var episodeItems = buildEpisodes(s).map(function (ep, i) {
+        return {
+            id: "dmghg_" + id + "-" + i,
+            type: "url",
+            title: ep.name,
+            episode: ep.episode,
+            link: "dmghgplay:" + b64UrlEncodeUtf8(JSON.stringify({id: id, part: ep.part, g: ep.groups.map(function (g) { return {p: g.play, n: g.name}; })}))
+        };
     });
     // 分集倒序: 最新集排第一 (Rex 详情按数组顺序展示, 点开即最新集);
     // episode 保持真实集号不变 (连播按集号递进); 同集号按上游原序靠后者优先; 只有 1 集时顺序不变
@@ -1190,33 +1314,25 @@ async function rankLines(lines) {
     scored.sort(function (a, b) { return (a.rank - b.rank) || (a.idx - b.idx); });
     return scored.map(function (s) { return s.line; });
 }
-async function loadResource(params) {
-    params = params || {};
-    var link = String(params.link || params.url || "");
-    if (link.indexOf("dmghgplay:") !== 0) throw new Error("播放链接无效");
-    var obj = JSON.parse(b64UrlDecodeToUtf8(link.slice(10)));
-    if (!/^\d+$/.test(String(obj.id)) || typeof obj.part !== "string" || !obj.part) {
-        throw new Error("播放链接无效, 请重新打开详情");
+// 线路解析共用: 给定 dmghg id + part (+可选 groups, 缺失时拉 detail 枚举含该 part 的组),
+// 各组 play 请求与组内线路解析全部并行, 去重后排序。无线路时抛错 (dmghgplay 路径保留抛错;
+// TMDB 路径由调用方捕获转 [])。
+function groupsForPart(detail, part) {
+    return (detail && Array.isArray(detail.parts) ? detail.parts : []).filter(function (u) {
+        return u && u.play && Array.isArray(u.part) && u.part.indexOf(part) >= 0;
+    }).map(function (u) { return {play: String(u.play), name: cleanText(u.play_zh || u.play)}; });
+}
+async function resolveLines(id, part, groups) {
+    var gs = groups;
+    if (!gs || !gs.length) {
+        var detail = await apiGet("/pc/video/detail", {id: id});
+        gs = groupsForPart(detail, part);
     }
-    // 新 link 自带含该集的 play 组 (g), 免拉 detail; 旧 link 无 g 时回退拉 detail 枚举组
-    var groups = [];
-    if (Array.isArray(obj.g) && obj.g.length) {
-        groups = obj.g.filter(function (g) { return g && g.p; }).map(function (g) {
-            return {play: String(g.p), name: cleanText(g.n || g.p)};
-        });
-    }
-    if (!groups.length) {
-        var detail = await apiGet("/pc/video/detail", {id: obj.id});
-        groups = (detail && Array.isArray(detail.parts) ? detail.parts : []).filter(function (u) {
-            return u && u.play && Array.isArray(u.part) && u.part.indexOf(obj.part) >= 0;
-        }).map(function (u) { return {play: String(u.play), name: cleanText(u.play_zh || u.play)}; });
-    }
-    if (!groups.length) throw new Error("此剧集暂无可用线路");
-    // 各组 play 请求与组内线路解析全部并行 (原串行链在多组/多线时逐段累加往返耗时)
+    if (!gs.length) throw new Error("此剧集暂无可用线路");
     var lastErr = null;
-    var perGroup = await Promise.all(groups.map(async function (group) {
+    var perGroup = await Promise.all(gs.map(async function (group) {
         try {
-            var lines = await apiGet("/pc/video/play", {id: obj.id, play: group.play, part: obj.part});
+            var lines = await apiGet("/pc/video/play", {id: id, play: group.play, part: part});
             var perLine = await Promise.all((Array.isArray(lines) ? lines : []).map(function (ln) {
                 return resolvePlayLine(ln, group.name).catch(function (e) { if (!lastErr) lastErr = e; return []; });
             }));
@@ -1228,4 +1344,140 @@ async function loadResource(params) {
     out.forEach(function (x) { if (x && x.url && !seen[x.url]) { seen[x.url] = 1; uniq.push(x); } });
     if (!uniq.length) throw lastErr || new Error("此剧集暂无可用线路");
     return await rankLines(uniq);
+}
+// ===== TMDB 上下文映射 (v2.2.0 主修) =====
+// Rex 在 TMDB 详情页列出播放资源时调用 loadResource 并传入上下文 (id/type/seriesName/
+// episodeName/tmdbId/season/episode/link/airDate/runtime), link 不是 dmghgplay:。
+// 旧实现对非 dmghgplay link 直接抛错, 动漫共和国永远不出现在 TMDB 详情的播放资源里
+// (用户主页能搜到 TMDB 卡片并打开详情, 但播放资源只有其他源)。映射流程:
+// 剧名 -> 上游搜索归一化匹配 -> dmghg 条目 -> 季集映射 -> resolveLines。
+// 任何未命中/异常返回 [] (资源入口抛错可能被 App 标记模块异常)。
+function epCountOf(o) {
+    var m = String((o && o.continu) || "").match(/^(\d+)/);
+    return m ? Number(m[1]) : 0;
+}
+// 在上游搜索结果里按归一化分级挑条目: 完全相等>前缀>包含, 同级连载中优先、集数多优先
+function pickDmghgEntry(items, seriesNorm) {
+    var best = null;
+    (items || []).forEach(function (o, idx) {
+        if (!o || o.id == null || String(o.id) === "" || !o.name) return;
+        var tier = matchTier(normTitle(o.name), seriesNorm);
+        if (tier > 2) return;
+        var cand = {o: o, tier: tier, airing: isAiring(o) ? 0 : 1, eps: epCountOf(o), idx: idx};
+        if (!best || cand.tier < best.tier ||
+            (cand.tier === best.tier && (cand.airing < best.airing ||
+                (cand.airing === best.airing && (cand.eps > best.eps ||
+                    (cand.eps === best.eps && cand.idx < best.idx)))))) best = cand;
+    });
+    return best ? best.o : null;
+}
+async function searchDmghgEntry(key, seriesNorm) {
+    var d = await searchPage(key, 1);
+    var items = (d && Array.isArray(d.items)) ? d.items : [];
+    var hit = pickDmghgEntry(items, seriesNorm);
+    if (hit) return hit;
+    var total = Number(d && d.total) || items.length;
+    if (total > SEARCH_LIMIT) {
+        var d2 = await searchPage(key, 2).catch(function () { return null; });
+        if (d2 && Array.isArray(d2.items)) return pickDmghgEntry(d2.items, seriesNorm);
+    }
+    return null;
+}
+async function tmdbSeriesNames(tmdbId, type) {
+    if (!tmdbAvailable()) return null;
+    var path = (type === "movie" ? "movie/" : "tv/") + tmdbId;
+    var body = await Widget.tmdb.get(path, {params: {language: "zh-CN"}});
+    if (!body || (body.id == null && !body.name && !body.title)) return null;
+    return {
+        name: String(body.name || body.title || ""),
+        original: String(body.original_name || body.original_title || "")
+    };
+}
+async function mapTmdbToDmghg(params) {
+    var tmdbId = String(params.tmdbId || "").trim();
+    var type = String(params.type || "").trim();
+    if (!tmdbId && /^\d+$/.test(String(params.id || ""))) tmdbId = String(params.id);
+    var season = Math.floor(Number(params.season));
+    if (!isFinite(season) || season < 1) season = 1;
+    var episode = Math.floor(Number(params.episode));
+    if (!isFinite(episode) || episode < 1) episode = parseEpisodeNumber(String(params.episodeName || ""), 0);
+    var seriesName = String(params.seriesName || "").trim();
+    var originalName = "";
+    var detail = null, entryId = "";
+    // 缓存: tmdb:{id} -> dmghg id。命中仍拉 detail 校验: 有剧名参考时标题归一化须一致才用;
+    // 无剧名参考时以 tmdbId 本身为身份 (缓存只在成功匹配后写入), 仍须 detail 存在。
+    if (tmdbId && storageAvailable()) {
+        var cached = "";
+        try { cached = String(Widget.storage.get("tmdb:" + tmdbId) || ""); } catch (e) {}
+        if (/^\d+$/.test(cached)) {
+            var cd = await apiGet("/pc/video/detail", {id: cached}).catch(function () { return null; });
+            if (cd && cd.id && (!seriesName || matchTier(normTitle(cd.name), normTitle(seriesName)) <= 2)) {
+                detail = cd;
+                entryId = cached;
+            }
+        }
+    }
+    if (!entryId) {
+        if (!seriesName && tmdbId) {
+            var names = await tmdbSeriesNames(tmdbId, type).catch(function () { return null; });
+            if (names) { seriesName = names.name; originalName = names.original; }
+        }
+        if (!seriesName && !originalName) return null;
+        var entry = null;
+        // season>1 先试「剧名 第{season}季」变体 (上游常按季拆条目), 未命中回退本体
+        if (season > 1 && seriesName) {
+            var variant = seriesName + " 第" + season + "季";
+            entry = await searchDmghgEntry(variant, normTitle(variant));
+        }
+        if (!entry && seriesName) entry = await searchDmghgEntry(seriesName, normTitle(seriesName));
+        if (!entry && originalName && originalName !== seriesName) entry = await searchDmghgEntry(originalName, normTitle(originalName));
+        if (!entry) return null;
+        entryId = String(entry.id);
+        if (tmdbId && storageAvailable()) {
+            try { Widget.storage.set("tmdb:" + tmdbId, entryId); } catch (e) {}
+        }
+    }
+    if (!detail) detail = await apiGet("/pc/video/detail", {id: entryId});
+    if (!detail || !detail.id) return null;
+    var eps = buildEpisodes(detail);
+    if (!eps.length) return null;
+    var chosen = null;
+    if (type === "movie") {
+        // 电影取正片 part; 无正片字样时取集号最小的 part
+        chosen = eps.filter(function (e) { return /正片/.test(e.name); })[0] ||
+            eps.slice().sort(function (a, b) { return a.episode - b.episode; })[0];
+    } else if (episode >= 1) {
+        // 按解析集号精确匹配 (TMDB S1E203 <-> dmghg 第203集); 未命中不猜
+        chosen = eps.filter(function (e) { return e.episode === episode; })[0] || null;
+        if (!chosen) return null;
+    } else {
+        // 无集号信息取最新集
+        chosen = eps.slice().sort(function (a, b) { return b.episode - a.episode; })[0];
+    }
+    if (!chosen) return null;
+    return {id: entryId, part: chosen.part, groups: chosen.groups, episode: chosen.episode, title: String(detail.name || "")};
+}
+async function loadResource(params) {
+    params = params || {};
+    var link = String(params.link || params.url || "");
+    if (link.indexOf("dmghgplay:") === 0) {
+        var obj = JSON.parse(b64UrlDecodeToUtf8(link.slice(10)));
+        if (!/^\d+$/.test(String(obj.id)) || typeof obj.part !== "string" || !obj.part) {
+            throw new Error("播放链接无效, 请重新打开详情");
+        }
+        // 新 link 自带含该集的 play 组 (g), 免拉 detail; 旧 link 无 g 时 resolveLines 回退拉 detail
+        var groups = [];
+        if (Array.isArray(obj.g) && obj.g.length) {
+            groups = obj.g.filter(function (g) { return g && g.p; }).map(function (g) {
+                return {play: String(g.p), name: cleanText(g.n || g.p)};
+            });
+        }
+        return await resolveLines(String(obj.id), obj.part, groups);
+    }
+    // TMDB 上下文路径: 任何未命中/异常返回 []
+    try {
+        var mapped = await mapTmdbToDmghg(params);
+        if (!mapped) return [];
+        return await resolveLines(mapped.id, mapped.part, mapped.groups);
+    } catch (e) { return []; }
 }

@@ -21,7 +21,7 @@ var SORT_OPTIONS = [
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.1.7",
+    version: "2.1.8",
     requiredVersion: "0.0.7",
     contentType: "video",
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
@@ -87,11 +87,15 @@ var WidgetMetadata = {
     // 搜索入口按官方契约: 须带 id "search" (主页聚合按此识别, 缺失时主页搜索整体不调用本模块);
     // params 只声明 page —— 关键词由 App 注入 params.keyword, 若把 keyword 声明为 input 参数,
     // Rex 的保存参数/默认值会覆盖 App 注入的关键词 (含空字符串), 导致主页搜索全部返回空。
+    // functionName 与指南示例一致取 "search"; type 显式写 "video" (指南: 普通媒体列表用 video,
+    // 也是缺省值, 显式声明无害且避免主页聚合按 type 过滤时误判)。
+    // cacheDuration 取 60: 主页聚合若缓存过旧版的空结果, 短缓存可尽快失效。
     search: {
         id: "search",
         title: "搜索",
-        functionName: "searchVideos",
-        cacheDuration: 600,
+        functionName: "search",
+        type: "video",
+        cacheDuration: 60,
         params: [
             {name: "page", title: "页码", type: "page"}
         ]
@@ -466,7 +470,7 @@ function apiDecrypt(body) {
     var ivBytes = keyBytes.slice().reverse();
     return JSON.parse(aesDecryptB64ToUtf8(parts[1], keyBytes, ivBytes));
 }
-async function apiGet(path, params) {
+async function apiGet(path, params, timeoutSec) {
     var ts = String(Date.now());
     var plainB64 = b64Encode(utf8Encode("0.1.0-" + ts + "-3-1.0.0-win32"));
     var auth = aesEncryptB64(plainB64, AUTH_KEY, AUTH_IV);
@@ -490,7 +494,7 @@ async function apiGet(path, params) {
             "ts": ts,
             "authentication": auth
         },
-        timeout: 15,
+        timeout: timeoutSec || 15,
         decodable: false
     });
     var obj = apiDecrypt(res.data);
@@ -505,18 +509,35 @@ function randHex(n) {
     for (var i = 0; i < n; i++) s += c[Math.floor(Math.random() * 16)];
     return s;
 }
+// 条目映射 (列表/搜索/今日更新共用)。字段按 Rex 指南「返回数据」: id/type 必填,
+// 自有条目 type "url" + 稳定 id + link, 详情由 loadDetail(link) 提供。
+// id 加模块命名空间前缀 dmghg_: 纯数字 id 可能与 TMDB id 冲突, 主页聚合按 id 合并时会被吞;
+// loadDetail 只读 link, 改 id 不影响详情与播放。
+// 可选字段只在有值时写入: 空字符串的 coverUrl 等可能被严格解码的主页聚合整组丢弃
+// (指南: 字段类型写错时整组数据可能被丢弃), 无图时省略 coverUrl 而非写 ""。
+function stripHtml(s) {
+    return String(s == null ? "" : s).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
 function mapItem(o) {
-    if (!o || !o.id || !o.name) return null;
-    return {
-        id: String(o.id),
+    if (!o || o.id == null || String(o.id) === "" || !o.name) return null;
+    var item = {
+        id: "dmghg_" + String(o.id),
         type: "url",
         link: "dmghg:" + String(o.id),
         title: String(o.name),
-        subtitle: String(o.continu || ""),
-        coverUrl: String(o.pic || ""),
-        mediaType: "tv",
-        description: ""
+        mediaType: "tv"
     };
+    var subtitle = String(o.continu || "").trim();
+    if (subtitle) item.subtitle = subtitle;
+    var pic = String(o.pic || "").trim();
+    if (pic) item.coverUrl = pic;
+    var desc = stripHtml(o.content);
+    if (desc) item.description = desc.length > 300 ? desc.slice(0, 300) : desc;
+    var year = String(o.year || "").trim();
+    if (/^\d{4}$/.test(year)) item.releaseDate = year + "-01-01";
+    var genre = String(o.type || "").trim();
+    if (genre) item.genreTitle = genre;
+    return item;
 }
 function parseEpisodeNumber(name, fallback) {
     var m = String(name).match(/(\d+(?:\.\d+)?)/);
@@ -547,8 +568,13 @@ async function loadList(params) {
 // "凡人修仙传年番" (标题带空格而关键词无空格) 也返回 0 条。故关键词变体 + 归一化重排兜底。
 // Rex 主页搜索只取各模块第 1 页聚合, 故第 1 页合并上游多页并按匹配质量重排,
 // 保证带后缀的目标 (如「凡人修仙传 年番」之于「凡人修仙传」) 排在前列; page>1 返回 [] 防翻页重复。
+// v2.1.8 加固 (主页聚合特有静默丢弃防御): 函数名与指南示例一致 (search); 关键词多别名+嵌套+
+// URL 解码+未知字符串字段兜底提取; 全链路软超时 (预算内分段推进, 超时返回已有结果, 永不抛错);
+// 返回条数封顶 30, 避免大结果集拖慢聚合。
 var SEARCH_LIMIT = 40;
 var SEARCH_MAX_PAGES = 4;
+var SEARCH_MAX_RESULTS = 30;
+var SEARCH_BUDGET_MS = 4000;
 // 归一化: 去空白与标点后比较, 使「凡人修仙传」能前缀匹配「凡人修仙传 年番」
 function normTitle(s) {
     return String(s == null ? "" : s).replace(/[\s·：:（）()【】\[\]《》「」『』・\-—_~～!！?？,，.。/、|｜"'’‘“”]/g, "").toLowerCase();
@@ -565,40 +591,71 @@ function matchTier(titleNorm, kwNorm) {
     if (titleNorm.indexOf(kwNorm) >= 0) return 2;
     return 3;
 }
-// 拉一页搜索 (失败重试一次, 抗上游瞬时抖动)
+// 关键词提取: App 按契约注入 params.keyword; 其余别名/嵌套/未知字段兜底只防调用方差异,
+// 含旧版保存参数把 keyword 覆盖成空字符串时从其他字段找回关键词的情形。
+var KEYWORD_ALIASES = ["keyword", "searchKeyword", "key", "q", "query", "text", "title", "name", "input", "wd", "kw", "searchText", "value"];
+var NON_KEYWORD_KEYS = {page: 1, offset: 1, channel: 1, sortBy: 1, sort: 1, language: 1, timezone: 1, userId: 1, configId: 1, type: 1, id: 1, link: 1, actionId: 1, itemId: 1, count: 1, folder: 1};
+function keywordFromValue(v, depth) {
+    if (v == null) return "";
+    depth = depth || 0;
+    if (depth > 3) return "";
+    if (Array.isArray(v)) {
+        for (var i = 0; i < v.length; i++) { var s = keywordFromValue(v[i], depth + 1); if (s) return s; }
+        return "";
+    }
+    if (typeof v === "object") return keywordFromValue(v.value != null ? v.value : (v.text != null ? v.text : v.keyword), depth + 1);
+    return String(v).trim();
+}
+function extractKeyword(params) {
+    if (params == null) return "";
+    if (typeof params === "string" || typeof params === "number") return String(params).trim();
+    if (typeof params !== "object") return "";
+    var scopes = [params];
+    if (params.params && typeof params.params === "object") scopes.push(params.params);
+    if (params.query && typeof params.query === "object") scopes.push(params.query);
+    if (params.data && typeof params.data === "object") scopes.push(params.data);
+    var i, s;
+    for (i = 0; i < scopes.length; i++) {
+        for (var a = 0; a < KEYWORD_ALIASES.length; a++) {
+            s = keywordFromValue(scopes[i][KEYWORD_ALIASES[a]]);
+            if (s) return decodeKeyword(s);
+        }
+    }
+    // 兜底: 已知键之外的第一个非空字符串值 (如 keyword 被保存值覆盖成 "" 而真词在别的字段)
+    for (i = 0; i < scopes.length; i++) {
+        for (var k in scopes[i]) {
+            if (NON_KEYWORD_KEYS[k] || KEYWORD_ALIASES.indexOf(k) >= 0) continue;
+            s = keywordFromValue(scopes[i][k]);
+            if (s) return decodeKeyword(s);
+        }
+    }
+    return "";
+}
+// 主页聚合可能传 URL 编码的关键词; 含 %XX 时尝试解码, 失败保留原词
+function decodeKeyword(s) {
+    if (/%[0-9a-fA-F]{2}/.test(s)) {
+        try { return decodeURIComponent(s).trim(); } catch (e) {}
+    }
+    return s;
+}
+// 拉一页搜索 (失败重试一次, 抗上游瞬时抖动; 超时 10 秒, 不让单请求拖垮聚合)
 async function searchPage(key, page) {
     try {
-        return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT});
+        return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT}, 10);
     } catch (e) {
-        return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT});
+        return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT}, 10);
     }
 }
-// 用一个关键词拉合并结果: 第 1 页后按 total 并行补拉后续页 (上限 SEARCH_MAX_PAGES 页)
-async function searchMerged(key) {
-    var first = await searchPage(key, 1);
-    var items = (first && Array.isArray(first.items)) ? first.items.slice() : [];
-    var total = Number(first && first.total) || items.length;
-    var pages = Math.min(Math.ceil(total / SEARCH_LIMIT), SEARCH_MAX_PAGES);
-    if (pages > 1) {
-        var reqs = [];
-        for (var p = 2; p <= pages; p++) reqs.push(searchPage(key, p).catch(function () { return null; }));
-        var rest = await Promise.all(reqs);
-        rest.forEach(function (d) {
-            if (d && Array.isArray(d.items)) items = items.concat(d.items);
-        });
-    }
-    return items;
-}
-async function searchVideos(params) {
-    params = params || {};
-    // 关键词由 App 注入 params.keyword; 多别名兜底, 防不同调用方字段名差异
-    var keyword = String(params.keyword || params.key || params.q || params.query || params.input || params.wd || "").trim();
+async function search(params) {
+    var keyword = extractKeyword(params);
     if (!keyword) return [];
-    var page = Number(params.page) || 1;
-    if (page > 1) return [];
     var kwNorm = normTitle(keyword);
     if (!kwNorm) return [];
-    // 关键词变体: 原词 -> 去空格 -> 首个词元 (上游对空格敏感, 变体只在前一变体零结果时启用)
+    // 页码: 缺失/0/负数/非数字一律按第 1 页; 第 1 页已合并全部结果, page>1 返回 [] 防翻页重复
+    var pageNum = Math.floor(Number(params && params.page));
+    if (!isFinite(pageNum) || pageNum < 1) pageNum = 1;
+    if (pageNum > 1) return [];
+    // 关键词变体: 原词 -> 去空格 -> 最长词元 (上游对空格敏感, 变体只在前一变体零结果时启用)
     var variants = [keyword];
     var noSpace = keyword.replace(/\s+/g, "");
     if (noSpace && noSpace !== keyword) variants.push(noSpace);
@@ -607,58 +664,87 @@ async function searchVideos(params) {
         var longest = tokens.slice().sort(function (a, b) { return b.length - a.length; })[0];
         if (variants.indexOf(longest) < 0) variants.push(longest);
     }
-    // 主搜索任何失败都不抛错 (抛错会让 Rex 主页聚合整模块丢弃): 失败则落到兜底扫描
-    var raw = [];
-    for (var vi = 0; vi < variants.length; vi++) {
-        try {
-            raw = await searchMerged(variants[vi]);
-        } catch (e) {
-            raw = [];
-        }
-        if (raw.length) break;
+    var deadline = Date.now() + SEARCH_BUDGET_MS;
+    function timeLeft() { return Date.now() < deadline; }
+    // 结果池渐进累积: 任一阶段超时/失败都保留已得结果, 最终统一重排输出
+    var seen = {}, pool = [], orderSeq = 0;
+    function addRaw(items, onlyContains) {
+        (items || []).forEach(function (o) {
+            if (!o || o.id == null || String(o.id) === "" || !o.name) return;
+            var id = String(o.id);
+            if (seen[id]) return;
+            var tier = matchTier(normTitle(o.name), kwNorm);
+            if (onlyContains && tier > 2) return;
+            seen[id] = 1;
+            pool.push({o: o, idx: orderSeq++, tier: tier});
+        });
     }
-    // 按 id 去重, 保留上游原序序号供同级排序
-    var seen = {}, pool = [];
-    raw.forEach(function (o, idx) {
-        if (!o || !o.id || !o.name) return;
-        var id = String(o.id);
-        if (seen[id]) return;
-        seen[id] = 1;
-        pool.push({o: o, idx: idx, tier: matchTier(normTitle(o.name), kwNorm)});
-    });
-    // 兜底: 主搜索无包含匹配时, 扫国漫/日漫 addtime 前 4 页按归一化包含补充
-    var hasContains = pool.some(function (p) { return p.tier <= 2; });
-    if (!hasContains) {
-        var scanReqs = [];
-        ["21", "20"].forEach(function (ch) {
-            for (var p = 1; p <= 4; p++) {
-                scanReqs.push(apiGet("/pc/video/list", {channel: ch, page: p, limit: PAGE_SIZE, sort: "addtime"}).catch(function () { return null; }));
+    async function runVariant(key) {
+        var first = await searchPage(key, 1);
+        var items = (first && Array.isArray(first.items)) ? first.items : [];
+        addRaw(items, false);
+        var total = Number(first && first.total) || items.length;
+        var pages = Math.min(Math.ceil(total / SEARCH_LIMIT), SEARCH_MAX_PAGES);
+        if (pages > 1 && timeLeft()) {
+            var reqs = [];
+            for (var p = 2; p <= pages; p++) {
+                reqs.push(searchPage(key, p).then(function (d) {
+                    if (d && Array.isArray(d.items)) addRaw(d.items, false);
+                }).catch(function () {}));
             }
-        });
-        var scanned = await Promise.all(scanReqs);
-        var extraIdx = pool.length;
-        scanned.forEach(function (d) {
-            if (!d || !Array.isArray(d.items)) return;
-            d.items.forEach(function (o) {
-                if (!o || !o.id || !o.name) return;
-                var id = String(o.id);
-                if (seen[id]) return;
-                var tier = matchTier(normTitle(o.name), kwNorm);
-                if (tier > 2) return;
-                seen[id] = 1;
-                pool.push({o: o, idx: extraIdx++, tier: tier});
-            });
-        });
+            await Promise.all(reqs);
+        }
+        return items.length;
     }
-    // 重排: 匹配分级优先, 同级连载中优先, 再按上游原序
-    pool.sort(function (a, b) {
+    async function runSearch() {
+        for (var vi = 0; vi < variants.length; vi++) {
+            if (vi > 0 && !timeLeft()) break;
+            var got = 0;
+            try { got = await runVariant(variants[vi]); } catch (e) { got = 0; }
+            if (got > 0 || pool.length > 0) break;
+        }
+        // 兜底: 主搜索无包含匹配时, 扫国漫/日漫 addtime 前 4 页按归一化包含补充
+        var hasContains = pool.some(function (p) { return p.tier <= 2; });
+        if (!hasContains && timeLeft()) {
+            var scanReqs = [];
+            ["21", "20"].forEach(function (ch) {
+                for (var p = 1; p <= 4; p++) {
+                    scanReqs.push(apiGet("/pc/video/list", {channel: ch, page: p, limit: PAGE_SIZE, sort: "addtime"}, 8).then(function (d) {
+                        if (d && Array.isArray(d.items)) addRaw(d.items, true);
+                    }).catch(function () {}));
+                }
+            });
+            await Promise.all(scanReqs);
+        }
+    }
+    // 软超时: 预算耗尽即返回已有结果 (setTimeout 不可用时靠各阶段 deadline 检查兜底)
+    var budgetHit = new Promise(function (resolve) {
+        if (typeof setTimeout === "function") setTimeout(function () { resolve("timeout"); }, SEARCH_BUDGET_MS);
+    });
+    try {
+        await Promise.race([runSearch().catch(function () {}), budgetHit]);
+    } catch (e) {}
+    // 重排: 匹配分级优先, 同级连载中优先, 再按上游原序; 封顶返回条数
+    var finalPool = pool.slice();
+    finalPool.sort(function (a, b) {
         if (a.tier !== b.tier) return a.tier - b.tier;
         var aa = isAiring(a.o) ? 0 : 1, bb = isAiring(b.o) ? 0 : 1;
         if (aa !== bb) return aa - bb;
         return a.idx - b.idx;
     });
-    return pool.map(function (p) { return mapItem(p.o); }).filter(Boolean);
+    var result = finalPool.slice(0, SEARCH_MAX_RESULTS).map(function (p) { return mapItem(p.o); }).filter(Boolean);
+    searchDebugLog(keyword, pageNum, result.length);
+    return result;
 }
+// 诊断日志: 仅在 Rex 打开 JS 调试日志时可见 (指南: App 默认不记录 console 输出)。
+// 主页搜索若仍异常, 可在模块调试台确认 App 实际传入的关键词与本模块返回条数。
+function searchDebugLog(keyword, pageNum, count) {
+    try {
+        if (typeof console !== "undefined" && console.log) console.log("[dmghg search] keyword=" + keyword + " page=" + pageNum + " results=" + count);
+    } catch (e) {}
+}
+// 兼容别名 (旧版函数名; 元数据 functionName 已按指南示例改为 search)
+var searchVideos = search;
 
 // ===== 今日更新 =====
 // 语义: 全部频道今日 0-24 点全部更新合并为一个列表 (已过更新时刻的也包含, 如凌晨 01:00 更新的番),
@@ -887,7 +973,7 @@ async function loadDetail(link) {
             if (!byName[name]) {
                 byName[name] = {part: l, groups: []};
                 episodeItems.push({
-                    id: id + "-" + episodeItems.length,
+                    id: "dmghg_" + id + "-" + episodeItems.length,
                     type: "url",
                     title: name,
                     episode: parseEpisodeNumber(name, episodeItems.length + 1),
@@ -911,18 +997,19 @@ async function loadDetail(link) {
     });
     episodeItems.forEach(function (ep) { delete ep._ord; });
     var year = String(s.year || "");
-    return {
-        id: String(s.id),
+    var detail = {
+        id: "dmghg_" + String(s.id),
         type: "url",
         link: "dmghg:" + String(s.id),
         title: String(s.name || ""),
         description: String(s.content || ""),
-        coverUrl: String(s.pic || ""),
         backdropPaths: s.pic ? [String(s.pic)] : [],
         releaseDate: /^\d{4}$/.test(year) ? year + "-01-01" : "",
         genreTitle: String(s.type || ""),
         episodeItems: episodeItems
     };
+    if (s.pic) detail.coverUrl = String(s.pic);
+    return detail;
 }
 
 // ===== 播放解析 =====

@@ -16,51 +16,59 @@
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.7",
+    version: "2.2.8",
     requiredVersion: "0.0.7",
     contentType: "video",
     detailCacheDuration: 600,
-    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.7 实验版：TMDB 条目横版卡，验证图片角标）",
+    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.8：播出角标——卡片右下显示更新集数，入口参数可关）",
     author: "dmghg",
     modules: [
         {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "21"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
+            {name: "airing", title: "播出角标", type: "enumeration", value: "on", enumOptions: [{title: "显示更新集数", value: "on"}, {title: "关闭", value: "off"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch20", title: "日漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "20"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
+            {name: "airing", title: "播出角标", type: "enumeration", value: "on", enumOptions: [{title: "显示更新集数", value: "on"}, {title: "关闭", value: "off"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch22", title: "剧场", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "22"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
+            {name: "airing", title: "播出角标", type: "enumeration", value: "on", enumOptions: [{title: "显示更新集数", value: "on"}, {title: "关闭", value: "off"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch23", title: "美漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "23"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
+            {name: "airing", title: "播出角标", type: "enumeration", value: "on", enumOptions: [{title: "显示更新集数", value: "on"}, {title: "关闭", value: "off"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch25", title: "特摄", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "25"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
+            {name: "airing", title: "播出角标", type: "enumeration", value: "on", enumOptions: [{title: "显示更新集数", value: "on"}, {title: "关闭", value: "off"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch32", title: "少儿", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "32"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
+            {name: "airing", title: "播出角标", type: "enumeration", value: "on", enumOptions: [{title: "显示更新集数", value: "on"}, {title: "关闭", value: "off"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch26", title: "动态漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "26"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
+            {name: "airing", title: "播出角标", type: "enumeration", value: "on", enumOptions: [{title: "显示更新集数", value: "on"}, {title: "关闭", value: "off"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch27", title: "猜你想看", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "27"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
+            {name: "airing", title: "播出角标", type: "enumeration", value: "on", enumOptions: [{title: "显示更新集数", value: "on"}, {title: "关闭", value: "off"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "loadResource", title: "播放资源", functionName: "loadResource", type: "stream", cacheDuration: 300, params: [
@@ -74,6 +82,7 @@ var WidgetMetadata = {
         cacheDuration: 3600,
         params: [
             {name: "keyword", title: "关键词", type: "input"},
+            {name: "airing", title: "播出角标", type: "enumeration", value: "on", enumOptions: [{title: "显示更新集数", value: "on"}, {title: "关闭", value: "off"}]},
             {name: "page", title: "页码", type: "page"}
         ]
     }
@@ -640,6 +649,63 @@ function parseEpisodeNumber(name, fallback) {
     }
     return fallback;
 }
+// ===== 播出角标 (v2.2.8) =====
+// 机制 (MakkaPakka「平台剧场」明文模块实证): Rex 把条目 durationText 渲染为海报右下
+// 药丸 (时长位复用); tmdb 型条目字段会被宿主按 TMDB 数据覆盖, 故角标形态下 TMDB 绑定
+// 条目转 url 型自带字段, link 编码 tmdb id, loadDetail 还原 tmdb 条目走原生详情页。
+// 不用 badge 类自造字段 (非官方未确证), 不用 episode 字段 (分集/播放上下文语义, 会污染
+// loadResource 集号映射)。集数从上游 continu 解析: 连载中「更新至N集」, 完结「全N集」,
+// 解析不出 (剧场/电影/无数字) 不写 durationText。
+// 集数与排期拆分: 集数 N 给 durationText (更新至N集/全N集), 排期文本给副标题
+// (「203|周六11:00更」-> N=203、排期「周六11:00」; 完结排期为空)。
+// 解析不出集数 (剧场/电影/无数字) 时 episode=0 不写角标, 排期取 continu 原文去尾「更」
+// 作副标题兜底 (如「周六11:00更」->「周六11:00」, 「正片」->「正片」)。
+function parseContinuBadge(continu) {
+    var s = String(continu == null ? "" : continu).trim();
+    if (!s) return null;
+    var n = 0, m;
+    if ((m = s.match(/^\s*(\d+)\s*[|#]/))) n = Number(m[1]);
+    else if ((m = s.match(/更新至\s*(\d+)\s*集/))) n = Number(m[1]);
+    else if ((m = s.match(/全\s*(\d+)\s*集/))) n = Number(m[1]);
+    else if ((m = s.match(/(\d+)\s*集全/))) n = Number(m[1]);
+    else if ((m = s.match(/^\s*(\d+)\s*全/))) n = Number(m[1]);
+    else if ((m = s.match(/^\s*第\s*(\d+)\s*集/))) n = Number(m[1]);
+    else if ((m = s.match(/^\s*(\d+)\s*集/))) n = Number(m[1]);
+    else if ((m = s.match(/^\s*(\d+)\s*$/))) n = Number(m[1]);
+    if (!(n >= 1) || n > 100000) {
+        var sch0 = s.replace(/更$/, "").trim();
+        return sch0 ? {episode: 0, ended: false, schedule: sch0} : null;
+    }
+    // 完结判定: 含完结/全集字样, 或集数后无排期信号 (更/连载/休播/更新/播出);
+    // 「1180#休播中」为休播非完结, 仍出更新至N集
+    var ended = /完结|完結|全集|集全/.test(s) || /全\s*\d+\s*集/.test(s) || /^\s*\d+\s*全/.test(s) || !/更|连载|休播|更新|播出/.test(s);
+    var schedule = "";
+    if (!ended) {
+        var sep = Math.max(s.indexOf("|"), s.indexOf("#"));
+        var rest = sep >= 0 ? s.slice(sep + 1)
+            : s.replace(/更新至\s*\d+\s*集/, "").replace(/^\s*第\s*\d+\s*集/, "").replace(/^\s*\d+\s*(集全|集|全)?/, "");
+        schedule = rest.replace(/更新$/, "").replace(/更$/, "").trim();
+    }
+    return {episode: n, ended: ended, schedule: schedule};
+}
+function continuBadgeText(continu) {
+    var b = parseContinuBadge(continu);
+    if (!b || !(b.episode >= 1)) return "";
+    return b.ended ? ("全" + b.episode + "集") : ("更新至" + b.episode + "集");
+}
+// 播出角标开关: 参数 airing, 缺省/未知值按 on (搜索聚合未传参时同样显示角标)
+function airingOn(params) {
+    return String((params && params.airing) || "on") !== "off";
+}
+// url 型条目 (未绑定) 角标: subtitle 即 continu 原文, 集数写 durationText、副标题只留排期
+// (airing=on 时集数已在药丸里, 副标题不再重复集数; 排期为空则省略副标题)
+function withAiringBadge(item) {
+    var b = parseContinuBadge(item && item.subtitle);
+    if (!b) return item;
+    if (b.episode >= 1) item.durationText = b.ended ? ("全" + b.episode + "集") : ("更新至" + b.episode + "集");
+    if (b.schedule) item.subtitle = b.schedule; else delete item.subtitle;
+    return item;
+}
 
 // ===== 列表 / 搜索 =====
 async function loadList(params) {
@@ -657,7 +723,7 @@ async function loadList(params) {
     // 全部约等于请求时刻, 与原生序逆序 105/199), 按它重排等于按同步秒数洗牌, 故不重排。
     var data = await apiGetRetry("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE, sort: sort}, 10);
     var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
-    return await resolveTmdb(items);
+    return await resolveTmdb(items, undefined, airingOn(params));
 }
 // ===== 搜索 =====
 // 上游搜索实测 (2026-12-05): 标题包含匹配 (另有别名匹配, 如搜海贼王返回航海王剧场版),
@@ -700,7 +766,7 @@ function matchTier(titleNorm, kwNorm) {
 // 关键词提取: App 按契约注入 params.keyword; 其余别名/嵌套/未知字段兜底只防调用方差异,
 // 含旧版保存参数把 keyword 覆盖成空字符串时从其他字段找回关键词的情形。
 var KEYWORD_ALIASES = ["keyword", "searchKeyword", "key", "q", "query", "text", "title", "name", "input", "wd", "kw", "searchText", "value"];
-var NON_KEYWORD_KEYS = {page: 1, offset: 1, channel: 1, sortBy: 1, sort: 1, language: 1, timezone: 1, userId: 1, configId: 1, type: 1, id: 1, link: 1, actionId: 1, itemId: 1, count: 1, folder: 1};
+var NON_KEYWORD_KEYS = {page: 1, offset: 1, channel: 1, sortBy: 1, sort: 1, airing: 1, language: 1, timezone: 1, userId: 1, configId: 1, type: 1, id: 1, link: 1, actionId: 1, itemId: 1, count: 1, folder: 1};
 function keywordFromValue(v, depth) {
     if (v == null) return "";
     depth = depth || 0;
@@ -886,33 +952,46 @@ async function resolveTmdbQuery(query, yearHint) {
     }));
     return best ? best.r : null;
 }
-function buildTmdbItem(base, m) {
-    // 纯 TMDB 身份, 不带 link: 点开走 TMDB 详情页 (播出日历/观看记录齐全),
-    // 播放资源由 loadResource 的 TMDB 上下文映射提供 (v2.2.0 已实测通)。
-    var item = {
-        id: Number(m.id),
-        type: "tmdb",
-        mediaType: "tv",
-        title: base.title
-    };
+function buildTmdbItem(base, m, airing) {
+    var tmdbId = Number(m.id);
+    var item;
+    if (airing) {
+        // 播出角标形态 (v2.2.8): tmdb 型条目字段会被宿主覆盖, 角标 (durationText) 挂不上,
+        // 故转 url 型自带字段; link 编码 tmdb id 与上游 id, loadDetail 还原 tmdb 条目走
+        // 原生详情页 (日历/观看记录保留), 播放仍走 loadResource 的 TMDB 上下文映射。
+        var upM = String(base.link || "").match(/dmghg:(\d+)/);
+        var link = "dmghgair:tv:" + tmdbId + ":" + (upM ? upM[1] : "0");
+        item = {id: link, type: "url", link: link, mediaType: "tv", title: base.title};
+    } else {
+        // 角标关: 纯 TMDB 身份, 不带 link, 点开走 TMDB 详情页 (v2.2.6 形态)
+        item = {id: tmdbId, type: "tmdb", mediaType: "tv", title: base.title};
+    }
     if (base.subtitle) item.subtitle = base.subtitle;
     var poster = String(m.poster_path || "").trim();
     if (poster) item.posterPath = poster;
     else if (base.coverUrl) item.coverUrl = base.coverUrl;
-    // 横版卡实验 (v2.2.7): TMDB 型条目补 backdropPath + coverRatio 16:9, 验证 Rex 是否对
-    // 横版模块卡渲染原生同款图片角标 (右下「更新至N集」药丸/左上 NEW)。TMDB 无 backdrop
-    // 的条目保持竖版 (不设 coverRatio, 避免竖版海报被强行裁切变形); posterPath 保留供
-    // 详情/搜索等竖版场景。副标题 ★评分 与 rating 字段保持 v2.2.6 形态 (实验期双显)。
+    // backdropPath 保留 (详情页横版图可用); v2.2.7 横版卡实验已撤: 不再写 coverRatio,
+    // 卡片回竖版 (横版卡未触发原生角标, 角标改走 durationText 机制)
     var backdrop = String(m.backdrop_path || "").trim();
-    if (backdrop) { item.backdropPath = backdrop; item.coverRatio = 1.7778; }
+    if (backdrop) item.backdropPath = backdrop;
     var air = String(m.first_air_date || "").trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(air)) item.releaseDate = air;
-    // TMDB 评分 (v2.2.6): rating 字段供 App 卡片评分位渲染; 同时副标题前缀 ★评分
-    // 保证网格卡片上可见 (App 是否把 rating 渲染到海报角标由 App 决定, 模块侧
-    // 以 rating 字段 + 副标题 ★ 双保险; vote_average=0 表示尚无评分, 不伪造不显示)
+    // TMDB 评分 (v2.2.6): rating 字段供 App 卡片评分位渲染; vote_average=0 表示尚无评分,
+    // 不伪造不显示。副标题形态分开关:
+    // - airing=on: 「排期 ★评分」(集数已在右下药丸, 副标题去集数; 无排期只剩 ★评分)
+    // - airing=off: 「★评分 · continu 原文」(v2.2.6 形态, 无药丸时集数靠副标题)
     var rating = (typeof m.vote_average === "number" && m.vote_average > 0) ? Math.round(m.vote_average * 10) / 10 : 0;
-    if (rating > 0) {
-        item.rating = rating;
+    if (rating > 0) item.rating = rating;
+    if (airing) {
+        // 播出角标: 集数写 durationText (Rex 渲染为海报右下药丸), 排期进副标题;
+        // 解析不出集数不写 durationText (剧场/电影), 排期取 continu 原文兜底
+        var badge = parseContinuBadge(base.subtitle);
+        if (badge && badge.episode >= 1) item.durationText = badge.ended ? ("全" + badge.episode + "集") : ("更新至" + badge.episode + "集");
+        var subParts = [];
+        if (badge && badge.schedule) subParts.push(badge.schedule);
+        if (rating > 0) subParts.push("★" + rating.toFixed(1));
+        if (subParts.length) item.subtitle = subParts.join(" "); else delete item.subtitle;
+    } else if (rating > 0) {
         item.subtitle = "★" + rating.toFixed(1) + (item.subtitle ? " · " + item.subtitle : "");
     }
     var desc = stripHtml(m.overview);
@@ -928,8 +1007,8 @@ function withTimeoutMs(p, ms) {
 // ===== 共享 TMDB 解析器 (v2.2.1): 列表/搜索共用 =====
 // Widget.storage 缓存: 键 tmdbtitle:{归一化去后缀标题} -> {v, id, ts, posterPath, backdropPath,
 // firstAirDate, rating, overview}; id>0 命中直接用 (TMDB id 稳定, 不过期); id=0 为无匹配, 7 天内不重查。
-// backdropPath 为 v2.2.7 新增字段 (横版卡实验): v2.2.6 及更早的正缓存无此字段, 读时视为
-// 需刷新补齐 (见 resolveTmdb); 刷新失败回退旧绑定并重写 backdropPath="" 节流, 不丢绑定。
+// backdropPath 为 v2.2.7 新增字段 (v2.2.8 起供详情页横版图与角标条目使用): 更早的正缓存无此
+// 字段, 读时视为需刷新补齐 (见 resolveTmdb); 刷新失败回退旧绑定并重写 backdropPath="" 节流, 不丢绑定。
 // v 为匹配器版本 (v2.2.2 起): 读时版本不符视为未缓存并重查覆盖——旧版匹配器写下的
 // 错误映射 (如海贼王->106480) 靠此失效, 键结构不变, 每标题仅多一次重查。
 // 未缓存标题每批 12 个并行解析 (v2.2.3 由 8 提到 12: 冷解析轮次 3->2, 实测省约 0.6 秒;
@@ -975,8 +1054,9 @@ function tmdbCacheWrite(key, m) {
 function cachedToMatch(c) {
     return {id: c.id, poster_path: c.posterPath || "", backdrop_path: c.backdropPath || "", first_air_date: c.firstAirDate || "", vote_average: c.rating || 0, overview: c.overview || ""};
 }
-// 输入 mapItem 产出的 url 型条目数组, 返回同序数组 (命中换 tmdb 型, 未命中原样)。
-async function resolveTmdb(items, budgetMs) {
+// 输入 mapItem 产出的 url 型条目数组, 返回同序数组 (命中换 TMDB 绑定条目, 未命中原样;
+// airing=true 时绑定条目为角标 url 形态、未命中条目同样补 durationText 角标)。
+async function resolveTmdb(items, budgetMs, airing) {
     if (!items || !items.length) return items || [];
     var budget = (typeof budgetMs === "number" && budgetMs > 0) ? budgetMs : TMDB_RESOLVE_BUDGET_MS;
     var deadline = Date.now() + budget;
@@ -1042,7 +1122,7 @@ async function resolveTmdb(items, budgetMs) {
             }
         });
     }
-    return perItem.map(function (p) { return p.match ? buildTmdbItem(p.item, p.match) : p.item; });
+    return perItem.map(function (p) { return p.match ? buildTmdbItem(p.item, p.match, airing) : (airing ? withAiringBadge(p.item) : p.item); });
 }
 async function search(params) {
     // 页码: 缺失/0/负数/非数字一律按第 1 页; 第 1 页已合并全部结果, page>1 返回 [] 防翻页重复
@@ -1123,7 +1203,7 @@ async function search(params) {
                 // 流水线重叠: 拉后续页的同时预热第 1 页标题的 TMDB 缓存 (按标题缓存,
                 // 与最终排序无关), 最终 resolveTmdb 对这些标题直接命中缓存。
                 var warmBases = pool.slice(0, SEARCH_LIMIT).map(function (p) { return mapItem(p.o); }).filter(Boolean);
-                var warm = resolveTmdb(warmBases, Math.max(0, deadline - Date.now())).catch(function () {});
+                var warm = resolveTmdb(warmBases, Math.max(0, deadline - Date.now()), airingOn(params)).catch(function () {});
                 await Promise.all([Promise.all(reqs), warm]);
             }
         }
@@ -1162,7 +1242,7 @@ async function search(params) {
         await withTimeoutMs(specPromise, Math.max(0, deadline - Date.now()));
     }
     // TMDB 解析 (共享解析器, 带 storage 缓存): 受搜索剩余软超时预算约束, 超时/失败降级 url 型
-    var result = await resolveTmdb(bases, Math.max(0, deadline - Date.now()));
+    var result = await resolveTmdb(bases, Math.max(0, deadline - Date.now()), airingOn(params));
     searchDebugLog(keyword, pageNum, result.length);
     return result;
 }
@@ -1198,6 +1278,10 @@ function buildEpisodes(detail) {
     return eps;
 }
 async function loadDetail(link) {
+    // 播出角标链接 (v2.2.8): 还原 tmdb 条目走原生详情页; 必须在 dmghg: 通用匹配前处理
+    // (通用回退 /(\d+)/ 会把 tmdb id 误作上游 id)
+    var airM = String(link || "").match(/^dmghgair:(tv|movie):(\d+):(\d+)/);
+    if (airM) return await loadAiringDetail(airM[1], airM[2], airM[3]);
     var m = String(link || "").match(/dmghg:(\d+)/) || String(link || "").match(/(\d+)/);
     var id = m ? m[1] : "";
     if (!id) throw new Error("详情 ID 无效");
@@ -1240,6 +1324,58 @@ async function loadDetail(link) {
     var dc = tmdbCacheRead(normTitle(stripTitleSuffix(String(s.name || ""))));
     if (dc && dc.id > 0 && Number(dc.rating) > 0) detail.rating = Math.round(Number(dc.rating) * 10) / 10;
     return detail;
+}
+// 播出角标详情还原 (v2.2.8): dmghgair 链接 -> tmdb 条目 (不带 link, 防 loadDetail 递归合并)。
+// 元数据优先 TMDB 详情 (tv/{id}); 失败回退上游详情标题 + 绑定缓存 (零额外 TMDB 请求);
+// 都不可得时只返身份字段 (Rex 原生页按 id 自行补全)。顺手写 tmdb:{id} 播放映射缓存与
+// 季集数缓存, loadResource 快速路径与累计集号映射直接复用 (快速路径仍校验标题)。
+async function loadAiringDetail(mediaType, tmdbId, upstreamId) {
+    var item = {id: Number(tmdbId), type: "tmdb", mediaType: mediaType || "tv"};
+    var info = null;
+    if (tmdbAvailable()) {
+        try { info = await Widget.tmdb.get((mediaType === "movie" ? "movie/" : "tv/") + tmdbId, {params: {language: "zh-CN"}}); } catch (e) {}
+    }
+    if (info && (info.name || info.title)) {
+        item.title = String(info.name || info.title || "");
+        if (info.poster_path) item.posterPath = String(info.poster_path);
+        if (info.backdrop_path) item.backdropPath = String(info.backdrop_path);
+        var air = String(info.first_air_date || info.release_date || "");
+        if (/^\d{4}-\d{2}-\d{2}$/.test(air)) item.releaseDate = air;
+        if (typeof info.vote_average === "number" && info.vote_average > 0) item.rating = Math.round(info.vote_average * 10) / 10;
+        var desc = stripHtml(info.overview);
+        if (desc) item.description = desc.length > 300 ? desc.slice(0, 300) : desc;
+        if (Array.isArray(info.genres) && info.genres.length) {
+            var gt = info.genres.map(function (g) { return String((g && g.name) || ""); }).filter(Boolean).join(",");
+            if (gt) item.genreTitle = gt;
+        }
+        if (Array.isArray(info.seasons)) {
+            var counts = [];
+            info.seasons.forEach(function (s) {
+                var n = Math.floor(Number(s && s.season_number));
+                var c = Math.floor(Number(s && s.episode_count));
+                if (isFinite(n) && n >= 0 && isFinite(c) && c >= 0) counts[n] = c;
+            });
+            if (counts.length) tmdbSeasonsCacheWrite(tmdbId, counts);
+        }
+    } else {
+        var s = await apiGetRetry("/pc/video/detail", {id: upstreamId}, 10).catch(function () { return null; });
+        if (s && s.name) {
+            item.title = String(s.name);
+            var c = tmdbCacheRead(normTitle(stripTitleSuffix(String(s.name))));
+            if (c && c.id === Number(tmdbId)) {
+                if (c.posterPath) item.posterPath = c.posterPath;
+                if (c.backdropPath) item.backdropPath = c.backdropPath;
+                if (/^\d{4}-\d{2}-\d{2}$/.test(String(c.firstAirDate || ""))) item.releaseDate = c.firstAirDate;
+                if (Number(c.rating) > 0) item.rating = Math.round(Number(c.rating) * 10) / 10;
+                if (c.overview) item.description = String(c.overview);
+            } else if (s.pic) item.coverUrl = String(s.pic);
+            if (s.type) item.genreTitle = String(s.type);
+        }
+    }
+    if (storageAvailable() && /^\d+$/.test(String(upstreamId)) && String(upstreamId) !== "0") {
+        try { Widget.storage.set("tmdb:" + tmdbId, String(upstreamId)); } catch (e) {}
+    }
+    return item;
 }
 
 // ===== 播放解析 =====
@@ -1429,8 +1565,8 @@ async function resolveLines(id, part, groups) {
 // 季集三级: 一级季变体/分篇条目内季内集号; 二级 TMDB 季集数累计集号 (含分篇区间);
 // 三级直接集号 (累计数据缺失时降级)。任何未命中/异常返回 [] (资源入口抛错可能被 App 标记模块异常)。
 function epCountOf(o) {
-    var m = String((o && o.continu) || "").match(/^(\d+)/);
-    return m ? Number(m[1]) : 0;
+    var b = parseContinuBadge(o && o.continu);
+    return b ? b.episode : 0;
 }
 // 在上游搜索结果里按归一化分级挑条目: 完全相等>前缀>包含, 同级连载中优先、集数多优先
 function pickDmghgEntry(items, seriesNorm) {
@@ -1750,6 +1886,18 @@ async function loadResource(params) {
             });
         }
         return await resolveLines(String(obj.id), obj.part, groups);
+    }
+    // 播出角标链接防御 (v2.2.8): 正常路径下角标条目经 loadDetail 还原 tmdb 条目后,
+    // loadResource 收到的是 TMDB 上下文; 若某调用方直接以 dmghgair link 调资源入口,
+    // 按 link 内 tmdb id + 上游 id 直达映射 (预置播放映射缓存, 集号走三级映射/最新集)。
+    var airM = link.match(/^dmghgair:(tv|movie):(\d+):(\d+)/);
+    if (airM) {
+        try {
+            if (storageAvailable()) { try { Widget.storage.set("tmdb:" + airM[2], airM[3]); } catch (e) {} }
+            var mappedAir = await mapTmdbToDmghg({tmdbId: airM[2], type: airM[1], season: params.season, episode: params.episode, episodeName: params.episodeName, seriesName: String(params.seriesName || params.title || "")});
+            if (!mappedAir) return [];
+            return await resolveLines(mappedAir.id, mappedAir.part, mappedAir.groups);
+        } catch (e) { return []; }
     }
     // TMDB 上下文路径: 任何未命中/异常返回 []
     try {

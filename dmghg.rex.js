@@ -16,11 +16,11 @@
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.8",
+    version: "2.2.9",
     requiredVersion: "0.0.7",
     contentType: "video",
     detailCacheDuration: 600,
-    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.8：播出角标——卡片右下显示更新集数，入口参数可关）",
+    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.9：播出角标按 MakkaPakka 样式对齐——横版卡+更新集数药丸，入口参数可关）",
     author: "dmghg",
     modules: [
         {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
@@ -693,16 +693,70 @@ function continuBadgeText(continu) {
     if (!b || !(b.episode >= 1)) return "";
     return b.ended ? ("全" + b.episode + "集") : ("更新至" + b.episode + "集");
 }
+// v2.2.9 description 排期行 (makka11 组件样式可解析形态「MM/DD 播第N集」):
+// 按排期 (周X HH:MM, 含「二六10:00」多日简写) 计算下一次播出日期, 集号 N+1。
+// 完结/休播/无排期/解析不出星期时刻时返回 ""。日期基准为运行环境本地时间
+// (用户设备 Asia/Shanghai); now 可注入供单测。
+function nextAirLine(schedule, episode, now) {
+    var s = String(schedule || "");
+    if (!(episode >= 1) || /休播/.test(s)) return "";
+    var tm = s.match(/(\d{1,2}):(\d{2})/);
+    if (!tm) return "";
+    var dayMap = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "日": 0, "天": 0};
+    var days = [];
+    var head = s.slice(0, tm.index);
+    for (var i = 0; i < head.length; i++) {
+        var d = dayMap[head.charAt(i)];
+        if (d !== undefined && days.indexOf(d) < 0) days.push(d);
+    }
+    if (!days.length) return "";
+    var base = now ? new Date(now.getTime()) : new Date();
+    var best = null;
+    for (var add = 0; add <= 7; add++) {
+        var cand = new Date(base.getFullYear(), base.getMonth(), base.getDate() + add, Number(tm[1]), Number(tm[2]), 0, 0);
+        if (days.indexOf(cand.getDay()) < 0) continue;
+        if (cand.getTime() <= base.getTime()) continue;
+        if (!best || cand.getTime() < best.getTime()) best = cand;
+    }
+    if (!best) return "";
+    var mm = String(best.getMonth() + 1); if (mm.length < 2) mm = "0" + mm;
+    var dd = String(best.getDate()); if (dd.length < 2) dd = "0" + dd;
+    return mm + "/" + dd + " 播第" + (episode + 1) + "集";
+}
 // 播出角标开关: 参数 airing, 缺省/未知值按 on (搜索聚合未传参时同样显示角标)
 function airingOn(params) {
     return String((params && params.airing) || "on") !== "off";
 }
 // url 型条目 (未绑定) 角标: subtitle 即 continu 原文, 集数写 durationText、副标题只留排期
-// (airing=on 时集数已在药丸里, 副标题不再重复集数; 排期为空则省略副标题)
+// (airing=on 时集数已在药丸里, 副标题不再重复集数; 排期为空则省略副标题)。
+// v2.2.9 按 MakkaPakka 样式对齐: description 首行 episodeText (组件样式解析通道之一),
+// genreTitle 顺序「排期,原类型...」供组件样式 meta 行; 未绑定条目 releaseDate 为
 function withAiringBadge(item) {
+    // makka11 组件样式图片只读 backdropPath: 先以 coverUrl (上游 pic 完整 URL) 兜底
+    // 填 backdropPath (与 continu 是否可解析无关), 竖版图被横版框裁切胜过空白;
+    // 原生渲染仍走 coverUrl 竖版卡。
+    if (item && item.coverUrl && !item.backdropPath) item.backdropPath = item.coverUrl;
     var b = parseContinuBadge(item && item.subtitle);
     if (!b) return item;
-    if (b.episode >= 1) item.durationText = b.ended ? ("全" + b.episode + "集") : ("更新至" + b.episode + "集");
+    var epText = b.episode >= 1 ? (b.ended ? ("全" + b.episode + "集") : ("更新至" + b.episode + "集")) : "";
+    if (epText) {
+        item.durationText = epText;
+        var headLines = [epText];
+        if (!b.ended) {
+            var airLine = nextAirLine(b.schedule, b.episode);
+            if (airLine) headLines.push(airLine);
+        }
+        item.description = headLines.join("\n") + (item.description ? "\n" + item.description : "");
+    }
+    // genreTitle 顺序「排期,原类型...」(与绑定条目同口径, 无评分项; 仅集数可解析时
+    // 排期进 tag, 兜底文本不进类型文案)
+    var gtParts = [];
+    if (b.episode >= 1 && b.schedule) gtParts.push(b.schedule);
+    String(item.genreTitle || "").split(/[,，、\/]/).forEach(function (t) {
+        t = t.trim();
+        if (t && gtParts.indexOf(t) < 0) gtParts.push(t);
+    });
+    if (gtParts.length) item.genreTitle = gtParts.join(","); else delete item.genreTitle;
     if (b.schedule) item.subtitle = b.schedule; else delete item.subtitle;
     return item;
 }
@@ -970,10 +1024,21 @@ function buildTmdbItem(base, m, airing) {
     var poster = String(m.poster_path || "").trim();
     if (poster) item.posterPath = poster;
     else if (base.coverUrl) item.coverUrl = base.coverUrl;
-    // backdropPath 保留 (详情页横版图可用); v2.2.7 横版卡实验已撤: 不再写 coverRatio,
-    // 卡片回竖版 (横版卡未触发原生角标, 角标改走 durationText 机制)
+    // backdropPath 保留 (详情页横版图可用)。v2.2.9: airing=on 且有真实 backdrop 时加
+    // coverRatio 1.7778 切横版卡——真机证据: 原生行与 MakkaPakka 豆瓣热榜的药丸都
+    // 出现在横版卡上, v2.2.7 横版无 durationText、v2.2.8 有 durationText 无横版均未出
+    // 药丸, 「横版+durationText」组合本版首试。makka11 组件样式图片只读 backdropPath
+    // (posterPath 不读): airing=on 且 TMDB 无 backdrop 时以 poster 完整 URL 兜底填
+    // backdropPath (竖版图被横版框裁切胜过空白), 此时不写 coverRatio (原生保持竖版)。
+    // airing=off 不写 coverRatio、不兜底 (v2.2.6 竖版回退形态不变)。
     var backdrop = String(m.backdrop_path || "").trim();
-    if (backdrop) item.backdropPath = backdrop;
+    if (backdrop) {
+        item.backdropPath = backdrop;
+        if (airing) item.coverRatio = 1.7778;
+    } else if (airing) {
+        if (poster) item.backdropPath = "https://image.tmdb.org/t/p/w780" + poster;
+        else if (base.coverUrl) item.backdropPath = base.coverUrl;
+    }
     var air = String(m.first_air_date || "").trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(air)) item.releaseDate = air;
     // TMDB 评分 (v2.2.6): rating 字段供 App 卡片评分位渲染; vote_average=0 表示尚无评分,
@@ -982,11 +1047,15 @@ function buildTmdbItem(base, m, airing) {
     // - airing=off: 「★评分 · continu 原文」(v2.2.6 形态, 无药丸时集数靠副标题)
     var rating = (typeof m.vote_average === "number" && m.vote_average > 0) ? Math.round(m.vote_average * 10) / 10 : 0;
     if (rating > 0) item.rating = rating;
+    var badge = null, epText = "";
     if (airing) {
         // 播出角标: 集数写 durationText (Rex 渲染为海报右下药丸), 排期进副标题;
         // 解析不出集数不写 durationText (剧场/电影), 排期取 continu 原文兜底
-        var badge = parseContinuBadge(base.subtitle);
-        if (badge && badge.episode >= 1) item.durationText = badge.ended ? ("全" + badge.episode + "集") : ("更新至" + badge.episode + "集");
+        badge = parseContinuBadge(base.subtitle);
+        if (badge && badge.episode >= 1) {
+            epText = badge.ended ? ("全" + badge.episode + "集") : ("更新至" + badge.episode + "集");
+            item.durationText = epText;
+        }
         var subParts = [];
         if (badge && badge.schedule) subParts.push(badge.schedule);
         if (rating > 0) subParts.push("★" + rating.toFixed(1));
@@ -995,9 +1064,38 @@ function buildTmdbItem(base, m, airing) {
         item.subtitle = "★" + rating.toFixed(1) + (item.subtitle ? " · " + item.subtitle : "");
     }
     var desc = stripHtml(m.overview);
-    if (desc) item.description = desc.length > 300 ? desc.slice(0, 300) : desc;
-    else if (base.description) item.description = base.description;
-    if (base.genreTitle) item.genreTitle = base.genreTitle;
+    if (!desc && base.description) desc = base.description;
+    if (airing) {
+        // v2.2.9 description 按 MakkaPakka 对齐: 首行 episodeText、次行「首播：」、
+        // 再加 makka11 可解析排期行「MM/DD 播第N+1集」(完结/休播/无排期省略)、
+        // 其后原简介 (组件样式 makka11 解析优先级 durationText->description 首行->
+        // genreTitle tag, 首播行与排期行亦可解析); 无集数省略首行, 无完整首播日省略次行。
+        var lines = [];
+        if (epText) lines.push(epText);
+        if (item.releaseDate) lines.push("首播：" + item.releaseDate);
+        if (badge && !badge.ended) {
+            var airLine = nextAirLine(badge.schedule, badge.episode);
+            if (airLine) lines.push(airLine);
+        }
+        if (desc) lines.push(desc.length > 300 ? desc.slice(0, 300) : desc);
+        if (lines.length) item.description = lines.join("\n");
+        // genreTitle 顺序「排期,★评分,原类型...」: makka11 组件样式 meta 行取
+        // genreItems 优先 (故条目不设 genreItems), 为空才切 genreTitle 前 3 个 tag,
+        // 排期与评分置前才进得了 meta 前三; 原生渲染模块行不显示 genreTitle, 零副作用;
+        // 详情走原生 TMDB 页不读模块 genreTitle。排期仅集数可解析时进 tag
+        // (源自真实 continu 拆分, 兜底文本不进类型文案); 无排期/无评分相应省略。
+        var gtParts = [];
+        if (badge && badge.episode >= 1 && badge.schedule) gtParts.push(badge.schedule);
+        if (rating > 0) gtParts.push("★" + rating.toFixed(1));
+        String(base.genreTitle || "").split(/[,，、\/]/).forEach(function (t) {
+            t = t.trim();
+            if (t && gtParts.indexOf(t) < 0) gtParts.push(t);
+        });
+        if (gtParts.length) item.genreTitle = gtParts.join(",");
+    } else {
+        if (desc) item.description = desc.length > 300 ? desc.slice(0, 300) : desc;
+        if (base.genreTitle) item.genreTitle = base.genreTitle;
+    }
     return item;
 }
 function withTimeoutMs(p, ms) {

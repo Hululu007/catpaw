@@ -5,9 +5,13 @@
 // 纯 JS 实现 AES/MD5/Base64/UTF-8/RSA, 仅依赖 Widget.http 与 BigInt。
 
 // 排序选项: enumeration 默认取第一个 -> 最新更新
-// 上游 sort 语义 (2026-12-05 实测): addtime=按剧集更新时间倒序(网站最新更新);
-// hits=热度; default=综合排序(id 升序的目录序)。updated_at 是条目记录刷新时间,
-// 全站条目每分钟批量刷新, 不能用作更新排序依据 (v2.1.0 页内重排即因此排乱)。
+// 上游 sort 语义 (2026-12-05 实测, 与猫爪原模块筛选定义一致):
+// addtime=按剧集更新时间倒序(网站最新更新, 前列全是连载番);
+// hits=热度; default=综合排序(id 升序目录序, 完结番扎堆)。无 sort 参数= default。
+// updated_at 是条目记录刷新时间, 全站条目每分钟批量刷新, 不能用作更新排序依据。
+// 参数名用 sortBy 而非 sort: v2.1.0 的「最新更新」取值是 default, Rex 持久保存了该值,
+// v2.1.1 里 default 变成了「综合排序」, 旧保存值被读成目录序导致完结番排前列。
+// 改名后旧保存值不再被读取, 新参数无保存值 -> 默认最新更新。loadList 另做白名单防呆。
 var SORT_OPTIONS = [
     {title: "最新更新", value: "addtime"},
     {title: "热门", value: "hits"},
@@ -17,50 +21,50 @@ var SORT_OPTIONS = [
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.1.1",
+    version: "2.1.2",
     requiredVersion: "0.0.7",
     contentType: "video",
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
     author: "dmghg",
     modules: [
-        {id: "ch20", title: "日漫", functionName: "loadList", type: "video", params: [
+        {id: "ch20", title: "日漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "20"},
-            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch21", title: "国漫", functionName: "loadList", type: "video", params: [
+        {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "21"},
-            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch22", title: "剧场", functionName: "loadList", type: "video", params: [
+        {id: "ch22", title: "剧场", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "22"},
-            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch23", title: "美漫", functionName: "loadList", type: "video", params: [
+        {id: "ch23", title: "美漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "23"},
-            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch25", title: "特摄", functionName: "loadList", type: "video", params: [
+        {id: "ch25", title: "特摄", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "25"},
-            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch32", title: "少儿", functionName: "loadList", type: "video", params: [
+        {id: "ch32", title: "少儿", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "32"},
-            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch26", title: "动态漫", functionName: "loadList", type: "video", params: [
+        {id: "ch26", title: "动态漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "26"},
-            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch27", title: "猜你想看", functionName: "loadList", type: "video", params: [
+        {id: "ch27", title: "猜你想看", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "27"},
-            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
             {name: "page", title: "页码", type: "page"}
         ]},
         {
@@ -491,7 +495,9 @@ async function loadList(params) {
     params = params || {};
     var channel = String(params.channel || "20");
     var page = Number(params.page) || 1;
-    var sort = String(params.sort || "addtime");
+    // 只读 sortBy; 旧版保存的 sort 参数一律忽略 (其 default 值在旧版意为最新更新,
+    // 新版意为综合排序, 读它会把目录序当成默认列表)。未知值按最新更新处理。
+    var sort = String(params.sortBy || "addtime");
     if (sort !== "addtime" && sort !== "hits" && sort !== "default") sort = "addtime";
     // 直接透传上游原生顺序, 不做任何页内重排
     var data = await apiGet("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE, sort: sort});

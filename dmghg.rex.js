@@ -4,38 +4,63 @@
 // 请求认证: AES-CBC 加密 authentication 头; 响应: RSA+AES 混合解密; 播放: 多步签名解析
 // 纯 JS 实现 AES/MD5/Base64/UTF-8/RSA, 仅依赖 Widget.http 与 BigInt。
 
+// 排序选项: enumeration 默认取第一个 -> 最新更新
+// update: 上游 sort=default 后按 updated_at 倒序; hits: 上游热门; addtime: 上游最新上线
+var SORT_OPTIONS = [
+    {title: "最新更新", value: "update"},
+    {title: "热门", value: "hits"},
+    {title: "最新上线", value: "addtime"}
+];
+
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.0.0",
-    requiredVersion: "0.0.1",
+    version: "2.1.0",
+    requiredVersion: "0.0.7",
+    contentType: "video",
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
     author: "dmghg",
     modules: [
-        {
-            id: "loadList",
-            title: "动漫列表",
-            functionName: "loadList",
-            type: "video",
-            params: [
-                {
-                    name: "channel",
-                    title: "频道",
-                    type: "enumeration",
-                    enumOptions: [
-                        {title: "日漫", value: "20"},
-                        {title: "国漫", value: "21"},
-                        {title: "剧场", value: "22"},
-                        {title: "美漫", value: "23"},
-                        {title: "特摄", value: "25"},
-                        {title: "少儿", value: "32"},
-                        {title: "动态漫", value: "26"},
-                        {title: "猜你想看", value: "27"}
-                    ]
-                },
-                {name: "page", title: "页码", type: "page"}
-            ]
-        },
+        {id: "ch20", title: "日漫", functionName: "loadList", type: "video", params: [
+            {name: "channel", title: "频道", type: "constant", value: "20"},
+            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "page", title: "页码", type: "page"}
+        ]},
+        {id: "ch21", title: "国漫", functionName: "loadList", type: "video", params: [
+            {name: "channel", title: "频道", type: "constant", value: "21"},
+            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "page", title: "页码", type: "page"}
+        ]},
+        {id: "ch22", title: "剧场", functionName: "loadList", type: "video", params: [
+            {name: "channel", title: "频道", type: "constant", value: "22"},
+            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "page", title: "页码", type: "page"}
+        ]},
+        {id: "ch23", title: "美漫", functionName: "loadList", type: "video", params: [
+            {name: "channel", title: "频道", type: "constant", value: "23"},
+            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "page", title: "页码", type: "page"}
+        ]},
+        {id: "ch25", title: "特摄", functionName: "loadList", type: "video", params: [
+            {name: "channel", title: "频道", type: "constant", value: "25"},
+            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "page", title: "页码", type: "page"}
+        ]},
+        {id: "ch32", title: "少儿", functionName: "loadList", type: "video", params: [
+            {name: "channel", title: "频道", type: "constant", value: "32"},
+            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "page", title: "页码", type: "page"}
+        ]},
+        {id: "ch26", title: "动态漫", functionName: "loadList", type: "video", params: [
+            {name: "channel", title: "频道", type: "constant", value: "26"},
+            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "page", title: "页码", type: "page"}
+        ]},
+        {id: "ch27", title: "猜你想看", functionName: "loadList", type: "video", params: [
+            {name: "channel", title: "频道", type: "constant", value: "27"},
+            {name: "sort", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "page", title: "页码", type: "page"}
+        ]},
         {
             id: "loadResource",
             title: "播放资源",
@@ -464,8 +489,19 @@ async function loadList(params) {
     params = params || {};
     var channel = String(params.channel || "20");
     var page = Number(params.page) || 1;
-    var data = await apiGet("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE});
-    var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
+    var sort = String(params.sort || "update");
+    var upstreamSort = "default";
+    if (sort === "hits" || sort === "addtime") upstreamSort = sort;
+    var data = await apiGet("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE, sort: upstreamSort});
+    var raw = (data && Array.isArray(data.items) ? data.items : []).slice();
+    if (sort === "update") {
+        // 最新更新: 按上游 updated_at 倒序 (ISO 字符串可直接比较)
+        raw.sort(function (a, b) {
+            var ta = String((a && a.updated_at) || ""), tb = String((b && b.updated_at) || "");
+            return ta < tb ? 1 : (ta > tb ? -1 : 0);
+        });
+    }
+    var items = raw.map(mapItem).filter(Boolean);
     return items;
 }
 async function searchVideos(params) {
@@ -612,6 +648,42 @@ async function resolvePlayLine(t, groupName) {
     if (!T.length) throw new Error("上游未返回可播放的媒体地址");
     return T;
 }
+// 探测 m3u8 编码: master 播放列表的 CODECS 可判 H.264/HEVC; 媒体列表无此信息返回 ""
+async function probePlaylistCodec(url) {
+    try {
+        var res = await Widget.http.request({url: url, method: "GET", headers: {"Accept": "*/*"}, timeout: 8, decodable: false});
+        var txt = String(res.data || "");
+        if (txt.indexOf("#EXT-X-STREAM-INF") < 0) return "";
+        var codecs = [];
+        var re = /CODECS="([^"]+)"/g, m;
+        while ((m = re.exec(txt))) codecs.push(m[1].toLowerCase());
+        var joined = codecs.join(",");
+        if (/avc1|avc3/.test(joined)) return "h264";
+        if (/hev1|hvc1/.test(joined)) return "hevc";
+        return "";
+    } catch (e) { return ""; }
+}
+// 线路排序: H.264 优先 (系统播放器可播); HEVC 线路靠后并改软件解码。
+// 背景: 本源 4K 线为 HEVC 封装在 TS 分片中, AVFoundation 的 HLS 不支持 HEVC-in-TS,
+// 系统播放器只出音频; 1080P 线为 H.264-in-TS 可正常播放 (2026-12-05 实测)。
+async function rankLines(lines) {
+    var scored = [];
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        var codec = await probePlaylistCodec(line.url);
+        var name = String(line.name || "") + " " + String(line.description || "");
+        var hevcName = /4k|2160|超清/i.test(name);
+        var rank;
+        if (codec === "h264") rank = 0;
+        else if (codec === "hevc") rank = 3;
+        else if (hevcName) rank = 2;
+        else rank = 1;
+        if (rank >= 2) line.playerType = "app";
+        scored.push({line: line, rank: rank, idx: i});
+    }
+    scored.sort(function (a, b) { return (a.rank - b.rank) || (a.idx - b.idx); });
+    return scored.map(function (s) { return s.line; });
+}
 async function loadResource(params) {
     params = params || {};
     var link = String(params.link || params.url || "");
@@ -637,5 +709,5 @@ async function loadResource(params) {
     var seen = {}, uniq = [];
     out.forEach(function (x) { if (x && x.url && !seen[x.url]) { seen[x.url] = 1; uniq.push(x); } });
     if (!uniq.length) throw lastErr || new Error("此剧集暂无可用线路");
-    return uniq;
+    return await rankLines(uniq);
 }

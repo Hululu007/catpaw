@@ -21,7 +21,7 @@ var SORT_OPTIONS = [
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.1.2",
+    version: "2.1.3",
     requiredVersion: "0.0.7",
     contentType: "video",
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
@@ -67,6 +67,22 @@ var WidgetMetadata = {
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
             {name: "page", title: "页码", type: "page"}
         ]},
+        // 今日更新: addtime 按真实发布时间排序, 今天尚未到更新时刻的番 (上次更新在 7 天前)
+        // 会被整周的更新压到后面 (实测周六 10:54 凡人修仙传年番在国漫第 44 位、日漫周六番在 59-70 位)。
+        // 本入口按 continu 里的更新星期过滤出今天更新的番, 不改变各频道列表的网站顺序。
+        {id: "today", title: "今日更新", functionName: "loadToday", type: "video", cacheDuration: 600, params: [
+            {name: "channel", title: "频道", type: "enumeration", enumOptions: [
+                {title: "国漫", value: "21"},
+                {title: "日漫", value: "20"},
+                {title: "剧场", value: "22"},
+                {title: "美漫", value: "23"},
+                {title: "特摄", value: "25"},
+                {title: "少儿", value: "32"},
+                {title: "动态漫", value: "26"},
+                {title: "猜你想看", value: "27"}
+            ]},
+            {name: "page", title: "页码", type: "page"}
+        ]},
         {
             id: "loadResource",
             title: "播放资源",
@@ -80,6 +96,7 @@ var WidgetMetadata = {
     search: {
         title: "搜索",
         functionName: "searchVideos",
+        cacheDuration: 600,
         params: [
             {name: "keyword", title: "关键词", type: "input"},
             {name: "page", title: "页码", type: "page"}
@@ -139,6 +156,8 @@ function utf8Decode(bytes) {
 
 // ===== Base64 =====
 var B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+var B64_VAL = {};
+for (var b64i = 0; b64i < B64_CHARS.length; b64i++) B64_VAL[B64_CHARS[b64i]] = b64i;
 function b64Encode(bytes) {
     var out = "";
     for (var i = 0; i < bytes.length; i += 3) {
@@ -160,8 +179,8 @@ function b64Decode(str) {
     for (var i = 0; i < s.length; i++) {
         var ch = s[i];
         if (ch === "=") break;
-        var v = B64_CHARS.indexOf(ch);
-        if (v < 0) continue;
+        var v = B64_VAL[ch];
+        if (v === undefined) continue;
         buf = (buf << 6) | v;
         bits += 6;
         if (bits >= 8) { bits -= 8; bytes.push((buf >> bits) & 0xff); }
@@ -298,6 +317,13 @@ function aesMul(a, b) {
     while (b) { if (b & 1) r ^= a; a = aesXtime(a); b >>= 1; }
     return r & 0xff;
 }
+// MixColumns 乘法查表 (2/3/9/11/13/14), 避免逐位乘法
+var AES_MUL = {};
+[2, 3, 9, 11, 13, 14].forEach(function (c) {
+    var t = [];
+    for (var x = 0; x < 256; x++) t[x] = aesMul(x, c);
+    AES_MUL[c] = t;
+});
 function aesAddRoundKey(s, w, round) {
     for (var i = 0; i < 16; i++) s[i] ^= w[round * 16 + i];
 }
@@ -312,10 +338,10 @@ function aesEncryptBlock(block, ek) {
         for (i = 0; i < 4; i++) for (var r2 = 0; r2 < 4; r2++) s[r2 + i * 4] = t[r2 + ((i + r2) % 4) * 4];
         for (i = 0; i < 4; i++) {
             var a0 = s[i * 4], a1 = s[i * 4 + 1], a2 = s[i * 4 + 2], a3 = s[i * 4 + 3];
-            s[i * 4] = aesMul(a0, 2) ^ aesMul(a1, 3) ^ a2 ^ a3;
-            s[i * 4 + 1] = a0 ^ aesMul(a1, 2) ^ aesMul(a2, 3) ^ a3;
-            s[i * 4 + 2] = a0 ^ a1 ^ aesMul(a2, 2) ^ aesMul(a3, 3);
-            s[i * 4 + 3] = aesMul(a0, 3) ^ a1 ^ a2 ^ aesMul(a3, 2);
+            s[i * 4] = AES_MUL[2][a0] ^ AES_MUL[3][a1] ^ a2 ^ a3;
+            s[i * 4 + 1] = a0 ^ AES_MUL[2][a1] ^ AES_MUL[3][a2] ^ a3;
+            s[i * 4 + 2] = a0 ^ a1 ^ AES_MUL[2][a2] ^ AES_MUL[3][a3];
+            s[i * 4 + 3] = AES_MUL[3][a0] ^ a1 ^ a2 ^ AES_MUL[2][a3];
         }
         aesAddRoundKey(s, w, round);
     }
@@ -336,10 +362,10 @@ function aesDecryptBlock(block, ek) {
         aesAddRoundKey(s, w, round);
         for (var col = 0; col < 4; col++) {
             var a0 = s[col * 4], a1 = s[col * 4 + 1], a2 = s[col * 4 + 2], a3 = s[col * 4 + 3];
-            s[col * 4] = aesMul(a0, 14) ^ aesMul(a1, 11) ^ aesMul(a2, 13) ^ aesMul(a3, 9);
-            s[col * 4 + 1] = aesMul(a0, 9) ^ aesMul(a1, 14) ^ aesMul(a2, 11) ^ aesMul(a3, 13);
-            s[col * 4 + 2] = aesMul(a0, 13) ^ aesMul(a1, 9) ^ aesMul(a2, 14) ^ aesMul(a3, 11);
-            s[col * 4 + 3] = aesMul(a0, 11) ^ aesMul(a1, 13) ^ aesMul(a2, 9) ^ aesMul(a3, 14);
+            s[col * 4] = AES_MUL[14][a0] ^ AES_MUL[11][a1] ^ AES_MUL[13][a2] ^ AES_MUL[9][a3];
+            s[col * 4 + 1] = AES_MUL[9][a0] ^ AES_MUL[14][a1] ^ AES_MUL[11][a2] ^ AES_MUL[13][a3];
+            s[col * 4 + 2] = AES_MUL[13][a0] ^ AES_MUL[9][a1] ^ AES_MUL[14][a2] ^ AES_MUL[11][a3];
+            s[col * 4 + 3] = AES_MUL[11][a0] ^ AES_MUL[13][a1] ^ AES_MUL[9][a2] ^ AES_MUL[14][a3];
         }
     }
     var t2 = s.slice();
@@ -391,14 +417,31 @@ function aesDecryptB64ToUtf8(b64, keyBytes, ivBytes) {
     return utf8Decode(aesCbcDecrypt(b64Decode(b64), keyBytes, ivBytes));
 }
 
-// ===== RSA (BigInt modexp, PKCS#1 v1.5) =====
+// ===== RSA (BigInt 窗口法 modexp, PKCS#1 v1.5) =====
+var RSA_N_BIG = BigInt("0x" + RSA_N_HEX);
+var RSA_D_BIG = BigInt("0x" + RSA_D_HEX);
+// 固定窗口 w=5: 预计算 b^0..b^31, 指数按 5 位窗口从高位处理。
+// 2048 位指数下乘法次数由约 1024 降至约 440, 结果与逐位平方乘一致。
 function modexp(b, e, m) {
-    var r = 1n;
+    if (m === 1n) return 0n;
     b = b % m;
-    while (e > 0n) {
-        if (e & 1n) r = (r * b) % m;
-        e >>= 1n;
-        b = (b * b) % m;
+    if (e === 0n) return 1n;
+    var W = 5, WSIZE = 32;
+    var table = [1n];
+    for (var i = 1; i < WSIZE; i++) table.push((table[i - 1] * b) % m);
+    var bits = e.toString(2);
+    var r = 1n;
+    var pos = 0;
+    var firstLen = bits.length % W;
+    if (firstLen) {
+        r = table[parseInt(bits.slice(0, firstLen), 2)];
+        pos = firstLen;
+    }
+    while (pos < bits.length) {
+        for (var s = 0; s < W; s++) r = (r * r) % m;
+        var wv = parseInt(bits.slice(pos, pos + W), 2);
+        if (wv) r = (r * table[wv]) % m;
+        pos += W;
     }
     return r;
 }
@@ -409,9 +452,9 @@ function hexToBytes(hex) {
 }
 function rsaDecryptKeyBytes(b64) {
     var bytes = b64Decode(b64);
-    var hex = "";
-    for (var i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
-    var m = modexp(BigInt("0x" + hex), BigInt("0x" + RSA_D_HEX), BigInt("0x" + RSA_N_HEX));
+    var c = 0n;
+    for (var i = 0; i < bytes.length; i++) c = (c << 8n) | BigInt(bytes[i]);
+    var m = modexp(c, RSA_D_BIG, RSA_N_BIG);
     var mhex = m.toString(16).padStart(512, "0");
     var mb = hexToBytes(mhex);
     var j = 2;
@@ -514,6 +557,91 @@ async function searchVideos(params) {
     return items;
 }
 
+// ===== 今日更新 =====
+// continu 排期文本样例: "202|周六11:00更"、"165|周三六10:00更"、"400|二六10:00更"、
+// "3#周六18:40更"、"40|四日上午9：00更"、"12月5日18:00首播3集"、"9#11.28停更#周六23:00更"、
+// "11"(无排期)、"16全"(完结)。
+var WEEKDAY_CHARS = {"日": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6};
+function parseSchedule(item) {
+    var cont = String((item && item.continu) || "");
+    if (Number(item && item.isend) === 1 || /全\s*$/.test(cont)) return {kind: "finished"};
+    if (/停更/.test(cont)) return {kind: "hiatus"};
+    var minutes = null;
+    var tm = cont.match(/(\d{1,2})[:：](\d{2})/);
+    if (tm) {
+        var hh = Number(tm[1]), mm = Number(tm[2]);
+        var pre = cont.slice(Math.max(0, tm.index - 3), tm.index);
+        if (/下午|晚上|晚/.test(pre) && hh < 12) hh += 12;
+        if (/凌晨|上午/.test(pre) && hh === 12) hh = 0;
+        minutes = hh * 60 + mm;
+    }
+    var dm = cont.match(/(\d{1,2})月(\d{1,2})日/);
+    if (dm) return {kind: "date", month: Number(dm[1]), day: Number(dm[2]), minutes: minutes};
+    // 星期字取时刻之前的排期段 (避免集数等数字干扰; 星期字本身只出现在排期段)
+    var seg = tm ? cont.slice(0, tm.index) : cont;
+    var days = [];
+    for (var i = 0; i < seg.length; i++) {
+        var d = WEEKDAY_CHARS[seg[i]];
+        if (d !== undefined && days.indexOf(d) < 0) days.push(d);
+    }
+    if (!days.length) return {kind: "none"};
+    return {kind: "week", days: days, minutes: minutes};
+}
+async function loadToday(params) {
+    params = params || {};
+    var page = Number(params.page) || 1;
+    if (page > 1) return [];
+    var channel = String(params.channel || "21");
+    if (["20", "21", "22", "23", "25", "32", "26", "27"].indexOf(channel) < 0) channel = "21";
+    var now = new Date();
+    var today = now.getDay();
+    var todayMonth = now.getMonth() + 1, todayDay = now.getDate();
+    // addtime 按真实发布时间倒序: 今天已更新的在头部, 今天待更新的 (上次更新在 7 天前)
+    // 排在整周更新之后 (实测可深至第 70 位), 故并行扫前 5 页, 第 5 页仍有今日排期则续扫至 8 页
+    async function fetchPages(from, to) {
+        var reqs = [];
+        for (var p = from; p <= to; p++) reqs.push(apiGet("/pc/video/list", {channel: channel, page: p, limit: PAGE_SIZE, sort: "addtime"}));
+        var datas = await Promise.all(reqs);
+        var out = [];
+        datas.forEach(function (d) { (d && Array.isArray(d.items) ? d.items : []).forEach(function (it) { out.push(it); }); });
+        return out;
+    }
+    var items = await fetchPages(1, 5);
+    var lastPageHasToday = items.slice(-PAGE_SIZE).some(function (it) {
+        var sch = parseSchedule(it);
+        return sch.kind === "week" && sch.days.indexOf(today) >= 0;
+    });
+    if (lastPageHasToday) items = items.concat(await fetchPages(6, 8));
+    var seen = {};
+    var posted = [], upcoming = [];
+    var inHead = true;
+    items.forEach(function (it) {
+        if (!it || !it.id || !it.name || seen[it.id]) return;
+        seen[it.id] = true;
+        var sch = parseSchedule(it);
+        if (sch.kind === "finished") { inHead = false; return; }
+        if (sch.kind === "hiatus") return;
+        if (sch.kind === "date") {
+            if (sch.month === todayMonth && sch.day === todayDay) posted.push(it);
+            else if (sch.month < todayMonth || (sch.month === todayMonth && sch.day < todayDay)) inHead = false;
+            return;
+        }
+        if (sch.kind === "week") {
+            if (sch.days.indexOf(today) >= 0) {
+                if (inHead) posted.push(it);
+                else upcoming.push({item: it, minutes: sch.minutes == null ? 9999 : sch.minutes});
+            } else {
+                inHead = false;
+            }
+            return;
+        }
+        // 无排期条目: 只在头部 (今天已发布区) 内才算今日更新
+        if (inHead) posted.push(it);
+    });
+    upcoming.sort(function (a, b) { return a.minutes - b.minutes; });
+    return posted.concat(upcoming.map(function (u) { return u.item; })).map(mapItem).filter(Boolean);
+}
+
 // ===== 详情 =====
 async function loadDetail(link) {
     var m = String(link || "").match(/dmghg:(\d+)/) || String(link || "").match(/(\d+)/);
@@ -521,24 +649,31 @@ async function loadDetail(link) {
     if (!id) throw new Error("详情 ID 无效");
     var s = await apiGet("/pc/video/detail", {id: id});
     if (!s || !s.id) return [];
-    var seen = {};
+    var byName = {};
     var episodeItems = [];
     (Array.isArray(s.parts) ? s.parts : []).forEach(function (u) {
         if (!u || !u.play || !Array.isArray(u.part)) return;
+        var gname = cleanText(u.play_zh || u.play);
         u.part.forEach(function (l) {
             if (typeof l !== "string" || !l.trim()) return;
             var name = cleanText(l);
-            if (seen[name]) return;
-            seen[name] = true;
-            var enc = b64UrlEncodeUtf8(JSON.stringify({id: id, part: l}));
-            episodeItems.push({
-                id: id + "-" + episodeItems.length,
-                type: "url",
-                title: name,
-                episode: parseEpisodeNumber(name, episodeItems.length + 1),
-                link: "dmghgplay:" + enc
-            });
+            if (!byName[name]) {
+                byName[name] = {part: l, groups: []};
+                episodeItems.push({
+                    id: id + "-" + episodeItems.length,
+                    type: "url",
+                    title: name,
+                    episode: parseEpisodeNumber(name, episodeItems.length + 1),
+                    link: ""
+                });
+            }
+            byName[name].groups.push({p: String(u.play), n: gname});
         });
+    });
+    // 把含该集的 play 组编码进 link, loadResource 可免去重复拉 detail (旧 link 无 g 时回退拉 detail)
+    episodeItems.forEach(function (ep) {
+        var rec = byName[ep.title];
+        ep.link = "dmghgplay:" + b64UrlEncodeUtf8(JSON.stringify({id: id, part: rec.part, g: rec.groups}));
     });
     var year = String(s.year || "");
     return {
@@ -649,9 +784,12 @@ async function resolvePlayLine(t, groupName) {
     return T;
 }
 // 探测 m3u8 编码: master 播放列表的 CODECS 可判 H.264/HEVC; 媒体列表无此信息返回 ""
+// 只探 URL 带 m3u8 的线路: 对 MP4 直链发请求会整文件下载直到超时 (实测白等约 8 秒),
+// 且 MP4 无 CODECS 可读, 探测无收益。带 Range 只取头部, 超时 3 秒, 失败按未知处理。
 async function probePlaylistCodec(url) {
+    if (!/m3u8/i.test(String(url))) return "";
     try {
-        var res = await Widget.http.request({url: url, method: "GET", headers: {"Accept": "*/*"}, timeout: 8, decodable: false});
+        var res = await Widget.http.request({url: url, method: "GET", headers: {"Accept": "*/*", "Range": "bytes=0-65535"}, timeout: 3, decodable: false});
         var txt = String(res.data || "");
         if (txt.indexOf("#EXT-X-STREAM-INF") < 0) return "";
         var codecs = [];
@@ -672,9 +810,7 @@ async function probePlaylistCodec(url) {
 //   系统播放器路径对这组投递特征不可靠, 软件解码不受影响。故全部线路走软件解码,
 //   排序仍让 H.264 线居首 (软件解码负担最轻)。
 async function rankLines(lines) {
-    var scored = [];
-    for (var i = 0; i < lines.length; i++) {
-        var line = lines[i];
+    var scored = await Promise.all(lines.map(async function (line, i) {
         var codec = await probePlaylistCodec(line.url);
         var name = String(line.name || "") + " " + String(line.description || "");
         var hevcName = /4k|2160|超清/i.test(name);
@@ -684,8 +820,8 @@ async function rankLines(lines) {
         else if (hevcName) rank = 2;
         else rank = 1;
         line.playerType = "app";
-        scored.push({line: line, rank: rank, idx: i});
-    }
+        return {line: line, rank: rank, idx: i};
+    }));
     scored.sort(function (a, b) { return (a.rank - b.rank) || (a.idx - b.idx); });
     return scored.map(function (s) { return s.line; });
 }
@@ -697,20 +833,32 @@ async function loadResource(params) {
     if (!/^\d+$/.test(String(obj.id)) || typeof obj.part !== "string" || !obj.part) {
         throw new Error("播放链接无效, 请重新打开详情");
     }
-    var detail = await apiGet("/pc/video/detail", {id: obj.id});
-    var groups = (detail && Array.isArray(detail.parts) ? detail.parts : []).filter(function (u) {
-        return u && u.play && Array.isArray(u.part) && u.part.indexOf(obj.part) >= 0;
-    });
-    if (!groups.length) throw new Error("此剧集暂无可用线路");
-    var out = [], lastErr = null;
-    for (var gi = 0; gi < groups.length; gi++) {
-        var group = groups[gi];
-        var groupName = cleanText(group.play_zh || group.play);
-        var lines = await apiGet("/pc/video/play", {id: obj.id, play: group.play, part: obj.part});
-        for (var i = 0; i < (Array.isArray(lines) ? lines.length : 0); i++) {
-            try { out = out.concat(await resolvePlayLine(lines[i], groupName)); } catch (e) { lastErr = e; }
-        }
+    // 新 link 自带含该集的 play 组 (g), 免拉 detail; 旧 link 无 g 时回退拉 detail 枚举组
+    var groups = [];
+    if (Array.isArray(obj.g) && obj.g.length) {
+        groups = obj.g.filter(function (g) { return g && g.p; }).map(function (g) {
+            return {play: String(g.p), name: cleanText(g.n || g.p)};
+        });
     }
+    if (!groups.length) {
+        var detail = await apiGet("/pc/video/detail", {id: obj.id});
+        groups = (detail && Array.isArray(detail.parts) ? detail.parts : []).filter(function (u) {
+            return u && u.play && Array.isArray(u.part) && u.part.indexOf(obj.part) >= 0;
+        }).map(function (u) { return {play: String(u.play), name: cleanText(u.play_zh || u.play)}; });
+    }
+    if (!groups.length) throw new Error("此剧集暂无可用线路");
+    // 各组 play 请求与组内线路解析全部并行 (原串行链在多组/多线时逐段累加往返耗时)
+    var lastErr = null;
+    var perGroup = await Promise.all(groups.map(async function (group) {
+        try {
+            var lines = await apiGet("/pc/video/play", {id: obj.id, play: group.play, part: obj.part});
+            var perLine = await Promise.all((Array.isArray(lines) ? lines : []).map(function (ln) {
+                return resolvePlayLine(ln, group.name).catch(function (e) { if (!lastErr) lastErr = e; return []; });
+            }));
+            return perLine.flat();
+        } catch (e) { if (!lastErr) lastErr = e; return []; }
+    }));
+    var out = perGroup.flat();
     var seen = {}, uniq = [];
     out.forEach(function (x) { if (x && x.url && !seen[x.url]) { seen[x.url] = 1; uniq.push(x); } });
     if (!uniq.length) throw lastErr || new Error("此剧集暂无可用线路");

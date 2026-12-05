@@ -21,19 +21,35 @@ var SORT_OPTIONS = [
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.1.3",
+    version: "2.1.4",
     requiredVersion: "0.0.7",
     contentType: "video",
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
     author: "dmghg",
     modules: [
-        {id: "ch20", title: "日漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
-            {name: "channel", title: "频道", type: "constant", value: "20"},
-            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+        // 今日更新放首页首位: 今日 0-24 点全部更新按排期时刻升序 (含已过时刻的, 如凌晨 01:00 更新的番)。
+        // addtime 按真实发布时间排序, 今天尚未到更新时刻的番 (上次更新在 7 天前) 会被整周更新压到后面
+        // (实测周六 10:54 凡人修仙传年番在国漫第 44 位), 故本入口按 continu 排期捞回今日全部条目再按时刻排。
+        {id: "today", title: "今日更新", functionName: "loadToday", type: "video", cacheDuration: 600, params: [
+            {name: "channel", title: "频道", type: "enumeration", enumOptions: [
+                {title: "国漫", value: "21"},
+                {title: "日漫", value: "20"},
+                {title: "剧场", value: "22"},
+                {title: "美漫", value: "23"},
+                {title: "特摄", value: "25"},
+                {title: "少儿", value: "32"},
+                {title: "动态漫", value: "26"},
+                {title: "猜你想看", value: "27"}
+            ]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "21"},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "page", title: "页码", type: "page"}
+        ]},
+        {id: "ch20", title: "日漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
+            {name: "channel", title: "频道", type: "constant", value: "20"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
             {name: "page", title: "页码", type: "page"}
         ]},
@@ -65,22 +81,6 @@ var WidgetMetadata = {
         {id: "ch27", title: "猜你想看", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "27"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
-            {name: "page", title: "页码", type: "page"}
-        ]},
-        // 今日更新: addtime 按真实发布时间排序, 今天尚未到更新时刻的番 (上次更新在 7 天前)
-        // 会被整周的更新压到后面 (实测周六 10:54 凡人修仙传年番在国漫第 44 位、日漫周六番在 59-70 位)。
-        // 本入口按 continu 里的更新星期过滤出今天更新的番, 不改变各频道列表的网站顺序。
-        {id: "today", title: "今日更新", functionName: "loadToday", type: "video", cacheDuration: 600, params: [
-            {name: "channel", title: "频道", type: "enumeration", enumOptions: [
-                {title: "国漫", value: "21"},
-                {title: "日漫", value: "20"},
-                {title: "剧场", value: "22"},
-                {title: "美漫", value: "23"},
-                {title: "特摄", value: "25"},
-                {title: "少儿", value: "32"},
-                {title: "动态漫", value: "26"},
-                {title: "猜你想看", value: "27"}
-            ]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {
@@ -558,14 +558,37 @@ async function searchVideos(params) {
 }
 
 // ===== 今日更新 =====
-// continu 排期文本样例: "202|周六11:00更"、"165|周三六10:00更"、"400|二六10:00更"、
-// "3#周六18:40更"、"40|四日上午9：00更"、"12月5日18:00首播3集"、"9#11.28停更#周六23:00更"、
-// "11"(无排期)、"16全"(完结)。
+// 语义: 今日 0-24 点全部更新 (已过更新时刻的也包含, 如凌晨 01:00 更新的番), 按排期时刻升序;
+// 同时刻按 addtime 原序; 无时刻条目 (无排期/完结但今日已发布) 排在有时刻条目之后, 组内按 addtime 原序。
+// continu 排期文本样例 (2026-12-05 国漫+日漫 384 条审计):
+//   周排期: "10#周六01:00更"、"203|周六11:00更"、"165|周三六10:00更"、"400|二六10:00更"、
+//           "15|四五六10:00更"、"10|周三 09:00更"、"14|周三日10:00 更"、"40|四日上午9：00更"、
+//           "04|周四10:00点更"、"43#周日"、"35|周日更新"、"4#周六" (后三者无时刻)
+//   日期首播: "12月5日18:00首播3集"
+//   停更: "9#11.28停更#周六23:00更"、"8#11月29停更一次#周日01:00更"、"6#11.30停更一周#周一22:30更"、
+//         "288#停更13周|周四19:40更"、"1180#休播中|周日23:30更"
+//   完结: "12全"、"18全（合集）"、"15全 4k"、"4K 12全"、"27全#4K全集"
+//   无排期: "11"、"160|正在连载中"、"2|连载中"、"OVA"、"9#未完待续"
 var WEEKDAY_CHARS = {"日": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6};
-function parseSchedule(item) {
+// 停更是否仍在生效: 带起始日期的停更按窗口判定 (一次/一周/无时长=7天, N周=7N天), 窗口过后排期恢复;
+// 无起始日期的停更/休播视为仍在停更。
+function hiatusActive(cont, now) {
+    if (!/停更|休播/.test(cont)) return false;
+    var m = cont.match(/(\d{1,2})月(\d{1,2})(?:日)?\s*停更/) || cont.match(/(\d{1,2})\.(\d{1,2})\s*停更/);
+    if (!m) return true;
+    var y = now.getFullYear();
+    var start = new Date(y, Number(m[1]) - 1, Number(m[2]));
+    if (start.getTime() - now.getTime() > 183 * 86400000) start = new Date(y - 1, Number(m[1]) - 1, Number(m[2]));
+    var wm = cont.match(/停更\s*(\d+)\s*周/);
+    var weeks = wm ? Number(wm[1]) : 1;
+    var today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return today0 < start.getTime() + weeks * 7 * 86400000;
+}
+function parseSchedule(item, now) {
+    now = now || new Date();
     var cont = String((item && item.continu) || "");
-    if (Number(item && item.isend) === 1 || /全\s*$/.test(cont)) return {kind: "finished"};
-    if (/停更/.test(cont)) return {kind: "hiatus"};
+    if (Number(item && item.isend) === 1 || /\d+\s*全/.test(cont)) return {kind: "finished", minutes: null, hiatusActive: false};
+    var hia = hiatusActive(cont, now);
     var minutes = null;
     var tm = cont.match(/(\d{1,2})[:：](\d{2})/);
     if (tm) {
@@ -576,16 +599,18 @@ function parseSchedule(item) {
         minutes = hh * 60 + mm;
     }
     var dm = cont.match(/(\d{1,2})月(\d{1,2})日/);
-    if (dm) return {kind: "date", month: Number(dm[1]), day: Number(dm[2]), minutes: minutes};
-    // 星期字取时刻之前的排期段 (避免集数等数字干扰; 星期字本身只出现在排期段)
+    if (dm) return {kind: "date", month: Number(dm[1]), day: Number(dm[2]), minutes: minutes, hiatusActive: hia};
+    // 星期字取排期段: 时刻之前最后一个 # 或 | 之后 (避开停更日期里的「一次」等干扰字)
     var seg = tm ? cont.slice(0, tm.index) : cont;
+    var cut = Math.max(seg.lastIndexOf("#"), seg.lastIndexOf("|"));
+    if (cut >= 0) seg = seg.slice(cut + 1);
     var days = [];
     for (var i = 0; i < seg.length; i++) {
         var d = WEEKDAY_CHARS[seg[i]];
         if (d !== undefined && days.indexOf(d) < 0) days.push(d);
     }
-    if (!days.length) return {kind: "none"};
-    return {kind: "week", days: days, minutes: minutes};
+    if (!days.length) return {kind: "none", minutes: null, hiatusActive: hia};
+    return {kind: "week", days: days, minutes: minutes, hiatusActive: hia};
 }
 async function loadToday(params) {
     params = params || {};
@@ -597,7 +622,8 @@ async function loadToday(params) {
     var today = now.getDay();
     var todayMonth = now.getMonth() + 1, todayDay = now.getDate();
     // addtime 按真实发布时间倒序: 今天已更新的在头部, 今天待更新的 (上次更新在 7 天前)
-    // 排在整周更新之后 (实测可深至第 70 位), 故并行扫前 5 页, 第 5 页仍有今日排期则续扫至 8 页
+    // 排在整周更新之后 (实测可深至第 70 位; 停更一周后恢复的更深), 故并行扫前 5 页,
+    // 末页仍有今日排期条目则续扫, 上限 12 页覆盖整周深度
     async function fetchPages(from, to) {
         var reqs = [];
         for (var p = from; p <= to; p++) reqs.push(apiGet("/pc/video/list", {channel: channel, page: p, limit: PAGE_SIZE, sort: "addtime"}));
@@ -606,40 +632,50 @@ async function loadToday(params) {
         datas.forEach(function (d) { (d && Array.isArray(d.items) ? d.items : []).forEach(function (it) { out.push(it); }); });
         return out;
     }
+    function lastPageHasToday(list) {
+        return list.slice(-PAGE_SIZE).some(function (it) {
+            var sch = parseSchedule(it, now);
+            return sch.kind === "week" && sch.days.indexOf(today) >= 0;
+        });
+    }
     var items = await fetchPages(1, 5);
-    var lastPageHasToday = items.slice(-PAGE_SIZE).some(function (it) {
-        var sch = parseSchedule(it);
-        return sch.kind === "week" && sch.days.indexOf(today) >= 0;
-    });
-    if (lastPageHasToday) items = items.concat(await fetchPages(6, 8));
+    var fetched = 5;
+    while (fetched < 12 && lastPageHasToday(items)) {
+        var next = Math.min(fetched + 3, 12);
+        items = items.concat(await fetchPages(fetched + 1, next));
+        fetched = next;
+    }
+    // 头部发布区: addtime 头部是今天已发布条目组成的连续前缀。排期明确指向今天之前
+    // (周排期不含今天 / 首播日期已过) 的条目出现即标志头部结束; 完结/无排期条目本身
+    // 不能证明发布时间, 不触发边界 (今日完结的番也在头部内, 应算今日更新)。
     var seen = {};
-    var posted = [], upcoming = [];
-    var inHead = true;
-    items.forEach(function (it) {
+    var picked = [];
+    var headActive = true;
+    items.forEach(function (it, idx) {
         if (!it || !it.id || !it.name || seen[it.id]) return;
         seen[it.id] = true;
-        var sch = parseSchedule(it);
-        if (sch.kind === "finished") { inHead = false; return; }
-        if (sch.kind === "hiatus") return;
-        if (sch.kind === "date") {
-            if (sch.month === todayMonth && sch.day === todayDay) posted.push(it);
-            else if (sch.month < todayMonth || (sch.month === todayMonth && sch.day < todayDay)) inHead = false;
-            return;
-        }
+        var sch = parseSchedule(it, now);
+        if (sch.kind === "week" && sch.days.indexOf(today) < 0) headActive = false;
+        if (sch.kind === "date" && (sch.month < todayMonth || (sch.month === todayMonth && sch.day < todayDay))) headActive = false;
+        if (sch.hiatusActive) return;
         if (sch.kind === "week") {
-            if (sch.days.indexOf(today) >= 0) {
-                if (inHead) posted.push(it);
-                else upcoming.push({item: it, minutes: sch.minutes == null ? 9999 : sch.minutes});
-            } else {
-                inHead = false;
-            }
+            if (sch.days.indexOf(today) >= 0) picked.push({item: it, minutes: sch.minutes, idx: idx});
             return;
         }
-        // 无排期条目: 只在头部 (今天已发布区) 内才算今日更新
-        if (inHead) posted.push(it);
+        if (sch.kind === "date") {
+            if (sch.month === todayMonth && sch.day === todayDay) picked.push({item: it, minutes: sch.minutes, idx: idx});
+            return;
+        }
+        // 完结/无排期: 头部发布区内视为今日已发布 (含今日完结的番)
+        if (headActive) picked.push({item: it, minutes: null, idx: idx});
     });
-    upcoming.sort(function (a, b) { return a.minutes - b.minutes; });
-    return posted.concat(upcoming.map(function (u) { return u.item; })).map(mapItem).filter(Boolean);
+    picked.sort(function (a, b) {
+        var am = a.minutes == null ? 100000 : a.minutes;
+        var bm = b.minutes == null ? 100000 : b.minutes;
+        if (am !== bm) return am - bm;
+        return a.idx - b.idx;
+    });
+    return picked.map(function (p) { return p.item; }).map(mapItem).filter(Boolean);
 }
 
 // ===== 详情 =====

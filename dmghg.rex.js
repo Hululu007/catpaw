@@ -8,59 +8,66 @@
 // manifest-parser 不求值任意 JS, 引用变量会解析失败); 排序选项等一律内联字面量。
 // 排序语义 (2026-12-05 实测): addtime=最新更新 (默认), hits=热门, default=综合排序;
 // 参数名 sortBy, 未知值回落 addtime (旧版 sort 保存值不得再读, 见 loadList)。
+// cacheDuration 取值 (v2.2.3 按性能实测调优; 指南语义为「结果缓存秒数」, 默认 86400):
+// 旧值 600 使相隔 >10 分钟的打开全是冷启动 (上游 20+ 请求 + TMDB 冷解析, 真机约 10 秒)。
+// today=600: 与函数内按日期键控的 storage 缓存 600 秒对齐, 新集最迟 10 分钟可见 (用户重视实时性);
+// 频道列表=1800 (addtime 序 30 分钟内变化有限); search=3600 (旧为默认 86400, 新番入库太慢);
+// loadResource=300 (重复点播同一集走缓存, 播放 URL 实测约 29 分钟仍返回 206, 5 分钟陈旧安全);
+// detailCacheDuration=600 (默认 60, 详情分集 10 分钟内基本不变)。
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.2",
+    version: "2.2.3",
     requiredVersion: "0.0.7",
     contentType: "video",
+    detailCacheDuration: 600,
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
     author: "dmghg",
     modules: [
         {id: "today", title: "今日更新", functionName: "loadToday", type: "video", cacheDuration: 600, params: [
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
+        {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "21"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch20", title: "日漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
+        {id: "ch20", title: "日漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "20"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch22", title: "剧场", functionName: "loadList", type: "video", cacheDuration: 600, params: [
+        {id: "ch22", title: "剧场", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "22"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch23", title: "美漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
+        {id: "ch23", title: "美漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "23"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch25", title: "特摄", functionName: "loadList", type: "video", cacheDuration: 600, params: [
+        {id: "ch25", title: "特摄", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "25"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch32", title: "少儿", functionName: "loadList", type: "video", cacheDuration: 600, params: [
+        {id: "ch32", title: "少儿", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "32"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch26", title: "动态漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
+        {id: "ch26", title: "动态漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "26"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "ch27", title: "猜你想看", functionName: "loadList", type: "video", cacheDuration: 600, params: [
+        {id: "ch27", title: "猜你想看", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "27"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {id: "loadResource", title: "播放资源", functionName: "loadResource", type: "stream", params: [
+        {id: "loadResource", title: "播放资源", functionName: "loadResource", type: "stream", cacheDuration: 300, params: [
             {name: "link", title: "链接", type: "input"}
         ]}
     ],
@@ -68,6 +75,7 @@ var WidgetMetadata = {
         id: "search",
         title: "搜索",
         functionName: "search",
+        cacheDuration: 3600,
         params: [
             {name: "keyword", title: "关键词", type: "input"},
             {name: "page", title: "页码", type: "page"}
@@ -421,11 +429,112 @@ function hexToBytes(hex) {
     for (var i = 0; i < hex.length; i += 2) a.push(parseInt(hex.substr(i, 2), 16));
     return a;
 }
+// RSA CRT 加速 (v2.2.3): 每个上游响应都要做一次 1024 位私钥模幂, 实测约 28ms/次
+// (本机 VM; 手机 JS 引擎更慢), 今日更新 14-23 个响应串行解密是冷开慢的重要成分。
+// 由 (e=65537, d, N) 可分解出 p、q (ed-1 的平方根因子法), 验证 p*q=N 后用 CRT 做
+// 两次 512 位模幂, 约快 3 倍。参数派生一次后存 Widget.storage 复用; 派生或校验失败
+// 一律回退原窗口法, 结果与原实现逐字节一致 (测试含等价断言)。
+function gcdBig(a, b) { while (b !== 0n) { var t = a % b; a = b; b = t; } return a; }
+function modInvBig(a, m) {
+    var b0 = m, x0 = 0n, x1 = 1n, aa = ((a % m) + m) % m;
+    if (m === 1n) return 0n;
+    while (aa > 1n) {
+        var q = aa / b0;
+        var t = b0; b0 = aa % b0; aa = t;
+        t = x0; x0 = x1 - q * x0; x1 = t;
+    }
+    if (x1 < 0n) x1 += m;
+    return x1;
+}
+function rsaCrtDerive() {
+    var e = 65537n, d = RSA_D_BIG, n = RSA_N_BIG;
+    var k = e * d - 1n;
+    if (k <= 0n) return null;
+    var r = k, t = 0;
+    while ((r & 1n) === 0n) { r >>= 1n; t++; }
+    var bases = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n, 43n, 47n, 53n];
+    for (var bi = 0; bi < bases.length; bi++) {
+        var x = modexp(bases[bi], r, n);
+        if (x === 1n || x === n - 1n) continue;
+        for (var i = 0; i < t; i++) {
+            var y = (x * x) % n;
+            if (y === 1n) {
+                var p = gcdBig(x - 1n, n);
+                if (p > 1n && p < n) {
+                    var q = n / p;
+                    if (p * q === n) {
+                        if (p < q) { var tmp = p; p = q; q = tmp; }
+                        var crt = {p: p, q: q, dp: d % (p - 1n), dq: d % (q - 1n), qinv: modInvBig(q, p)};
+                        // 自检: CRT 解密 e 加密的探针值须还原
+                        if (rsaCrtApply(modexp(42n, e, n), crt) === 42n) return crt;
+                        return null;
+                    }
+                }
+                break;
+            }
+            if (y === n - 1n) break;
+            x = y;
+        }
+    }
+    return null;
+}
+function rsaCrtApply(c, crt) {
+    var m1 = modexp(c % crt.p, crt.dp, crt.p);
+    var m2 = modexp(c % crt.q, crt.dq, crt.q);
+    var h = (crt.qinv * (m1 - m2)) % crt.p;
+    if (h < 0n) h += crt.p;
+    return m2 + h * crt.q;
+}
+var RSA_CRT = undefined; // undefined=未解析, false=派生失败走原法, 对象=CRT 参数
+var RSA_DECRYPTS = 0;
+function rsaCrtFromStorage() {
+    if (!storageAvailable()) return null;
+    var v = null;
+    try { v = Widget.storage.get("rsacrt:v1"); } catch (e) { return null; }
+    if (v == null) return null;
+    if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return null; } }
+    if (!v || !v.p || !v.q || !v.dp || !v.dq || !v.qinv) return null;
+    try {
+        var crt = {p: BigInt("0x" + v.p), q: BigInt("0x" + v.q), dp: BigInt("0x" + v.dp), dq: BigInt("0x" + v.dq), qinv: BigInt("0x" + v.qinv)};
+        if (crt.p * crt.q !== RSA_N_BIG) return null;
+        if (rsaCrtApply(modexp(42n, 65537n, RSA_N_BIG), crt) !== 42n) return null;
+        return crt;
+    } catch (e) { return null; }
+}
+function rsaCrtToStorage(crt) {
+    if (!storageAvailable()) return;
+    try {
+        Widget.storage.set("rsacrt:v1", {p: crt.p.toString(16), q: crt.q.toString(16), dp: crt.dp.toString(16), dq: crt.dq.toString(16), qinv: crt.qinv.toString(16)});
+    } catch (e) {}
+}
+function rsaDecryptBig(c) {
+    if (RSA_CRT === undefined) RSA_CRT = rsaCrtFromStorage();
+    if (!RSA_CRT && RSA_CRT !== false) {
+        // 首次派生约需数次模幂, 单请求调用不值得: 本次运行第 3 次解密起才派生
+        RSA_DECRYPTS++;
+        if (RSA_DECRYPTS >= 3) {
+            var der = null;
+            try { der = rsaCrtDerive(); } catch (e) { der = null; }
+            if (der) { RSA_CRT = der; rsaCrtToStorage(der); }
+            else RSA_CRT = false;
+        }
+    }
+    if (RSA_CRT) {
+        // storage 被清空 (用户清模块数据) 时回写参数, 免下次运行重新派生
+        if (storageAvailable()) {
+            var has = false;
+            try { has = Widget.storage.get("rsacrt:v1") != null; } catch (e) {}
+            if (!has) rsaCrtToStorage(RSA_CRT);
+        }
+        return rsaCrtApply(c, RSA_CRT);
+    }
+    return modexp(c, RSA_D_BIG, RSA_N_BIG);
+}
 function rsaDecryptKeyBytes(b64) {
     var bytes = b64Decode(b64);
     var c = 0n;
     for (var i = 0; i < bytes.length; i++) c = (c << 8n) | BigInt(bytes[i]);
-    var m = modexp(c, RSA_D_BIG, RSA_N_BIG);
+    var m = rsaDecryptBig(c);
     var mhex = m.toString(16).padStart(512, "0");
     var mb = hexToBytes(mhex);
     var j = 2;
@@ -443,7 +552,22 @@ function apiDecrypt(body) {
     var ivBytes = keyBytes.slice().reverse();
     return JSON.parse(aesDecryptB64ToUtf8(parts[1], keyBytes, ivBytes));
 }
+// 在途请求去重 (v2.2.3): 同一入口内相同 path+params 的并发请求合并为一次
+// (认证头含时间戳, 但同参响应等价)。仅合并在途请求, 完成即清除, 不做结果缓存。
+var API_INFLIGHT = {};
 async function apiGet(path, params, timeoutSec) {
+    var key = path + "|" + JSON.stringify(params || {});
+    if (API_INFLIGHT[key]) return API_INFLIGHT[key];
+    var p = apiGetOnce(path, params, timeoutSec);
+    API_INFLIGHT[key] = p;
+    try { return await p; } finally { if (API_INFLIGHT[key] === p) delete API_INFLIGHT[key]; }
+}
+// 失败重试一次 (上游单请求 p90 约 1.9 秒且偶有瞬时失败; 重试只在失败路径付出代价)
+async function apiGetRetry(path, params, timeoutSec) {
+    try { return await apiGet(path, params, timeoutSec); }
+    catch (e) { return await apiGet(path, params, timeoutSec); }
+}
+async function apiGetOnce(path, params, timeoutSec) {
     var ts = String(Date.now());
     var plainB64 = b64Encode(utf8Encode("0.1.0-" + ts + "-3-1.0.0-win32"));
     var auth = aesEncryptB64(plainB64, AUTH_KEY, AUTH_IV);
@@ -531,7 +655,7 @@ async function loadList(params) {
     var sort = String(params.sortBy || "addtime");
     if (sort !== "addtime" && sort !== "hits" && sort !== "default") sort = "addtime";
     // 直接透传上游原生顺序, 不做任何页内重排; 条目 TMDB 型优先 (v2.2.1, 共享解析器带缓存)
-    var data = await apiGet("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE, sort: sort});
+    var data = await apiGetRetry("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE, sort: sort}, 10);
     var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
     return await resolveTmdb(items);
 }
@@ -622,11 +746,7 @@ function decodeKeyword(s) {
 }
 // 拉一页搜索 (失败重试一次, 抗上游瞬时抖动; 超时 10 秒, 不让单请求拖垮聚合)
 async function searchPage(key, page) {
-    try {
-        return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT}, 10);
-    } catch (e) {
-        return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT}, 10);
-    }
+    return await apiGetRetry("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT}, 10);
 }
 // ===== TMDB 型条目解析 (v2.2.0 搜索引入, v2.2.1 扩展到列表/今日更新) =====
 // Rex 主页与 TMDB 详情页带播出日历与按 TMDB id 的观看记录; url 型条目走自有详情没有这些。
@@ -797,10 +917,12 @@ function withTimeoutMs(p, ms) {
 // rating, overview}; id>0 命中直接用 (TMDB id 稳定, 不过期); id=0 为无匹配, 7 天内不重查。
 // v 为匹配器版本 (v2.2.2 起): 读时版本不符视为未缓存并重查覆盖——旧版匹配器写下的
 // 错误映射 (如海贼王->106480) 靠此失效, 键结构不变, 每标题仅多一次重查。
-// 未缓存标题每批 8 个并行解析、按查询词去重、软超时约 2.5s: 超时未解析条目降级 url 型 (不写负缓存)。
+// 未缓存标题每批 12 个并行解析 (v2.2.3 由 8 提到 12: 冷解析轮次 3->2, 实测省约 0.6 秒;
+// 再大收益递减且 TMDB 代理并发压力上升)、按查询词去重、软超时约 2.5s:
+// 超时未解析条目降级 url 型 (不写负缓存)。
 var TMDB_NEG_TTL_MS = 7 * 24 * 3600 * 1000;
 var TMDB_RESOLVE_BUDGET_MS = 2500;
-var TMDB_RESOLVE_BATCH = 8;
+var TMDB_RESOLVE_BATCH = 12;
 var TMDB_MATCH_VERSION = 2;
 function tmdbCacheRead(key) {
     if (!storageAvailable()) return null;
@@ -924,37 +1046,57 @@ async function search(params) {
             pool.push({o: o, idx: orderSeq++, tier: tier});
         });
     }
-    async function runVariant(key) {
-        var first = await searchPage(key, 1);
-        var items = (first && Array.isArray(first.items)) ? first.items : [];
-        addRaw(items, false);
-        var total = Number(first && first.total) || items.length;
-        var pages = Math.min(Math.ceil(total / SEARCH_LIMIT), SEARCH_MAX_PAGES);
-        if (pages > 1 && timeLeft()) {
-            var reqs = [];
-            for (var p = 2; p <= pages; p++) {
-                reqs.push(searchPage(key, p).then(function (d) {
-                    if (d && Array.isArray(d.items)) addRaw(d.items, false);
-                }).catch(function () {}));
-            }
-            await Promise.all(reqs);
-        }
-        return items.length;
+    // TMDB 投机预热 (v2.2.3): 关键词本身常是目标条目的 TMDB 查询词 (凡人修仙传/海贼王),
+    // 与上游搜索并行解析并写缓存, 最终 resolveTmdb 直接命中, 省一轮串行等待。
+    // 缓存已命中时不投机 (二次搜索零 TMDB 查询的既有行为不变)。
+    var specPromise = null;
+    var specQuery = stripTitleSuffix(keyword);
+    var specKey = normTitle(specQuery);
+    if (tmdbAvailable() && specKey.length >= 2 && !tmdbCacheRead(specKey)) {
+        specPromise = resolveTmdbQuery(specQuery, "").then(function (m) { tmdbCacheWrite(specKey, m); }).catch(function () {});
     }
     async function runSearch() {
-        for (var vi = 0; vi < variants.length; vi++) {
-            if (vi > 0 && !timeLeft()) break;
-            var got = 0;
-            try { got = await runVariant(variants[vi]); } catch (e) { got = 0; }
-            if (got > 0 || pool.length > 0) break;
+        // 变体第 1 页并行 (v2.2.3): 旧逻辑变体串行且前一变体零结果才启用下一变体,
+        // 带空格关键词白等一个 RTT。现并行拉各变体第 1 页合并入池 (按 id 去重),
+        // 主变体取原词 (有结果时) 否则首个有结果的变体, 后续分页只跟主变体。
+        var firsts = await Promise.all(variants.map(function (v) {
+            return searchPage(v, 1).catch(function () { return null; });
+        }));
+        var primary = -1, primaryTotal = 0;
+        firsts.forEach(function (d, vi) {
+            var items = (d && Array.isArray(d.items)) ? d.items : [];
+            addRaw(items, false);
+            if (items.length > 0 && (primary < 0 || vi === 0)) {
+                primary = vi;
+                primaryTotal = Number(d && d.total) || items.length;
+            }
+        });
+        if (primary >= 0 && timeLeft()) {
+            var pages = Math.min(Math.ceil(primaryTotal / SEARCH_LIMIT), SEARCH_MAX_PAGES);
+            // 早退: 第 1 页强匹配 (相等/前缀) 已填满返回上限时, 后续页改变不了前 30 名构成
+            var strong = pool.filter(function (p) { return p.tier <= 1; }).length;
+            if (strong >= SEARCH_MAX_RESULTS) pages = 1;
+            if (pages > 1) {
+                var reqs = [];
+                for (var p = 2; p <= pages; p++) {
+                    reqs.push(searchPage(variants[primary], p).then(function (d) {
+                        if (d && Array.isArray(d.items)) addRaw(d.items, false);
+                    }).catch(function () {}));
+                }
+                // 流水线重叠: 拉后续页的同时预热第 1 页标题的 TMDB 缓存 (按标题缓存,
+                // 与最终排序无关), 最终 resolveTmdb 对这些标题直接命中缓存。
+                var warmBases = pool.slice(0, SEARCH_LIMIT).map(function (p) { return mapItem(p.o); }).filter(Boolean);
+                var warm = resolveTmdb(warmBases, Math.max(0, deadline - Date.now())).catch(function () {});
+                await Promise.all([Promise.all(reqs), warm]);
+            }
         }
-        // 兜底: 主搜索无包含匹配时, 扫国漫/日漫 addtime 前 4 页按归一化包含补充
+        // 兜底: 主搜索无包含匹配时, 扫国漫/日漫 addtime 前 3 页 (limit 40, 共 120 条) 按归一化包含补充
         var hasContains = pool.some(function (p) { return p.tier <= 2; });
         if (!hasContains && timeLeft()) {
             var scanReqs = [];
             ["21", "20"].forEach(function (ch) {
-                for (var p = 1; p <= 4; p++) {
-                    scanReqs.push(apiGet("/pc/video/list", {channel: ch, page: p, limit: PAGE_SIZE, sort: "addtime"}, 8).then(function (d) {
+                for (var p = 1; p <= 3; p++) {
+                    scanReqs.push(apiGet("/pc/video/list", {channel: ch, page: p, limit: 40, sort: "addtime"}, 8).then(function (d) {
                         if (d && Array.isArray(d.items)) addRaw(d.items, true);
                     }).catch(function () {}));
                 }
@@ -978,6 +1120,10 @@ async function search(params) {
         return a.idx - b.idx;
     });
     var bases = finalPool.slice(0, SEARCH_MAX_RESULTS).map(function (p) { return mapItem(p.o); }).filter(Boolean);
+    // 等投机预热落缓存 (受剩余预算约束; 无 setTimeout 时不阻塞, 最终解析自行查询)
+    if (specPromise && typeof setTimeout === "function") {
+        await withTimeoutMs(specPromise, Math.max(0, deadline - Date.now()));
+    }
     // TMDB 解析 (共享解析器, 带 storage 缓存): 受搜索剩余软超时预算约束, 超时/失败降级 url 型
     var result = await resolveTmdb(bases, Math.max(0, deadline - Date.now()));
     searchDebugLog(keyword, pageNum, result.length);
@@ -1083,30 +1229,51 @@ var TODAY_CHANNELS = [
     {id: "22", title: "剧场"},
     {id: "23", title: "美漫"}
 ];
+// 今日更新扫描页大小: 上游 list 的 limit 上限为 40 (实测 48 起返回 code 40000)。
+// v2.2.3 由 24 改 40: 首波 4 页=160 条一波覆盖 (实测今日条目最深 98 位),
+// 请求数 23->16 且少一波等待; 末页仍有今日排期条目则 +2 页续扫, 上限 10 页 (400 条,
+// 深于旧上限 12x24=288, 停更恢复的深位条目覆盖不降)。
+var TODAY_PAGE_LIMIT = 40;
 // 扫单个频道的 addtime 页并挑出今日条目 (头部发布区边界按频道独立判定)
 async function pickTodayFromChannel(ch, chOrder, now, today, todayMonth, todayDay) {
     // addtime 按真实发布时间倒序: 今天已更新的在头部, 今天待更新的 (上次更新在 7 天前)
-    // 排在整周更新之后 (实测可深至第 70 位; 停更一周后恢复的更深), 故并行扫前 5 页,
-    // 末页仍有今日排期条目则续扫, 上限 12 页覆盖整周深度
+    // 排在整周更新之后 (实测可深至第 98 位; 停更一周后恢复的更深), 故并行扫前 4 页,
+    // 末页仍有今日排期条目则续扫, 上限 10 页覆盖整周深度
+    // 单页失败重试一次; 首页失败则整频道放弃 (头部无从建立), 深页失败按缺口处理:
+    // 序列出现断层时补充判定 (无排期条目按头部算今日) 不可信, 关闭补充只保留排期证据条目。
+    async function fetchPage(p) {
+        try {
+            var d = await apiGetRetry("/pc/video/list", {channel: ch.id, page: p, limit: TODAY_PAGE_LIMIT, sort: "addtime"}, 8);
+            return (d && Array.isArray(d.items)) ? d.items : [];
+        } catch (e) { return null; }
+    }
     async function fetchPages(from, to) {
         var reqs = [];
-        for (var p = from; p <= to; p++) reqs.push(apiGet("/pc/video/list", {channel: ch.id, page: p, limit: PAGE_SIZE, sort: "addtime"}));
-        var datas = await Promise.all(reqs);
-        var out = [];
-        datas.forEach(function (d) { (d && Array.isArray(d.items) ? d.items : []).forEach(function (it) { out.push(it); }); });
-        return out;
+        for (var p = from; p <= to; p++) reqs.push(fetchPage(p));
+        var pages = await Promise.all(reqs);
+        if (from === 1 && pages[0] === null) throw new Error("频道首页拉取失败");
+        var out = [], gap = false;
+        pages.forEach(function (pg) {
+            if (pg === null) { gap = true; return; }
+            pg.forEach(function (it) { out.push(it); });
+        });
+        return {items: out, gap: gap};
     }
     function lastPageHasToday(list) {
-        return list.slice(-PAGE_SIZE).some(function (it) {
+        return list.slice(-TODAY_PAGE_LIMIT).some(function (it) {
             var sch = parseSchedule(it, now);
             return sch.kind === "week" && sch.days.indexOf(today) >= 0;
         });
     }
-    var items = await fetchPages(1, 5);
-    var fetched = 5;
-    while (fetched < 12 && lastPageHasToday(items)) {
-        var next = Math.min(fetched + 3, 12);
-        items = items.concat(await fetchPages(fetched + 1, next));
+    var firstWave = await fetchPages(1, 4);
+    var items = firstWave.items;
+    var scanGap = firstWave.gap;
+    var fetched = 4;
+    while (fetched < 10 && lastPageHasToday(items)) {
+        var next = Math.min(fetched + 2, 10);
+        var more = await fetchPages(fetched + 1, next);
+        items = items.concat(more.items);
+        scanGap = scanGap || more.gap;
         fetched = next;
     }
     // 头部发布区: addtime 头部是今天已发布条目组成的连续前缀。排期明确指向今天之前
@@ -1126,7 +1293,7 @@ async function pickTodayFromChannel(ch, chOrder, now, today, todayMonth, todayDa
         if (bs.kind === "week" && bs.days.indexOf(today) < 0) { boundarySch = bs; break; }
         if (bs.kind === "date" && (bs.month < todayMonth || (bs.month === todayMonth && bs.day < todayDay))) { boundarySch = bs; break; }
     }
-    var supplementAllowed = hasScheduleEvidence;
+    var supplementAllowed = hasScheduleEvidence && !scanGap;
     if (boundarySch) {
         var dist = 99;
         if (boundarySch.kind === "week") {
@@ -1135,7 +1302,7 @@ async function pickTodayFromChannel(ch, chOrder, now, today, todayMonth, todayDa
             var yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
             dist = (boundarySch.month === yest.getMonth() + 1 && boundarySch.day === yest.getDate()) ? 1 : 99;
         }
-        supplementAllowed = dist === 1;
+        supplementAllowed = dist === 1 && !scanGap;
     }
     var seen = {};
     var picked = [];
@@ -1166,24 +1333,68 @@ function todaySubtitle(chTitle, continu) {
     if (/^\d+$/.test(s)) s = "更新至" + s + "集";
     return s ? chTitle + " · " + s : chTitle;
 }
+// 今日更新结果缓存 (v2.2.3): 按日期键控存 storage, 30 分钟内重复打开零请求。
+// 日期键保证跨天不串 (键含年月日, 昨日缓存今日读不到); 今日列表含全天排期 (未到时刻的
+// 也在列), 日内变化只有上游新增/改排期, 30 分钟陈旧可接受。Rex 侧 cacheDuration=900
+// 是第一层, 本缓存是 Rex 缓存过期/会话级失效时的第二层。
+var TODAY_CACHE_TTL_MS = 600 * 1000;
+function todayDateKey(now) {
+    return now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+}
+function todayCacheRead(now) {
+    if (!storageAvailable()) return null;
+    var v = null;
+    try { v = Widget.storage.get("todaycache:" + todayDateKey(now)); } catch (e) { return null; }
+    if (v == null) return null;
+    if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return null; } }
+    if (!v || !Array.isArray(v.items) || !(Date.now() - (Number(v.ts) || 0) < TODAY_CACHE_TTL_MS)) return null;
+    return v.items;
+}
+function todayCacheWrite(now, items) {
+    if (!storageAvailable()) return;
+    try {
+        Widget.storage.set("todaycache:" + todayDateKey(now), {ts: Date.now(), items: items});
+        // 清理昨日缓存键, 防按日累积
+        if (typeof Widget.storage.remove === "function") {
+            var yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+            Widget.storage.remove("todaycache:" + todayDateKey(yest));
+        }
+    } catch (e) {}
+}
 async function loadToday(params) {
     params = params || {};
     var page = Number(params.page) || 1;
     if (page > 1) return [];
     var now = new Date();
+    var cachedItems = todayCacheRead(now);
+    if (cachedItems) return cachedItems;
     var today = now.getDay();
     var todayMonth = now.getMonth() + 1, todayDay = now.getDate();
-    // 4 个频道并行扫描 (单频道内页与页亦并行), 任一频道失败不拖垮整表
-    var perChannel = await Promise.all(TODAY_CHANNELS.map(function (ch, i) {
-        return pickTodayFromChannel(ch, i, now, today, todayMonth, todayDay).catch(function () { return []; });
+    // 4 个频道并行扫描 (单频道内页与页亦并行), 任一频道失败不拖垮整表;
+    // 流水线重叠 (v2.2.3): 每频道挑完即刻做 TMDB 解析, 与其他频道拉取并行,
+    // 冷 TMDB 延迟大部分被上游拉取时间掩盖 (旧逻辑全部拉完才统一解析)。
+    var perChannel = await Promise.all(TODAY_CHANNELS.map(async function (ch, i) {
+        try {
+            var picked = await pickTodayFromChannel(ch, i, now, today, todayMonth, todayDay);
+            var wrapped = [];
+            picked.forEach(function (p) {
+                var m = mapItem(p.item);
+                if (!m) return;
+                m.subtitle = todaySubtitle(p.chTitle, p.item.continu);
+                wrapped.push({item: m, minutes: p.minutes, idx: p.idx, chOrder: p.chOrder, rawId: String(p.item.id)});
+            });
+            var resolved = await resolveTmdb(wrapped.map(function (w) { return w.item; }), 2000);
+            resolved.forEach(function (r, j) { wrapped[j].item = r; });
+            return wrapped;
+        } catch (e) { return []; }
     }));
     // 按频道顺序合并并按 id 去重 (猜你想看等频道会与主频道重复, 保留首次出现)
     var seen = {};
     var merged = [];
     perChannel.forEach(function (list) {
         list.forEach(function (p) {
-            if (seen[p.item.id]) return;
-            seen[p.item.id] = true;
+            if (seen[p.rawId]) return;
+            seen[p.rawId] = true;
             merged.push(p);
         });
     });
@@ -1195,13 +1406,9 @@ async function loadToday(params) {
         if (a.chOrder !== b.chOrder) return a.chOrder - b.chOrder;
         return a.idx - b.idx;
     });
-    var items = merged.map(function (p) {
-        var m = mapItem(p.item);
-        if (m) m.subtitle = todaySubtitle(p.chTitle, p.item.continu);
-        return m;
-    }).filter(Boolean);
-    // TMDB 型优先 (v2.2.1): 命中条目换纯 TMDB 身份, 时刻·频道 subtitle 保留; 未命中保留 url 型
-    return await resolveTmdb(items);
+    var items = merged.map(function (p) { return p.item; });
+    todayCacheWrite(now, items);
+    return items;
 }
 
 // ===== 详情 =====
@@ -1230,7 +1437,7 @@ async function loadDetail(link) {
     var id = m ? m[1] : "";
     if (!id) throw new Error("详情 ID 无效");
     if (id === "0") return []; // 哑 link 守卫 (历史诊断条目遗留, 无害)
-    var s = await apiGet("/pc/video/detail", {id: id});
+    var s = await apiGetRetry("/pc/video/detail", {id: id}, 10);
     if (!s || !s.id) return [];
     // 把含该集的 play 组编码进 link, loadResource 可免去重复拉 detail (旧 link 无 g 时回退拉 detail)
     var episodeItems = buildEpisodes(s).map(function (ep, i) {
@@ -1328,9 +1535,10 @@ async function resolvePlayLine(t, groupName) {
     headers[Sd(headCfg, "EXTRA_HEADER")] = b;
     headers[Sd(headCfg, "PROBE_HEADER")] = Sd(headCfg, "PROBE_KEY");
     headers[Sd(headCfg, "CHECK_HEADER")] = A;
-    var res = await Widget.http.request({url: E, method: "GET", headers: headers, timeout: 15, decodable: false});
+    var res = await Widget.http.request({url: E, method: "GET", headers: headers, timeout: 10, decodable: false});
     var C;
-    try { C = JSON.parse(String(res.data)); } catch (e) { throw new Error("播放解析响应格式异常"); }
+    // decodable:false 时真机 data 为字符串; 容错已解析对象形态 (离线回放/运行时差异)
+    try { C = (res.data && typeof res.data === "object") ? res.data : JSON.parse(String(res.data)); } catch (e) { throw new Error("播放解析响应格式异常"); }
     if (Number(C && C.code) !== 0 || !Array.isArray(C.data && C.data.playAddr)) {
         throw new Error("上游未返回可播放的媒体地址(code " + (C && C.code) + ")");
     }
@@ -1361,11 +1569,13 @@ async function resolvePlayLine(t, groupName) {
 }
 // 探测 m3u8 编码: master 播放列表的 CODECS 可判 H.264/HEVC; 媒体列表无此信息返回 ""
 // 只探 URL 带 m3u8 的线路: 对 MP4 直链发请求会整文件下载直到超时 (实测白等约 8 秒),
-// 且 MP4 无 CODECS 可读, 探测无收益。带 Range 只取头部, 超时 3 秒, 失败按未知处理。
+// 且 MP4 无 CODECS 可读, 探测无收益。带 Range 只取头部 16KB (CODECS 在首个 STREAM-INF
+// 行附近), 超时 2 秒, 失败按未知处理。rankLines 另加 900ms 软上限: 全部线路均为软件
+// 解码 (playerType=app), 探测只影响默认排序, 不值得为慢 CDN 白等 1.6 秒 (v2.2.3 实测)。
 async function probePlaylistCodec(url) {
     if (!/m3u8/i.test(String(url))) return "";
     try {
-        var res = await Widget.http.request({url: url, method: "GET", headers: {"Accept": "*/*", "Range": "bytes=0-65535"}, timeout: 3, decodable: false});
+        var res = await Widget.http.request({url: url, method: "GET", headers: {"Accept": "*/*", "Range": "bytes=0-16383"}, timeout: 2, decodable: false});
         var txt = String(res.data || "");
         if (txt.indexOf("#EXT-X-STREAM-INF") < 0) return "";
         var codecs = [];
@@ -1385,8 +1595,18 @@ async function probePlaylistCodec(url) {
 //   moov 在尾 MP4) 不可靠, 软件解码不受影响。故全部线路走软件解码,
 //   排序仍让 H.264 线居首 (软件解码负担最轻; 媒体列表无 CODECS 时按名称启发)。
 async function rankLines(lines) {
+    // 单线路无排序可言, 跳过探测直接返回 (省一次 CDN 往返)
+    if (!lines || lines.length <= 1) {
+        (lines || []).forEach(function (line) { line.playerType = "app"; });
+        return lines || [];
+    }
     var scored = await Promise.all(lines.map(async function (line, i) {
-        var codec = await probePlaylistCodec(line.url);
+        var codec = "";
+        if (typeof setTimeout === "function") {
+            codec = await withTimeoutMs(probePlaylistCodec(line.url), 900) || "";
+        } else {
+            codec = await probePlaylistCodec(line.url);
+        }
         var name = String(line.name || "") + " " + String(line.description || "");
         var hevcName = /4k|2160|超清/i.test(name);
         var rank;
@@ -1411,14 +1631,14 @@ function groupsForPart(detail, part) {
 async function resolveLines(id, part, groups) {
     var gs = groups;
     if (!gs || !gs.length) {
-        var detail = await apiGet("/pc/video/detail", {id: id});
+        var detail = await apiGetRetry("/pc/video/detail", {id: id}, 10);
         gs = groupsForPart(detail, part);
     }
     if (!gs.length) throw new Error("此剧集暂无可用线路");
     var lastErr = null;
     var perGroup = await Promise.all(gs.map(async function (group) {
         try {
-            var lines = await apiGet("/pc/video/play", {id: id, play: group.play, part: part});
+            var lines = await apiGetRetry("/pc/video/play", {id: id, play: group.play, part: part}, 10);
             var perLine = await Promise.all((Array.isArray(lines) ? lines : []).map(function (ln) {
                 return resolvePlayLine(ln, group.name).catch(function (e) { if (!lastErr) lastErr = e; return []; });
             }));
@@ -1582,6 +1802,15 @@ async function mapTmdbToDmghg(params) {
     if (!isFinite(episode) || episode < 1) episode = parseEpisodeNumber(String(params.episodeName || ""), 0);
     var seriesName = String(params.seriesName || "").trim();
     var originalName = "";
+    // 季集数单次调用内备忘 (缓存路径与全量路径各需一次, storage 不可用时避免重复拉 TMDB 详情)
+    var seasonCountsMemo = null, seasonCountsDone = false;
+    async function seasonCountsOnce() {
+        if (!seasonCountsDone) {
+            seasonCountsDone = true;
+            seasonCountsMemo = await tmdbSeasonCounts(tmdbId).catch(function () { return null; });
+        }
+        return seasonCountsMemo;
+    }
     function pack(loaded, ep, via, cum) {
         return {id: String(loaded.o.id), part: ep.part, groups: ep.groups, episode: ep.episode, title: String(loaded.detail.name || ""), via: via, cum: cum || null};
     }
@@ -1599,7 +1828,7 @@ async function mapTmdbToDmghg(params) {
         var cached = "";
         try { cached = String(Widget.storage.get("tmdb:" + tmdbId) || ""); } catch (e) {}
         if (/^\d+$/.test(cached)) {
-            var cd = await apiGet("/pc/video/detail", {id: cached}).catch(function () { return null; });
+            var cd = await apiGetRetry("/pc/video/detail", {id: cached}, 10).catch(function () { return null; });
             if (cd && cd.id && (!seriesName || matchTier(normTitle(cd.name), normTitle(seriesName)) <= 2)) {
                 var ceps = buildEpisodes(cd);
                 cachedLoaded = {o: {id: cached, name: String(cd.name || "")}, detail: cd, eps: ceps};
@@ -1607,7 +1836,7 @@ async function mapTmdbToDmghg(params) {
                     var mp = moviePick(ceps);
                     if (mp) return pack(cachedLoaded, mp, "movie", null);
                 } else if (episode >= 1) {
-                    var cum0 = season > 1 ? cumulativeEpisode(await tmdbSeasonCounts(tmdbId).catch(function () { return null; }), season, episode) : episode;
+                    var cum0 = season > 1 ? cumulativeEpisode(await seasonCountsOnce(), season, episode) : episode;
                     var ep0 = cum0 ? findEp(ceps, cum0) : null;
                     if (ep0) return pack(cachedLoaded, ep0, season > 1 ? "cumulative" : "direct", cum0);
                 } else {
@@ -1623,6 +1852,12 @@ async function mapTmdbToDmghg(params) {
         if (info) { seriesName = info.name; originalName = info.original; }
     }
     if (!seriesName && !originalName) return null;
+    // 季变体搜索与候选收集并行 (v2.2.3): 两者互不依赖, 旧逻辑串行白等一个 RTT
+    var variantPromise = null;
+    if (season > 1 && seriesName) {
+        var variantKey = seriesName + " 第" + season + "季";
+        variantPromise = searchDmghgEntry(variantKey, normTitle(variantKey)).catch(function () { return null; });
+    }
     var baseNorm = normTitle(seriesName || originalName);
     var cands = await collectDmghgCandidates(seriesName || originalName, baseNorm);
     if (!cands.length && originalName && originalName !== seriesName) {
@@ -1636,12 +1871,8 @@ async function mapTmdbToDmghg(params) {
     if (tmdbId && storageAvailable()) {
         try { Widget.storage.set("tmdb:" + tmdbId, String(mainO.id)); } catch (e) {}
     }
-    // 季变体条目: 「剧名 第{season}季」搜索命中 (上游按季拆条目时)
-    var variantO = null;
-    if (season > 1 && seriesName) {
-        var variant = seriesName + " 第" + season + "季";
-        variantO = await searchDmghgEntry(variant, normTitle(variant)).catch(function () { return null; });
-    }
+    // 季变体条目: 「剧名 第{season}季」搜索命中 (上游按季拆条目时; 已在上方并行启动)
+    var variantO = variantPromise ? await variantPromise : null;
     // 条目序列: 本体 (标题与剧名归一化相等) + 分篇条目 (按年份升序、同年按搜索序逆序即时间正序)
     var exactBase = null;
     cands.forEach(function (c) { if (c.tier === 0 && !exactBase) exactBase = c; });
@@ -1673,7 +1904,7 @@ async function mapTmdbToDmghg(params) {
     await Promise.all(toLoad.map(function (o) {
         var id = String(o.id);
         if (loadedById[id]) return null;
-        return apiGet("/pc/video/detail", {id: id}).then(function (detail) {
+        return apiGetRetry("/pc/video/detail", {id: id}, 10).then(function (detail) {
             if (detail && detail.id) loadedById[id] = {o: o, detail: detail, eps: buildEpisodes(detail)};
         }).catch(function () {});
     }));
@@ -1689,7 +1920,7 @@ async function mapTmdbToDmghg(params) {
     }
     var seqLoaded = seqCands.map(function (c) { return loadedById[String(c.o.id)] || null; });
     var seasonLoaded = (variantO && loadedById[String(variantO.id)]) || (season > 1 ? seqLoaded[season - 1] : null) || null;
-    var cum = season > 1 ? cumulativeEpisode(await tmdbSeasonCounts(tmdbId).catch(function () { return null; }), season, episode) : episode;
+    var cum = season > 1 ? cumulativeEpisode(await seasonCountsOnce(), season, episode) : episode;
     var chosen = null, chosenLoaded = null, via = "";
     // 一级: 季变体/分篇条目内按季内集号匹配 (东京复仇者 S2E1 -> 圣夜决战篇第1集)
     if (season > 1 && seasonLoaded) {

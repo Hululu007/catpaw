@@ -16,11 +16,11 @@
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.5",
+    version: "2.2.7",
     requiredVersion: "0.0.7",
     contentType: "video",
     detailCacheDuration: 600,
-    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
+    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.7 实验版：TMDB 条目横版卡，验证图片角标）",
     author: "dmghg",
     modules: [
         {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
@@ -899,9 +899,22 @@ function buildTmdbItem(base, m) {
     var poster = String(m.poster_path || "").trim();
     if (poster) item.posterPath = poster;
     else if (base.coverUrl) item.coverUrl = base.coverUrl;
+    // 横版卡实验 (v2.2.7): TMDB 型条目补 backdropPath + coverRatio 16:9, 验证 Rex 是否对
+    // 横版模块卡渲染原生同款图片角标 (右下「更新至N集」药丸/左上 NEW)。TMDB 无 backdrop
+    // 的条目保持竖版 (不设 coverRatio, 避免竖版海报被强行裁切变形); posterPath 保留供
+    // 详情/搜索等竖版场景。副标题 ★评分 与 rating 字段保持 v2.2.6 形态 (实验期双显)。
+    var backdrop = String(m.backdrop_path || "").trim();
+    if (backdrop) { item.backdropPath = backdrop; item.coverRatio = 1.7778; }
     var air = String(m.first_air_date || "").trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(air)) item.releaseDate = air;
-    if (typeof m.vote_average === "number" && m.vote_average > 0) item.rating = m.vote_average;
+    // TMDB 评分 (v2.2.6): rating 字段供 App 卡片评分位渲染; 同时副标题前缀 ★评分
+    // 保证网格卡片上可见 (App 是否把 rating 渲染到海报角标由 App 决定, 模块侧
+    // 以 rating 字段 + 副标题 ★ 双保险; vote_average=0 表示尚无评分, 不伪造不显示)
+    var rating = (typeof m.vote_average === "number" && m.vote_average > 0) ? Math.round(m.vote_average * 10) / 10 : 0;
+    if (rating > 0) {
+        item.rating = rating;
+        item.subtitle = "★" + rating.toFixed(1) + (item.subtitle ? " · " + item.subtitle : "");
+    }
     var desc = stripHtml(m.overview);
     if (desc) item.description = desc.length > 300 ? desc.slice(0, 300) : desc;
     else if (base.description) item.description = base.description;
@@ -913,14 +926,21 @@ function withTimeoutMs(p, ms) {
     return Promise.race([p, new Promise(function (resolve) { setTimeout(function () { resolve(null); }, ms); })]);
 }
 // ===== 共享 TMDB 解析器 (v2.2.1): 列表/搜索共用 =====
-// Widget.storage 缓存: 键 tmdbtitle:{归一化去后缀标题} -> {v, id, ts, posterPath, firstAirDate,
-// rating, overview}; id>0 命中直接用 (TMDB id 稳定, 不过期); id=0 为无匹配, 7 天内不重查。
+// Widget.storage 缓存: 键 tmdbtitle:{归一化去后缀标题} -> {v, id, ts, posterPath, backdropPath,
+// firstAirDate, rating, overview}; id>0 命中直接用 (TMDB id 稳定, 不过期); id=0 为无匹配, 7 天内不重查。
+// backdropPath 为 v2.2.7 新增字段 (横版卡实验): v2.2.6 及更早的正缓存无此字段, 读时视为
+// 需刷新补齐 (见 resolveTmdb); 刷新失败回退旧绑定并重写 backdropPath="" 节流, 不丢绑定。
 // v 为匹配器版本 (v2.2.2 起): 读时版本不符视为未缓存并重查覆盖——旧版匹配器写下的
 // 错误映射 (如海贼王->106480) 靠此失效, 键结构不变, 每标题仅多一次重查。
 // 未缓存标题每批 12 个并行解析 (v2.2.3 由 8 提到 12: 冷解析轮次 3->2, 实测省约 0.6 秒;
 // 再大收益递减且 TMDB 代理并发压力上升)、按查询词去重、软超时约 2.5s:
 // 超时未解析条目降级 url 型 (不写负缓存)。
 var TMDB_NEG_TTL_MS = 7 * 24 * 3600 * 1000;
+// 正缓存元数据刷新 (v2.2.6): id 绑定本身稳定不失效, 但 rating/poster 等元数据会变——
+// 首查时 vote_average=0 的新番若永不刷新将永远没有评分。rating 为 0 的正缓存 7 天后
+// 重查补评分, rating>0 的正缓存 30 天后刷新; 重查失败回退旧缓存绑定 (只更新 ts 节流)。
+var TMDB_RATING_ZERO_REFRESH_MS = 7 * 24 * 3600 * 1000;
+var TMDB_META_REFRESH_MS = 30 * 24 * 3600 * 1000;
 var TMDB_RESOLVE_BUDGET_MS = 2500;
 var TMDB_RESOLVE_BATCH = 12;
 var TMDB_MATCH_VERSION = 2;
@@ -942,6 +962,7 @@ function tmdbCacheWrite(key, m) {
                 v: TMDB_MATCH_VERSION,
                 id: Number(m.id), ts: Date.now(),
                 posterPath: String(m.poster_path || ""),
+                backdropPath: String(m.backdrop_path || ""),
                 firstAirDate: String(m.first_air_date || ""),
                 rating: typeof m.vote_average === "number" ? m.vote_average : 0,
                 overview: String(m.overview || "").slice(0, 300)
@@ -952,7 +973,7 @@ function tmdbCacheWrite(key, m) {
     } catch (e) {}
 }
 function cachedToMatch(c) {
-    return {id: c.id, poster_path: c.posterPath || "", first_air_date: c.firstAirDate || "", vote_average: c.rating || 0, overview: c.overview || ""};
+    return {id: c.id, poster_path: c.posterPath || "", backdrop_path: c.backdropPath || "", first_air_date: c.firstAirDate || "", vote_average: c.rating || 0, overview: c.overview || ""};
 }
 // 输入 mapItem 产出的 url 型条目数组, 返回同序数组 (命中换 tmdb 型, 未命中原样)。
 async function resolveTmdb(items, budgetMs) {
@@ -969,8 +990,17 @@ async function resolveTmdb(items, budgetMs) {
         if (!p.key || p.key.length < 2) { p.resolved = true; return; }
         var c = tmdbCacheRead(p.key);
         if (c) {
-            if (c.id > 0) { p.match = cachedToMatch(c); p.resolved = true; return; }
-            if (Date.now() - (Number(c.ts) || 0) < TMDB_NEG_TTL_MS) { p.resolved = true; return; }
+            if (c.id > 0) {
+                var age = Date.now() - (Number(c.ts) || 0);
+                var needRefresh = (Number(c.rating) > 0) ? (age >= TMDB_META_REFRESH_MS) : (age >= TMDB_RATING_ZERO_REFRESH_MS);
+                // v2.2.7: 旧版正缓存无 backdropPath 字段 (typeof 非 string; 字段在但为空串表示
+                // TMDB 确无 backdrop, 不触发) → 视为需刷新补齐横版图。刷新失败走下方回退:
+                // 旧绑定保留、重写 ts 并落 backdropPath="" 节流, 下个元数据刷新周期再补。
+                if (typeof c.backdropPath !== "string") needRefresh = true;
+                if (!needRefresh) { p.match = cachedToMatch(c); p.resolved = true; return; }
+                // 元数据过期: 重查刷新, 旧绑定作回退 (重查失败不丢绑定)
+                p.fallback = cachedToMatch(c);
+            } else if (Date.now() - (Number(c.ts) || 0) < TMDB_NEG_TTL_MS) { p.resolved = true; return; }
         }
         if (!toQuery[p.key]) toQuery[p.key] = {q: p.q, yearHint: p.yearHint};
         else if (!toQuery[p.key].yearHint && p.yearHint) toQuery[p.key].yearHint = p.yearHint;
@@ -1002,6 +1032,13 @@ async function resolveTmdb(items, budgetMs) {
                 p.match = r.m;
                 // 请求抛错不写负缓存 (瞬时故障不应让该标题 7 天内都降级 url 型)
                 if (!r.err) tmdbCacheWrite(p.key, r.m);
+            }
+            // 元数据刷新重查未成功 (抛错/预算耗尽/无匹配): 回退旧绑定, 并以旧元数据
+            // 重写 ts 节流 (下个刷新周期再试), 不丢绑定、不写负缓存
+            if (!p.match && p.fallback) {
+                p.match = p.fallback;
+                p.resolved = true;
+                tmdbCacheWrite(p.key, p.fallback);
             }
         });
     }
@@ -1198,6 +1235,10 @@ async function loadDetail(link) {
         episodeItems: episodeItems
     };
     if (s.pic) detail.coverUrl = String(s.pic);
+    // 详情头评分 (v2.2.6): 只读 TMDB 绑定缓存补 rating (零额外请求); 无缓存/无评分不伪造。
+    // TMDB 型条目走 App 内置详情页自带评分, 此处覆盖 url 型详情的评分展示。
+    var dc = tmdbCacheRead(normTitle(stripTitleSuffix(String(s.name || ""))));
+    if (dc && dc.id > 0 && Number(dc.rating) > 0) detail.rating = Math.round(Number(dc.rating) * 10) / 10;
     return detail;
 }
 

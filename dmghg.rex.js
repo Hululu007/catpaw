@@ -21,7 +21,7 @@ var SORT_OPTIONS = [
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.1.5",
+    version: "2.1.6",
     requiredVersion: "0.0.7",
     contentType: "video",
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
@@ -631,15 +631,12 @@ function parseSchedule(item, now) {
     return {kind: "week", days: days, minutes: minutes, hiatusActive: hia};
 }
 // 今日更新合并的频道顺序 (同刻 tie-break 与去重保留顺序均按此序, 与首页频道顺序一致)
+// 只统计国漫/日漫/剧场/美漫 (用户不看动态漫等频道; 各频道自己的标签页不受影响)
 var TODAY_CHANNELS = [
     {id: "21", title: "国漫"},
     {id: "20", title: "日漫"},
     {id: "22", title: "剧场"},
-    {id: "23", title: "美漫"},
-    {id: "25", title: "特摄"},
-    {id: "32", title: "少儿"},
-    {id: "26", title: "动态漫"},
-    {id: "27", title: "猜你想看"}
+    {id: "23", title: "美漫"}
 ];
 // 扫单个频道的 addtime 页并挑出今日条目 (头部发布区边界按频道独立判定)
 async function pickTodayFromChannel(ch, chOrder, now, today, todayMonth, todayDay) {
@@ -731,7 +728,7 @@ async function loadToday(params) {
     var now = new Date();
     var today = now.getDay();
     var todayMonth = now.getMonth() + 1, todayDay = now.getDate();
-    // 8 个频道并行扫描 (单频道内页与页亦并行), 任一频道失败不拖垮整表
+    // 4 个频道并行扫描 (单频道内页与页亦并行), 任一频道失败不拖垮整表
     var perChannel = await Promise.all(TODAY_CHANNELS.map(function (ch, i) {
         return pickTodayFromChannel(ch, i, now, today, todayMonth, todayDay).catch(function () { return []; });
     }));
@@ -793,6 +790,14 @@ async function loadDetail(link) {
         var rec = byName[ep.title];
         ep.link = "dmghgplay:" + b64UrlEncodeUtf8(JSON.stringify({id: id, part: rec.part, g: rec.groups}));
     });
+    // 分集倒序: 最新集排第一 (Rex 详情按数组顺序展示, 点开即最新集);
+    // episode 保持真实集号不变 (连播按集号递进); 同集号按上游原序靠后者优先; 只有 1 集时顺序不变
+    episodeItems.forEach(function (ep, i) { ep._ord = i; });
+    episodeItems.sort(function (a, b) {
+        if (b.episode !== a.episode) return b.episode - a.episode;
+        return b._ord - a._ord;
+    });
+    episodeItems.forEach(function (ep) { delete ep._ord; });
     var year = String(s.year || "");
     return {
         id: String(s.id),
@@ -922,11 +927,10 @@ async function probePlaylistCodec(url) {
 // 线路排序: H.264 优先, HEVC 靠后。全部线路 playerType="app" (软件解码)。
 // 背景 (2026-12-05 真机 + 探针实测):
 // - 4K 线为 HEVC-in-TS, 系统播放器 (AVFoundation HLS) 解不出视频轨; 软件解码可播 (真机已证)。
-// - 1080P 线编码本身干净 (H.264 High L5.0, 8bit, ref=6, PMT 0x1b+0x0f, PTS 对齐),
-//   但系统播放器真机仍只有音频。该线在两种投递形态间轮换: http 播放列表 + AES-128
-//   加密分片 (密钥亦走 http, 分片伪装 .png 托管) 与 moov 在文件尾的直链 MP4;
-//   系统播放器路径对这组投递特征不可靠, 软件解码不受影响。故全部线路走软件解码,
-//   排序仍让 H.264 线居首 (软件解码负担最轻)。
+// - 1080P 线老集为 H.264 High L5.0 8bit (PMT 0x1b), 新集 (202/203 实测) 上游已换 HEVC (0x24),
+//   与 4K 线同为 HEVC-in-TS; 系统播放器对这组投递特征 (http 列表 + AES-128 加密分片 /
+//   moov 在尾 MP4) 不可靠, 软件解码不受影响。故全部线路走软件解码,
+//   排序仍让 H.264 线居首 (软件解码负担最轻; 媒体列表无 CODECS 时按名称启发)。
 async function rankLines(lines) {
     var scored = await Promise.all(lines.map(async function (line, i) {
         var codec = await probePlaylistCodec(line.url);

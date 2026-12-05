@@ -1,125 +1,374 @@
-// 动漫共和国 (dmghg) — Rex 明文模块 (试验版)
-// 导入方式: 在 Rex 里订阅 dmghg.rex, 或直接导入本文件地址
-//   https://raw.githubusercontent.com/q1azq1a/catpaw/main/dmghg.rex
-//
-// 格式说明 (先说清楚, 别当成已验证的结论):
-//  Rex 模块的公开样本全部是 REXENC 加密的 (AES-256-GCM), 源码不可读,
-//  网上也没有公开的 Rex 模块开发文档或打包工具。
-//  本文件是按 drpy2 规则对象的形态写的明文版 —— 因为 Rex 仓库里
-//  "xxx(rex).js" 这类文件名表明它们是由 drpy 规则转来的, Rex 的模块
-//  运行时很可能兼容 drpy 规则对象。但这只是推测:
-//  Rex 可能只认 REXENC 加密模块, 也可能模块接口与 drpy2 并不相同。
-//  能不能用, 以你手机上 Rex 的实际导入结果为准。
-//
-// 规则逻辑与 2026-11-23 Node 模拟四步全通的 dmghg.drpy2.js 完全一致
-// (分类/搜索/详情/播放), 上游 http://bkbfdm.cenmo.fun, 接口
-// /pc/channel、/pc/video/list、/pc/video/search、/pc/video/detail、/pc/video/play,
-// 请求头 AES 加密认证 + 响应 RSA+AES 加密 + 播放多步签名。
-//
-// 注意:
-//  本文件含该源内建的认证密钥与 RSA 私钥参数 (与公开分发的猫爪包内完全一致),
-//  不含它爬虫跑不起来; 密钥本来就在公开分发的猫爪包里, 不是你的个人凭证,
-//  但放到公开仓库即等于公开, 自行知晓。
+// 动漫共和国 (dmghg) — Rex 明文模块
+// 上游: http://bkbfdm.cenmo.fun
+// 接口: /pc/video/list、/pc/video/search、/pc/video/detail、/pc/video/play
+// 请求认证: AES-CBC 加密 authentication 头; 响应: RSA+AES 混合解密; 播放: 多步签名解析
+// 纯 JS 实现 AES/MD5/Base64/UTF-8/RSA, 仅依赖 Widget.http 与 BigInt。
 
-var rule = {
-    title: '动漫共和国',
-    host: 'http://bkbfdm.cenmo.fun',
-    url: '/pc/video/list?channel=fyclass&page=fypage&limit=24',
-    searchUrl: '/pc/video/search?key=**&page=fypage&limit=24',
-    detailUrl: '/pc/video/detail?id=fyid',
-    searchable: 2,
-    quickSearch: 1,
-    filterable: 0,
-    double: false,
-    class_name: '日漫&国漫&剧场&美漫&特摄&少儿&动态漫&猜你想看',
-    class_url: '20&21&22&23&25&32&26&27',
-    headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'x-version': '2024-09-24',
-        'appid': '4150439554430627',
-        'system': '3'
-    },
-    timeout: 15000,
-    play_parse: true,
-
-    // 一级: 分类列表
-    一级: `js:
-var data = __dmghg.apiGetUrl(input);
-var items = (data && Array.isArray(data.items) ? data.items : []).map(__dmghg.mapItem).filter(Boolean);
-setResult(items.map(function (o) { return {title: o.vod_name, url: o.vod_id, desc: o.vod_remarks, pic_url: o.vod_pic, img: o.vod_pic, content: ''}; }));
-`,
-
-    // 搜索
-    搜索: `js:
-var data = __dmghg.apiGetUrl(input);
-var items = (data && Array.isArray(data.items) ? data.items : []).map(__dmghg.mapItem).filter(Boolean);
-setResult(items.map(function (o) { return {title: o.vod_name, url: o.vod_id, desc: o.vod_remarks, pic_url: o.vod_pic, img: o.vod_pic, content: ''}; }));
-`,
-
-    // 二级: 详情 (执行完须给全局 VOD 赋值)
-    二级: `js:
-var m = input.match(/id=(\\d+)/);
-var id = m ? m[1] : '';
-var s = __dmghg.apiGet('/pc/video/detail', {id: id});
-var from = [], urls = [];
-(Array.isArray(s.parts) ? s.parts : []).forEach(function (u) {
-    if (!u.play || !Array.isArray(u.part)) return;
-    var eps = u.part.filter(function (l) { return typeof l === 'string' && l.trim(); }).map(function (l) {
-        var d = __dmghg.b64UrlEncodeUtf8(JSON.stringify({id: id, play: u.play, part: l}));
-        return __dmghg.clean(l) + '$dmghg:' + d;
-    });
-    if (eps.length) { from.push(__dmghg.clean(u.play_zh || u.play)); urls.push(eps.join('#')); }
-});
-VOD = {vod_id: String(s.id), vod_name: String(s.name || ''), vod_pic: s.pic || '', vod_year: String(s.year || ''), vod_area: String(s.area || ''), type_name: String(s.type || ''), vod_actor: String(s.actor || ''), vod_director: String(s.director || ''), vod_content: String(s.content || ''), vod_play_from: from.join('$$$'), vod_play_url: urls.join('$$$')};
-`,
-
-    // 播放: 解析出直链 (执行完须把 input 重写为 {parse:0, url, header})
-    lazy: `js:
-var p = input;
-if (p.indexOf('dmghg:') !== 0) { throw new Error('播放 ID 无效'); }
-var obj = JSON.parse(__dmghg.b64UrlDecodeToUtf8(p.slice(6)));
-var lines = __dmghg.apiGet('/pc/video/play', {id: obj.id, play: obj.play, part: obj.part});
-var out = [], lastErr = null;
-for (var i = 0; i < (Array.isArray(lines) ? lines.length : 0); i++) {
-    try { out = out.concat(__dmghg.resolvePlayLine(lines[i])); } catch (e) { lastErr = e; }
-}
-var seen = {}, uniq = [];
-out.forEach(function (x) { if (x && x.url && !seen[x.url]) { seen[x.url] = 1; uniq.push(x); } });
-if (!uniq.length) { throw lastErr || new Error('此剧集暂无可用线路'); }
-var first = uniq[0];
-input = {parse: 0, url: first.url, header: first.headers || {}};
-`
+var WidgetMetadata = {
+    id: "rex.dmghg",
+    title: "动漫共和国",
+    version: "2.0.0",
+    requiredVersion: "0.0.1",
+    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
+    author: "dmghg",
+    modules: [
+        {
+            id: "loadList",
+            title: "动漫列表",
+            functionName: "loadList",
+            type: "video",
+            params: [
+                {
+                    name: "channel",
+                    title: "频道",
+                    type: "enumeration",
+                    enumOptions: [
+                        {title: "日漫", value: "20"},
+                        {title: "国漫", value: "21"},
+                        {title: "剧场", value: "22"},
+                        {title: "美漫", value: "23"},
+                        {title: "特摄", value: "25"},
+                        {title: "少儿", value: "32"},
+                        {title: "动态漫", value: "26"},
+                        {title: "猜你想看", value: "27"}
+                    ]
+                },
+                {name: "page", title: "页码", type: "page"}
+            ]
+        },
+        {
+            id: "loadResource",
+            title: "播放资源",
+            functionName: "loadResource",
+            type: "stream",
+            params: [
+                {name: "link", title: "链接", type: "input"}
+            ]
+        }
+    ],
+    search: {
+        title: "搜索",
+        functionName: "searchVideos",
+        params: [
+            {name: "keyword", title: "关键词", type: "input"},
+            {name: "page", title: "页码", type: "page"}
+        ]
+    }
 };
 
-// ===== 共享逻辑 (挂在 globalThis 上, 供上面四段 js: 代码调用) =====
-globalThis.__dmghg = (function () {
-var BASE = 'http://bkbfdm.cenmo.fun';
+// ===== 常量 =====
+var BASE = "http://bkbfdm.cenmo.fun";
 var PAGE_SIZE = 24;
-var AUTH_KEY = 'ziISjqkXPsGUMRNGyWigxDGtJbfTdcGv'; // 32 字节 AES key(源内建)
-var AUTH_IV = 'WonrnVkxeIxDcFbv';                   // 16 字节 AES iv(源内建)
-var RSA_N_HEX = 'bdb1e04c2ec2e43729b1cec63c366d0f967da905e884e6f9743bf2b760319059cc3454ac4c5aefb30ff98e405010da311651c936e0ff9bcb22b4d593f1e08612db4eab0223aa14df2cbd3c692790787c0eb63d61e33b7839a1a9933279552d8c478c016c06ec77dfa2996181be1778b67c641294af31d166f05bb4a2458b52cb36f3a1aca6c5cf4394f4bbec321332fb71f7bda9f1364e5b008d988055ac958828f89ee543d224c4418b873a2abe39f3f56f822ce77aefc91140c8dee0bdfb7133d38c6a2a31a9d588cb570640e6c1ac5eac2566d85be351933ce97b8cf91498b29cff8bace433dfabb99834b1e8b4ab63052ea093d1f63f166f012bcab2791d'; // RSA n (2048-bit, 源内建 responseKey)
-var RSA_D_HEX = '11b2607c7af84f961ddbaab0afb95c1f5228d2f5ec2549ef07baf7ffc7879831e86d116129966a3a48493dce1e2a1450f40619417768213ea8343aa09cb6178bf6cdb602731550f12919566370ff775e0b7950ecaae847650901eaeb908a33bf9c852134d4c886be644aeedfcdbe1ed2d773f68fcc70575ac51da912626e8700a8e68844ff3d4ea3e3c2d8e1a25d1b95a019b819672405d3e2d57c8aff99c83667049173750340e72f3aa548c052caa156cf792541c2972bd285a038cb2f49216b552acb3e58bf9603fed19e0bb8c366b2e67d2ac93973855da1d95d7879c9f90bada851933e625c43f43ea815a6ee0b1ad55142d9df6c590b90d332c630c279'; // RSA d (2048-bit, 源内建 responseKey)
+var AUTH_KEY = "ziISjqkXPsGUMRNGyWigxDGtJbfTdcGv";
+var AUTH_IV = "WonrnVkxeIxDcFbv";
+var RSA_N_HEX = "bdb1e04c2ec2e43729b1cec63c366d0f967da905e884e6f9743bf2b760319059cc3454ac4c5aefb30ff98e405010da311651c936e0ff9bcb22b4d593f1e08612db4eab0223aa14df2cbd3c692790787c0eb63d61e33b7839a1a9933279552d8c478c016c06ec77dfa2996181be1778b67c641294af31d166f05bb4a2458b52cb36f3a1aca6c5cf4394f4bbec321332fb71f7bda9f1364e5b008d988055ac958828f89ee543d224c4418b873a2abe39f3f56f822ce77aefc91140c8dee0bdfb7133d38c6a2a31a9d588cb570640e6c1ac5eac2566d85be351933ce97b8cf91498b29cff8bace433dfabb99834b1e8b4ab63052ea093d1f63f166f012bcab2791d";
+var RSA_D_HEX = "11b2607c7af84f961ddbaab0afb95c1f5228d2f5ec2549ef07baf7ffc7879831e86d116129966a3a48493dce1e2a1450f40619417768213ea8343aa09cb6178bf6cdb602731550f12919566370ff775e0b7950ecaae847650901eaeb908a33bf9c852134d4c886be644aeedfcdbe1ed2d773f68fcc70575ac51da912626e8700a8e68844ff3d4ea3e3c2d8e1a25d1b95a019b819672405d3e2d57c8aff99c83667049173750340e72f3aa548c052caa156cf792541c2972bd285a038cb2f49216b552acb3e58bf9603fed19e0bb8c366b2e67d2ac93973855da1d95d7879c9f90bada851933e625c43f43ea815a6ee0b1ad55142d9df6c590b90d332c630c279";
 
-function clean(s) { return String(s == null ? '' : s).replace(/[$#]/g, ' ').trim(); }
+// ===== UTF-8 =====
+function utf8Encode(str) {
+    var bytes = [];
+    str = String(str);
+    for (var i = 0; i < str.length; i++) {
+        var c = str.charCodeAt(i);
+        if (c < 0x80) {
+            bytes.push(c);
+        } else if (c < 0x800) {
+            bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+        } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+            var c2 = str.charCodeAt(i + 1);
+            if (c2 >= 0xdc00 && c2 <= 0xdfff) {
+                var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+                bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+                i++;
+            } else {
+                bytes.push(0xef, 0xbf, 0xbd);
+            }
+        } else {
+            bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+        }
+    }
+    return bytes;
+}
+function utf8Decode(bytes) {
+    var out = "";
+    var i = 0;
+    while (i < bytes.length) {
+        var b = bytes[i] & 0xff;
+        var cp;
+        if (b < 0x80) { cp = b; i += 1; }
+        else if ((b & 0xe0) === 0xc0) { cp = ((b & 0x1f) << 6) | (bytes[i + 1] & 0x3f); i += 2; }
+        else if ((b & 0xf0) === 0xe0) { cp = ((b & 0x0f) << 12) | ((bytes[i + 1] & 0x3f) << 6) | (bytes[i + 2] & 0x3f); i += 3; }
+        else if ((b & 0xf8) === 0xf0) { cp = ((b & 0x07) << 18) | ((bytes[i + 1] & 0x3f) << 12) | ((bytes[i + 2] & 0x3f) << 6) | (bytes[i + 3] & 0x3f); i += 4; }
+        else { cp = 0xfffd; i += 1; }
+        if (cp < 0x10000) out += String.fromCharCode(cp);
+        else { cp -= 0x10000; out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff)); }
+    }
+    return out;
+}
 
+// ===== Base64 =====
+var B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+function b64Encode(bytes) {
+    var out = "";
+    for (var i = 0; i < bytes.length; i += 3) {
+        var b0 = bytes[i] & 0xff;
+        var has1 = i + 1 < bytes.length, has2 = i + 2 < bytes.length;
+        var b1 = has1 ? bytes[i + 1] & 0xff : 0;
+        var b2 = has2 ? bytes[i + 2] & 0xff : 0;
+        out += B64_CHARS[b0 >> 2];
+        out += B64_CHARS[((b0 & 0x03) << 4) | (b1 >> 4)];
+        out += has1 ? B64_CHARS[((b1 & 0x0f) << 2) | (b2 >> 6)] : "=";
+        out += has2 ? B64_CHARS[b2 & 0x3f] : "=";
+    }
+    return out;
+}
+function b64Decode(str) {
+    var s = String(str).replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/=]/g, "");
+    var bytes = [];
+    var buf = 0, bits = 0;
+    for (var i = 0; i < s.length; i++) {
+        var ch = s[i];
+        if (ch === "=") break;
+        var v = B64_CHARS.indexOf(ch);
+        if (v < 0) continue;
+        buf = (buf << 6) | v;
+        bits += 6;
+        if (bits >= 8) { bits -= 8; bytes.push((buf >> bits) & 0xff); }
+    }
+    return bytes;
+}
 function b64UrlEncodeUtf8(str) {
-    var b64 = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(str));
-    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return b64Encode(utf8Encode(str)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 function b64UrlDecodeToUtf8(b64url) {
-    var b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
-    while (b64.length % 4) b64 += '=';
-    return CryptoJS.enc.Base64.parse(b64).toString(CryptoJS.enc.Utf8);
+    return utf8Decode(b64Decode(b64url));
 }
-function randHex(n) {
-    var s = '', c = '0123456789abcdef';
-    for (var i = 0; i < n; i++) s += c[Math.floor(Math.random() * 16)];
+
+// ===== MD5 =====
+var MD5_K = [
+    0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+    0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+    0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+    0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+    0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c, 0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+    0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+    0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039, 0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+    0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1, 0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391
+];
+var MD5_S = [
+    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+    5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+    4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+    6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+];
+function md5hex(str) {
+    var msg = utf8Encode(str);
+    var origLen = msg.length;
+    msg.push(0x80);
+    while (msg.length % 64 !== 56) msg.push(0);
+    var bitLenLo = (origLen << 3) >>> 0;
+    var bitLenHi = Math.floor(origLen / 536870912) >>> 0;
+    msg.push(bitLenLo & 0xff, (bitLenLo >> 8) & 0xff, (bitLenLo >> 16) & 0xff, (bitLenLo >> 24) & 0xff);
+    msg.push(bitLenHi & 0xff, (bitLenHi >> 8) & 0xff, (bitLenHi >> 16) & 0xff, (bitLenHi >> 24) & 0xff);
+    var a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+    function rotl(x, n) { return ((x << n) | (x >>> (32 - n))) | 0; }
+    for (var chunk = 0; chunk < msg.length; chunk += 64) {
+        var M = [];
+        for (var j = 0; j < 16; j++) {
+            var o = chunk + j * 4;
+            M[j] = (msg[o] | (msg[o + 1] << 8) | (msg[o + 2] << 16) | (msg[o + 3] << 24)) | 0;
+        }
+        var A = a0, B = b0, C = c0, D = d0;
+        for (var i = 0; i < 64; i++) {
+            var F, g;
+            if (i < 16) { F = (B & C) | (~B & D); g = i; }
+            else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
+            else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+            else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+            F = (F + A + MD5_K[i] + M[g]) | 0;
+            A = D; D = C; C = B;
+            B = (B + rotl(F, MD5_S[i])) | 0;
+        }
+        a0 = (a0 + A) | 0; b0 = (b0 + B) | 0; c0 = (c0 + C) | 0; d0 = (d0 + D) | 0;
+    }
+    function wordHex(w) {
+        var s = "";
+        for (var k = 0; k < 4; k++) s += ("0" + ((w >> (k * 8)) & 0xff).toString(16)).slice(-2);
+        return s;
+    }
+    return wordHex(a0) + wordHex(b0) + wordHex(c0) + wordHex(d0);
+}
+
+// ===== AES (CBC, PKCS7) =====
+var AES_SBOX = [
+    0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+    0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+    0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+    0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+    0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+    0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+    0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+    0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+    0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+    0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+    0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+    0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+    0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+    0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+    0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+    0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
+];
+var AES_INV_SBOX = [
+    0x52,0x09,0x6a,0xd5,0x30,0x36,0xa5,0x38,0xbf,0x40,0xa3,0x9e,0x81,0xf3,0xd7,0xfb,
+    0x7c,0xe3,0x39,0x82,0x9b,0x2f,0xff,0x87,0x34,0x8e,0x43,0x44,0xc4,0xde,0xe9,0xcb,
+    0x54,0x7b,0x94,0x32,0xa6,0xc2,0x23,0x3d,0xee,0x4c,0x95,0x0b,0x42,0xfa,0xc3,0x4e,
+    0x08,0x2e,0xa1,0x66,0x28,0xd9,0x24,0xb2,0x76,0x5b,0xa2,0x49,0x6d,0x8b,0xd1,0x25,
+    0x72,0xf8,0xf6,0x64,0x86,0x68,0x98,0x16,0xd4,0xa4,0x5c,0xcc,0x5d,0x65,0xb6,0x92,
+    0x6c,0x70,0x48,0x50,0xfd,0xed,0xb9,0xda,0x5e,0x15,0x46,0x57,0xa7,0x8d,0x9d,0x84,
+    0x90,0xd8,0xab,0x00,0x8c,0xbc,0xd3,0x0a,0xf7,0xe4,0x58,0x05,0xb8,0xb3,0x45,0x06,
+    0xd0,0x2c,0x1e,0x8f,0xca,0x3f,0x0f,0x02,0xc1,0xaf,0xbd,0x03,0x01,0x13,0x8a,0x6b,
+    0x3a,0x91,0x11,0x41,0x4f,0x67,0xdc,0xea,0x97,0xf2,0xcf,0xce,0xf0,0xb4,0xe6,0x73,
+    0x96,0xac,0x74,0x22,0xe7,0xad,0x35,0x85,0xe2,0xf9,0x37,0xe8,0x1c,0x75,0xdf,0x6e,
+    0x47,0xf1,0x1a,0x71,0x1d,0x29,0xc5,0x89,0x6f,0xb7,0x62,0x0e,0xaa,0x18,0xbe,0x1b,
+    0xfc,0x56,0x3e,0x4b,0xc6,0xd2,0x79,0x20,0x9a,0xdb,0xc0,0xfe,0x78,0xcd,0x5a,0xf4,
+    0x1f,0xdd,0xa8,0x33,0x88,0x07,0xc7,0x31,0xb1,0x12,0x10,0x59,0x27,0x80,0xec,0x5f,
+    0x60,0x51,0x7f,0xa9,0x19,0xb5,0x4a,0x0d,0x2d,0xe5,0x7a,0x9f,0x93,0xc9,0x9c,0xef,
+    0xa0,0xe0,0x3b,0x4d,0xae,0x2a,0xf5,0xb0,0xc8,0xeb,0xbb,0x3c,0x83,0x53,0x99,0x61,
+    0x17,0x2b,0x04,0x7e,0xba,0x77,0xd6,0x26,0xe1,0x69,0x14,0x63,0x55,0x21,0x0c,0x7d
+];
+var AES_RCON = [0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36,0x6c,0xd8,0xab,0x4d];
+function aesExpandKey(key) {
+    var Nk = key.length / 4;
+    var Nr = Nk + 6;
+    var w = [];
+    var i;
+    for (i = 0; i < Nk * 4; i++) w[i] = key[i] & 0xff;
+    for (i = Nk; i < 4 * (Nr + 1); i++) {
+        var t0 = w[(i - 1) * 4], t1 = w[(i - 1) * 4 + 1], t2 = w[(i - 1) * 4 + 2], t3 = w[(i - 1) * 4 + 3];
+        if (i % Nk === 0) {
+            var r = t0;
+            t0 = AES_SBOX[t1] ^ AES_RCON[i / Nk - 1];
+            t1 = AES_SBOX[t2];
+            t2 = AES_SBOX[t3];
+            t3 = AES_SBOX[r];
+        } else if (Nk > 6 && i % Nk === 4) {
+            t0 = AES_SBOX[t0]; t1 = AES_SBOX[t1]; t2 = AES_SBOX[t2]; t3 = AES_SBOX[t3];
+        }
+        w[i * 4] = w[(i - Nk) * 4] ^ t0;
+        w[i * 4 + 1] = w[(i - Nk) * 4 + 1] ^ t1;
+        w[i * 4 + 2] = w[(i - Nk) * 4 + 2] ^ t2;
+        w[i * 4 + 3] = w[(i - Nk) * 4 + 3] ^ t3;
+    }
+    return {w: w, Nr: Nr};
+}
+function aesXtime(x) { return ((x << 1) ^ ((x & 0x80) ? 0x1b : 0)) & 0xff; }
+function aesMul(a, b) {
+    var r = 0;
+    while (b) { if (b & 1) r ^= a; a = aesXtime(a); b >>= 1; }
+    return r & 0xff;
+}
+function aesAddRoundKey(s, w, round) {
+    for (var i = 0; i < 16; i++) s[i] ^= w[round * 16 + i];
+}
+function aesEncryptBlock(block, ek) {
+    var s = block.slice(0, 16);
+    var Nr = ek.Nr, w = ek.w;
+    aesAddRoundKey(s, w, 0);
+    for (var round = 1; round < Nr; round++) {
+        var i;
+        for (i = 0; i < 16; i++) s[i] = AES_SBOX[s[i]];
+        var t = s.slice();
+        for (i = 0; i < 4; i++) for (var r2 = 0; r2 < 4; r2++) s[r2 + i * 4] = t[r2 + ((i + r2) % 4) * 4];
+        for (i = 0; i < 4; i++) {
+            var a0 = s[i * 4], a1 = s[i * 4 + 1], a2 = s[i * 4 + 2], a3 = s[i * 4 + 3];
+            s[i * 4] = aesMul(a0, 2) ^ aesMul(a1, 3) ^ a2 ^ a3;
+            s[i * 4 + 1] = a0 ^ aesMul(a1, 2) ^ aesMul(a2, 3) ^ a3;
+            s[i * 4 + 2] = a0 ^ a1 ^ aesMul(a2, 2) ^ aesMul(a3, 3);
+            s[i * 4 + 3] = aesMul(a0, 3) ^ a1 ^ a2 ^ aesMul(a3, 2);
+        }
+        aesAddRoundKey(s, w, round);
+    }
+    for (var j = 0; j < 16; j++) s[j] = AES_SBOX[s[j]];
+    var t2 = s.slice();
+    for (var c = 0; c < 4; c++) for (var r3 = 0; r3 < 4; r3++) s[r3 + c * 4] = t2[r3 + ((c + r3) % 4) * 4];
+    aesAddRoundKey(s, w, Nr);
     return s;
 }
+function aesDecryptBlock(block, ek) {
+    var s = block.slice(0, 16);
+    var Nr = ek.Nr, w = ek.w;
+    aesAddRoundKey(s, w, Nr);
+    for (var round = Nr - 1; round >= 1; round--) {
+        var t = s.slice();
+        for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) s[r + c * 4] = t[r + ((c - r + 4) % 4) * 4];
+        for (var i = 0; i < 16; i++) s[i] = AES_INV_SBOX[s[i]];
+        aesAddRoundKey(s, w, round);
+        for (var col = 0; col < 4; col++) {
+            var a0 = s[col * 4], a1 = s[col * 4 + 1], a2 = s[col * 4 + 2], a3 = s[col * 4 + 3];
+            s[col * 4] = aesMul(a0, 14) ^ aesMul(a1, 11) ^ aesMul(a2, 13) ^ aesMul(a3, 9);
+            s[col * 4 + 1] = aesMul(a0, 9) ^ aesMul(a1, 14) ^ aesMul(a2, 11) ^ aesMul(a3, 13);
+            s[col * 4 + 2] = aesMul(a0, 13) ^ aesMul(a1, 9) ^ aesMul(a2, 14) ^ aesMul(a3, 11);
+            s[col * 4 + 3] = aesMul(a0, 11) ^ aesMul(a1, 13) ^ aesMul(a2, 9) ^ aesMul(a3, 14);
+        }
+    }
+    var t2 = s.slice();
+    for (var c2 = 0; c2 < 4; c2++) for (var r2 = 0; r2 < 4; r2++) s[r2 + c2 * 4] = t2[r2 + ((c2 - r2 + 4) % 4) * 4];
+    for (var j = 0; j < 16; j++) s[j] = AES_INV_SBOX[s[j]];
+    aesAddRoundKey(s, w, 0);
+    return s;
+}
+function aesCbcEncrypt(plainBytes, keyBytes, ivBytes) {
+    var ek = aesExpandKey(keyBytes);
+    var pad = 16 - (plainBytes.length % 16);
+    var data = plainBytes.slice();
+    for (var i = 0; i < pad; i++) data.push(pad);
+    var out = [];
+    var prev = ivBytes.slice(0, 16);
+    for (var off = 0; off < data.length; off += 16) {
+        var block = [];
+        for (var j = 0; j < 16; j++) block.push(data[off + j] ^ prev[j]);
+        var enc = aesEncryptBlock(block, ek);
+        for (var k = 0; k < 16; k++) out.push(enc[k]);
+        prev = enc;
+    }
+    return out;
+}
+function aesCbcDecrypt(cipherBytes, keyBytes, ivBytes) {
+    var ek = aesExpandKey(keyBytes);
+    var out = [];
+    var prev = ivBytes.slice(0, 16);
+    for (var off = 0; off + 16 <= cipherBytes.length; off += 16) {
+        var block = cipherBytes.slice(off, off + 16);
+        var dec = aesDecryptBlock(block, ek);
+        for (var j = 0; j < 16; j++) out.push(dec[j] ^ prev[j]);
+        prev = block;
+    }
+    if (out.length) {
+        var pad = out[out.length - 1];
+        if (pad >= 1 && pad <= 16 && pad <= out.length) {
+            var ok = true;
+            for (var k = out.length - pad; k < out.length; k++) if (out[k] !== pad) ok = false;
+            if (ok) out = out.slice(0, out.length - pad);
+        }
+    }
+    return out;
+}
+function aesEncryptB64(plain, keyStr, ivStr) {
+    return b64Encode(aesCbcEncrypt(utf8Encode(plain), utf8Encode(keyStr), utf8Encode(ivStr)));
+}
+function aesDecryptB64ToUtf8(b64, keyBytes, ivBytes) {
+    return utf8Decode(aesCbcDecrypt(b64Decode(b64), keyBytes, ivBytes));
+}
+
+// ===== RSA (BigInt modexp, PKCS#1 v1.5) =====
 function modexp(b, e, m) {
-    var r = 1n; b = b % m;
-    while (e > 0n) { if (e & 1n) r = (r * b) % m; e >>= 1n; b = (b * b) % m; }
+    var r = 1n;
+    b = b % m;
+    while (e > 0n) {
+        if (e & 1n) r = (r * b) % m;
+        e >>= 1n;
+        b = (b * b) % m;
+    }
     return r;
 }
 function hexToBytes(hex) {
@@ -127,181 +376,266 @@ function hexToBytes(hex) {
     for (var i = 0; i < hex.length; i += 2) a.push(parseInt(hex.substr(i, 2), 16));
     return a;
 }
-function bytesToHex(bytes) {
-    var s = '';
-    for (var i = 0; i < bytes.length; i++) s += ('0' + bytes[i].toString(16)).slice(-2);
-    return s;
-}
-
-// AES-CBC 加密, 输出 base64(与 Node createCipheriv('aes-*-cbc') 一致, 无 Salted__ 头)
-function aesEncryptB64(plain, keyStr, ivStr) {
-    var c = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(plain), CryptoJS.enc.Utf8.parse(keyStr), {iv: CryptoJS.enc.Utf8.parse(ivStr)});
-    return c.ciphertext.toString(CryptoJS.enc.Base64);
-}
-// AES-CBC 解密, 输入 base64, 输出 utf8 字符串
-function aesDecryptToUtf8(b64, keyWA, ivWA) {
-    var dec = CryptoJS.AES.decrypt({ciphertext: CryptoJS.enc.Base64.parse(b64)}, keyWA, {iv: ivWA});
-    return dec.toString(CryptoJS.enc.Utf8);
-}
-
-// RSA 私钥解密一个 base64 块, 取出其中 16 字节 AES key(返回 32 位 hex)
-// 块格式 PKCS#1 v1.5: 0x00 0x02 [非零填充...] 0x00 [16 字节 key]
-function rsaDecryptKeyHex(b64) {
-    var hex = CryptoJS.enc.Hex.stringify(CryptoJS.enc.Base64.parse(b64));
-    var m = modexp(BigInt('0x' + hex), BigInt('0x' + RSA_D_HEX), BigInt('0x' + RSA_N_HEX));
-    var mhex = m.toString(16).padStart(512, '0');
-    var bytes = hexToBytes(mhex);
+function rsaDecryptKeyBytes(b64) {
+    var bytes = b64Decode(b64);
+    var hex = "";
+    for (var i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
+    var m = modexp(BigInt("0x" + hex), BigInt("0x" + RSA_D_HEX), BigInt("0x" + RSA_N_HEX));
+    var mhex = m.toString(16).padStart(512, "0");
+    var mb = hexToBytes(mhex);
     var j = 2;
-    while (j < bytes.length && bytes[j] !== 0) j++;
-    return bytesToHex(bytes.slice(j + 1));
+    while (j < mb.length && mb[j] !== 0) j++;
+    return mb.slice(j + 1);
 }
 
-// 响应解密: 明文 JSON 直接返回; 否则按 base64(RSA 加密的 key).base64(AES 加密的体) 解
+// ===== 上游接口 =====
 function apiDecrypt(body) {
-    var txt = (typeof body === 'string') ? body : JSON.stringify(body);
-    txt = txt.trim();
+    var txt = String(body == null ? "" : body).trim();
     try { return JSON.parse(txt); } catch (e) {}
-    var parts = txt.split('.');
-    if (parts.length !== 2) throw new Error('接口响应解密失败');
-    var keyHex = rsaDecryptKeyHex(parts[0]);
-    var keyWA = CryptoJS.enc.Hex.parse(keyHex);
-    var ivWA = CryptoJS.enc.Hex.parse(keyHex.match(/../g).reverse().join(''));
-    return JSON.parse(aesDecryptToUtf8(parts[1], keyWA, ivWA));
+    var parts = txt.split(".");
+    if (parts.length !== 2) throw new Error("接口响应解密失败");
+    var keyBytes = rsaDecryptKeyBytes(parts[0]);
+    var ivBytes = keyBytes.slice().reverse();
+    return JSON.parse(aesDecryptB64ToUtf8(parts[1], keyBytes, ivBytes));
 }
-
-// 带认证头的 GET(同步返回解密后的 data; drpy2 的 request 本来就是同步的)
-function getWithAuth(url) {
+async function apiGet(path, params) {
     var ts = String(Date.now());
-    // 原模块: 明文先 base64 再 AES 加密 (少了这层 base64, 服务端会报 code 30000“解码异常”)
-    var plainB64 = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse('0.1.0-' + ts + '-3-1.0.0-win32'));
+    var plainB64 = b64Encode(utf8Encode("0.1.0-" + ts + "-3-1.0.0-win32"));
     var auth = aesEncryptB64(plainB64, AUTH_KEY, AUTH_IV);
-    var res = request(url, {headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'x-version': '2024-09-24',
-        'appid': '4150439554430627',
-        'system': '3',
-        'requrl': BASE,
-        'ts': ts,
-        'authentication': auth
-    }, timeout: 15000});
-    var txt = (typeof res === 'string') ? res : JSON.stringify(res);
-    var obj = apiDecrypt(txt);
-    if (Number(obj && obj.code) !== 20000) throw new Error('接口请求未成功(code ' + (obj && obj.code) + ')');
-    return obj.data;
-}
-
-function apiGet(path, params) {
     var url = BASE + path;
     var qs = [];
     for (var k in params) {
         var v = params[k];
-        if (v !== null && v !== undefined && v !== '') qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(v)));
+        if (v !== null && v !== undefined && v !== "") qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(String(v)));
     }
-    if (qs.length) url += '?' + qs.join('&');
-    return getWithAuth(url);
+    if (qs.length) url += "?" + qs.join("&");
+    var res = await Widget.http.request({
+        url: url,
+        method: "GET",
+        headers: {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "x-version": "2024-09-24",
+            "appid": "4150439554430627",
+            "system": "3",
+            "requrl": BASE,
+            "ts": ts,
+            "authentication": auth
+        },
+        timeout: 15,
+        decodable: false
+    });
+    var obj = apiDecrypt(res.data);
+    if (Number(obj && obj.code) !== 20000) throw new Error("接口请求未成功(code " + (obj && obj.code) + ")");
+    return obj.data;
 }
 
-function apiGetUrl(url) { return getWithAuth(url); }
-
+// ===== 小工具 =====
+function cleanText(s) { return String(s == null ? "" : s).replace(/[$#]/g, " ").trim(); }
+function randHex(n) {
+    var s = "", c = "0123456789abcdef";
+    for (var i = 0; i < n; i++) s += c[Math.floor(Math.random() * 16)];
+    return s;
+}
 function mapItem(o) {
     if (!o || !o.id || !o.name) return null;
-    return {vod_id: String(o.id), vod_name: String(o.name), vod_pic: o.pic || '', vod_remarks: String(o.continu || '')};
+    return {
+        id: String(o.id),
+        type: "url",
+        link: "dmghg:" + String(o.id),
+        title: String(o.name),
+        subtitle: String(o.continu || ""),
+        coverUrl: String(o.pic || ""),
+        mediaType: "tv",
+        description: ""
+    };
+}
+function parseEpisodeNumber(name, fallback) {
+    var m = String(name).match(/(\d+(?:\.\d+)?)/);
+    if (m) {
+        var n = Math.floor(Number(m[1]));
+        if (n > 0) return n;
+    }
+    return fallback;
 }
 
-// 从 Lua 解析规则文本里取值: KEY = "value" 或 KEY = 123
-function Sd(str, key) {
-    var m = String(str).match(new RegExp('\\b' + key + '\\s*=\\s*["\']([^"\']*)["\']'));
-    if (m) return m[1];
-    var m2 = String(str).match(new RegExp('\\b' + key + '\\s*=\\s*([^,\\s\\}]+)'));
-    return m2 ? m2[1] : '';
+// ===== 列表 / 搜索 =====
+async function loadList(params) {
+    params = params || {};
+    var channel = String(params.channel || "20");
+    var page = Number(params.page) || 1;
+    var data = await apiGet("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE});
+    var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
+    return items;
 }
-// 取 KEY = {...} 的花括号内文
+async function searchVideos(params) {
+    params = params || {};
+    var keyword = String(params.keyword || params.key || params.input || params.wd || "").trim();
+    if (!keyword) return [];
+    var page = Number(params.page) || 1;
+    var data = await apiGet("/pc/video/search", {key: keyword, page: page, limit: PAGE_SIZE});
+    var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
+    return items;
+}
+
+// ===== 详情 =====
+async function loadDetail(link) {
+    var m = String(link || "").match(/dmghg:(\d+)/) || String(link || "").match(/(\d+)/);
+    var id = m ? m[1] : "";
+    if (!id) throw new Error("详情 ID 无效");
+    var s = await apiGet("/pc/video/detail", {id: id});
+    if (!s || !s.id) return [];
+    var seen = {};
+    var episodeItems = [];
+    (Array.isArray(s.parts) ? s.parts : []).forEach(function (u) {
+        if (!u || !u.play || !Array.isArray(u.part)) return;
+        u.part.forEach(function (l) {
+            if (typeof l !== "string" || !l.trim()) return;
+            var name = cleanText(l);
+            if (seen[name]) return;
+            seen[name] = true;
+            var enc = b64UrlEncodeUtf8(JSON.stringify({id: id, part: l}));
+            episodeItems.push({
+                id: id + "-" + episodeItems.length,
+                type: "url",
+                title: name,
+                episode: parseEpisodeNumber(name, episodeItems.length + 1),
+                link: "dmghgplay:" + enc
+            });
+        });
+    });
+    var year = String(s.year || "");
+    return {
+        id: String(s.id),
+        type: "url",
+        link: "dmghg:" + String(s.id),
+        title: String(s.name || ""),
+        description: String(s.content || ""),
+        coverUrl: String(s.pic || ""),
+        backdropPaths: s.pic ? [String(s.pic)] : [],
+        releaseDate: /^\d{4}$/.test(year) ? year + "-01-01" : "",
+        genreTitle: String(s.type || ""),
+        episodeItems: episodeItems
+    };
+}
+
+// ===== 播放解析 =====
+function Sd(str, key) {
+    var m = String(str).match(new RegExp("\\b" + key + "\\s*=\\s*[\"']([^\"']*)[\"']"));
+    if (m) return m[1];
+    var m2 = String(str).match(new RegExp("\\b" + key + "\\s*=\\s*([^,\\s\\}]+)"));
+    return m2 ? m2[1] : "";
+}
 function ndt(str, key) {
-    var m = String(str).match(new RegExp('\\b' + key + '\\s*=\\s*\\{([\\s\\S]*?)\\}'));
-    if (!m) throw new Error('播放规则缺少配置 ' + key);
+    var m = String(str).match(new RegExp("\\b" + key + "\\s*=\\s*\\{([\\s\\S]*?)\\}"));
+    if (!m) throw new Error("播放规则缺少配置 " + key);
     return m[1];
 }
-// 取 KEY = 数字, 无则取默认值
 function iUr(str, key, def) {
-    var m = String(str).match(new RegExp('\\b' + key + '\\s*=\\s*(\\d+)'));
+    var m = String(str).match(new RegExp("\\b" + key + "\\s*=\\s*(\\d+)"));
     return m ? parseInt(m[1], 10) : def;
 }
-
-// 解析单条播放线路。直接给直链的走直链; 否则按 Lua 解析规则做多步签名再请求上游。
-function resolvePlayLine(t) {
-    var parseStr = String(t.parse || '');
-    var url = String(t.url || '').trim();
-    if (!url) throw new Error('该线路未提供播放地址');
+async function resolvePlayLine(t, groupName) {
+    var parseStr = String(t.parse || "");
+    var url = String(t.url || "").trim();
+    if (!url) throw new Error("该线路未提供播放地址");
     if (Number(t.ps) === 0 && /^https?:\/\//i.test(url)) {
-        return [{name: clean(t.resolution || '') || '默认', url: url, headers: t.lua_header || {}}];
+        return [{
+            name: (groupName ? groupName + " " : "") + (cleanText(t.resolution || "") || "默认"),
+            url: url,
+            description: cleanText(t.resolution || ""),
+            customHeaders: t.lua_header || {},
+            playerType: "system"
+        }];
     }
-    if (parseStr.indexOf('wrap_md5_id') < 0 || parseStr.indexOf('build_api_client_headers') < 0 || !/^(?:new-)?[a-f0-9]{32}$/i.test(url)) {
-        throw new Error('暂不支持此线路的播放解析规则');
+    if (parseStr.indexOf("wrap_md5_id") < 0 || parseStr.indexOf("build_api_client_headers") < 0 || !/^(?:new-)?[a-f0-9]{32}$/i.test(url)) {
+        throw new Error("暂不支持此线路的播放解析规则");
     }
-    var aesKey = Sd(parseStr, 'MD5_AES_KEY'), aesIv = Sd(parseStr, 'MD5_AES_IV');
-    if (aesKey.length !== 16 || aesIv.length !== 16) throw new Error('播放规则的 AES 参数无效');
-    var authCfg = ndt(parseStr, 'API_AUTH_CONFIG');
-    var headCfg = ndt(parseStr, 'API_HEADER_AUTH');
-    var path = '/' + Sd(authCfg, 'PATH').replace(/^\/+|\/+$/g, '');
-    var c = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
-    var u = url.replace(/^new-/, '').toLowerCase().split('').reverse().join('');
-    var x = CryptoJS.MD5(c + ':' + u + ':' + aesKey + ':' + aesIv).toString(CryptoJS.enc.Hex).slice(0, 2);
-    var l = aesEncryptB64(c + '-' + u.slice(0, 16) + x + u.slice(16), aesKey, aesIv);
+    var aesKey = Sd(parseStr, "MD5_AES_KEY"), aesIv = Sd(parseStr, "MD5_AES_IV");
+    if (aesKey.length !== 16 || aesIv.length !== 16) throw new Error("播放规则的 AES 参数无效");
+    var authCfg = ndt(parseStr, "API_AUTH_CONFIG");
+    var headCfg = ndt(parseStr, "API_HEADER_AUTH");
+    var path = "/" + Sd(authCfg, "PATH").replace(/^\/+|\/+$/g, "");
+    var c = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+    var u = url.replace(/^new-/, "").toLowerCase().split("").reverse().join("");
+    var x = md5hex(c + ":" + u + ":" + aesKey + ":" + aesIv).slice(0, 2);
+    var l = aesEncryptB64(c + "-" + u.slice(0, 16) + x + u.slice(16), aesKey, aesIv);
     var d = Math.floor(Date.now() / 1000);
-    var f = d + iUr(authCfg, 'EXPIRE', 600);
+    var f = d + iUr(authCfg, "EXPIRE", 600);
     var p = randHex(16);
-    var h = CryptoJS.MD5([path, f, p, '0', Sd(authCfg, 'KEY')].join('-')).toString(CryptoJS.enc.Hex);
-    var m = 'sign=' + [f, p, '0', h].join('-');
+    var h = md5hex([path, f, p, "0", Sd(authCfg, "KEY")].join("-"));
+    var m = "sign=" + [f, p, "0", h].join("-");
     function g(k, O, P) {
         var B = randHex(20);
         var q = P ? d + P : 0;
         var G = [path, l, m].concat(q ? [q] : []).concat(O).concat([B, k]);
-        return 'v1:' + (q ? q + ':' : '') + B + ':' + CryptoJS.MD5(G.join('|')).toString(CryptoJS.enc.Hex);
+        return "v1:" + (q ? q + ":" : "") + B + ":" + md5hex(G.join("|"));
     }
-    var y = g(Sd(headCfg, 'KEY'), [], iUr(headCfg, 'EXPIRE', 600));
-    var b = g(Sd(headCfg, 'EXTRA_KEY'), [y]);
-    var A = g(Sd(headCfg, 'CHECK_KEY'), [y, b]);
-    var E = Sd(parseStr, 'API_ENDPOINT') + encodeURIComponent(l) + '&' + m;
-    if (!/^https?:\/\//i.test(E)) throw new Error('播放解析地址无效');
-    var headers = {'Accept': '*/*'};
-    headers[Sd(headCfg, 'HEADER')] = y;
-    headers[Sd(headCfg, 'EXTRA_HEADER')] = b;
-    headers[Sd(headCfg, 'PROBE_HEADER')] = Sd(headCfg, 'PROBE_KEY');
-    headers[Sd(headCfg, 'CHECK_HEADER')] = A;
-    var res = request(E, {headers: headers, timeout: 15000});
-    var txt = (typeof res === 'string') ? res : JSON.stringify(res);
+    var y = g(Sd(headCfg, "KEY"), [], iUr(headCfg, "EXPIRE", 600));
+    var b = g(Sd(headCfg, "EXTRA_KEY"), [y]);
+    var A = g(Sd(headCfg, "CHECK_KEY"), [y, b]);
+    var E = Sd(parseStr, "API_ENDPOINT") + encodeURIComponent(l) + "&" + m;
+    if (!/^https?:\/\//i.test(E)) throw new Error("播放解析地址无效");
+    var headers = {"Accept": "*/*"};
+    headers[Sd(headCfg, "HEADER")] = y;
+    headers[Sd(headCfg, "EXTRA_HEADER")] = b;
+    headers[Sd(headCfg, "PROBE_HEADER")] = Sd(headCfg, "PROBE_KEY");
+    headers[Sd(headCfg, "CHECK_HEADER")] = A;
+    var res = await Widget.http.request({url: E, method: "GET", headers: headers, timeout: 15, decodable: false});
     var C;
-    try { C = JSON.parse(txt); } catch (e) { throw new Error('播放解析响应格式异常'); }
-    if (Number(C && C.code) !== 0 || !Array.isArray(C.data && C.data.playAddr)) throw new Error('上游未返回可播放的媒体地址');
-    // 字段可能是 AES 加密的(key=MD5_AES_IV, iv=MD5_AES_KEY), 解不开就按明文用
+    try { C = JSON.parse(String(res.data)); } catch (e) { throw new Error("播放解析响应格式异常"); }
+    if (Number(C && C.code) !== 0 || !Array.isArray(C.data && C.data.playAddr)) {
+        throw new Error("上游未返回可播放的媒体地址(code " + (C && C.code) + ")");
+    }
     function decField(v) {
         try {
-            var out = aesDecryptToUtf8(v, CryptoJS.enc.Utf8.parse(aesIv), CryptoJS.enc.Utf8.parse(aesKey));
+            var out = aesDecryptB64ToUtf8(v, utf8Encode(aesIv), utf8Encode(aesKey));
             return out || v;
         } catch (e) { return v; }
     }
     var T = [];
     C.data.playAddr.forEach(function (k) {
         try {
-            if (typeof k.m3u8FileDomain !== 'string' || typeof k.addr !== 'string') return;
+            if (typeof k.m3u8FileDomain !== "string" || typeof k.addr !== "string") return;
             var O = decField(k.m3u8FileDomain) + decField(k.addr);
             if (!/^https?:\/\//i.test(O)) return;
-            T.push({name: clean([k.desc, k.title].filter(Boolean).join(' ')) || '默认', url: O, headers: {'User-Agent': ''}});
+            var desc = cleanText([k.desc, k.title].filter(Boolean).join(" "));
+            T.push({
+                name: (groupName ? groupName + " " : "") + (desc || "默认"),
+                url: O,
+                description: desc,
+                customHeaders: {},
+                playerType: "system"
+            });
         } catch (e) {}
     });
-    if (!T.length) throw new Error('上游未返回可播放的媒体地址');
+    if (!T.length) throw new Error("上游未返回可播放的媒体地址");
     return T;
 }
-
-return {
-    clean: clean,
-    b64UrlEncodeUtf8: b64UrlEncodeUtf8,
-    b64UrlDecodeToUtf8: b64UrlDecodeToUtf8,
-    apiGet: apiGet,
-    apiGetUrl: apiGetUrl,
-    mapItem: mapItem,
-    resolvePlayLine: resolvePlayLine,
-    PAGE_SIZE: PAGE_SIZE
-};
-})();
+async function loadResource(params) {
+    params = params || {};
+    var link = String(params.link || params.url || "");
+    if (link.indexOf("dmghgplay:") !== 0) throw new Error("播放链接无效");
+    var obj = JSON.parse(b64UrlDecodeToUtf8(link.slice(10)));
+    if (!/^\d+$/.test(String(obj.id)) || typeof obj.part !== "string" || !obj.part) {
+        throw new Error("播放链接无效, 请重新打开详情");
+    }
+    var detail = await apiGet("/pc/video/detail", {id: obj.id});
+    var groups = (detail && Array.isArray(detail.parts) ? detail.parts : []).filter(function (u) {
+        return u && u.play && Array.isArray(u.part) && u.part.indexOf(obj.part) >= 0;
+    });
+    if (!groups.length) throw new Error("此剧集暂无可用线路");
+    var out = [], lastErr = null;
+    for (var gi = 0; gi < groups.length; gi++) {
+        var group = groups[gi];
+        var groupName = cleanText(group.play_zh || group.play);
+        var lines = await apiGet("/pc/video/play", {id: obj.id, play: group.play, part: obj.part});
+        for (var i = 0; i < (Array.isArray(lines) ? lines.length : 0); i++) {
+            try { out = out.concat(await resolvePlayLine(lines[i], groupName)); } catch (e) { lastErr = e; }
+        }
+    }
+    var seen = {}, uniq = [];
+    out.forEach(function (x) { if (x && x.url && !seen[x.url]) { seen[x.url] = 1; uniq.push(x); } });
+    if (!uniq.length) throw lastErr || new Error("此剧集暂无可用线路");
+    return uniq;
+}

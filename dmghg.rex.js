@@ -3,95 +3,67 @@
 // 接口: /pc/video/list、/pc/video/search、/pc/video/detail、/pc/video/play
 // 请求认证: AES-CBC 加密 authentication 头; 响应: RSA+AES 混合解密; 播放: 多步签名解析
 // 纯 JS 实现 AES/MD5/Base64/UTF-8/RSA, 仅依赖 Widget.http 与 BigInt。
-
-// 排序选项: enumeration 默认取第一个 -> 最新更新
-// 上游 sort 语义 (2026-12-05 实测, 与猫爪原模块筛选定义一致):
-// addtime=按剧集更新时间倒序(网站最新更新, 前列全是连载番);
-// hits=热度; default=综合排序(id 升序目录序, 完结番扎堆)。无 sort 参数= default。
-// updated_at 是条目记录刷新时间, 全站条目每分钟批量刷新, 不能用作更新排序依据。
-// 参数名用 sortBy 而非 sort: v2.1.0 的「最新更新」取值是 default, Rex 持久保存了该值,
-// v2.1.1 里 default 变成了「综合排序」, 旧保存值被读成目录序导致完结番排前列。
-// 改名后旧保存值不再被读取, 新参数无保存值 -> 默认最新更新。loadList 另做白名单防呆。
-var SORT_OPTIONS = [
-    {title: "最新更新", value: "addtime"},
-    {title: "热门", value: "hits"},
-    {title: "综合排序", value: "default"}
-];
-
+//
+// 文件结构注意: WidgetMetadata 必须是文件开头第一条声明且为纯字面量 (官方静态校验
+// manifest-parser 不求值任意 JS, 引用变量会解析失败); 排序选项等一律内联字面量。
+// 排序语义 (2026-12-05 实测): addtime=最新更新 (默认), hits=热门, default=综合排序;
+// 参数名 sortBy, 未知值回落 addtime (旧版 sort 保存值不得再读, 见 loadList)。
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.0",
+    version: "2.2.1",
     requiredVersion: "0.0.7",
     contentType: "video",
-    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（诊断版）",
+    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
     author: "dmghg",
     modules: [
-        // 今日更新放首页首位: 全部频道今日 0-24 点更新合并成一个列表 (含已过时刻的, 如凌晨 01:00 更新的番),
-        // 按排期时刻升序, 今天不更新的不显示。
-        // addtime 按真实发布时间排序, 今天尚未到更新时刻的番 (上次更新在 7 天前) 会被整周更新压到后面
-        // (实测周六 10:54 凡人修仙传年番在国漫第 44 位), 故本入口按 continu 排期捞回今日全部条目再按时刻排。
         {id: "today", title: "今日更新", functionName: "loadToday", type: "video", cacheDuration: 600, params: [
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "21"},
-            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch20", title: "日漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "20"},
-            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch22", title: "剧场", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "22"},
-            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch23", title: "美漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "23"},
-            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch25", title: "特摄", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "25"},
-            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch32", title: "少儿", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "32"},
-            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch26", title: "动态漫", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "26"},
-            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch27", title: "猜你想看", functionName: "loadList", type: "video", cacheDuration: 600, params: [
             {name: "channel", title: "频道", type: "constant", value: "27"},
-            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: SORT_OPTIONS},
+            {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
-        {
-            id: "loadResource",
-            title: "播放资源",
-            functionName: "loadResource",
-            type: "stream",
-            params: [
-                {name: "link", title: "链接", type: "input"}
-            ]
-        }
+        {id: "loadResource", title: "播放资源", functionName: "loadResource", type: "stream", params: [
+            {name: "link", title: "链接", type: "input"}
+        ]}
     ],
-    // 搜索入口声明与官方指南搜索示例对齐 (只有 id/title/functionName/params, 不带 type/cacheDuration):
-    // v2.2.0 三项合并修复主页聚合搜不到 (用户删掉同源复思模块后仍搜不到, 排除跨模块去重;
-    // 剩余最可能是聚合只认 TMDB 型条目且做关键词相关性过滤, url 型条目与无关标题的旧诊断标记
-    // 都被过滤): (1) search 条目 TMDB 型优先 (见搜索节 TMDB 解析); (2) params 声明 keyword
-    // 输入参数, 覆盖聚合按声明参数注入关键词的可能 (keyword 不设 placeholders/默认值, 防示例值
-    // 或默认空值干扰注入; 已知风险: 模块页搜过的值可能被 Rex 保存并覆盖主页注入值, 观察点是
-    // 主页搜出旧关键词结果, 提取逻辑的多别名+空值防御可防空字符串覆盖); (3) 诊断标记改
-    // url 型且标题含关键词 (见诊断条目节)。
     search: {
         id: "search",
         title: "搜索",
@@ -558,10 +530,10 @@ async function loadList(params) {
     // 新版意为综合排序, 读它会把目录序当成默认列表)。未知值按最新更新处理。
     var sort = String(params.sortBy || "addtime");
     if (sort !== "addtime" && sort !== "hits" && sort !== "default") sort = "addtime";
-    // 直接透传上游原生顺序, 不做任何页内重排
+    // 直接透传上游原生顺序, 不做任何页内重排; 条目 TMDB 型优先 (v2.2.1, 共享解析器带缓存)
     var data = await apiGet("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE, sort: sort});
     var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
-    return items;
+    return await resolveTmdb(items);
 }
 // ===== 搜索 =====
 // 上游搜索实测 (2026-12-05): 标题包含匹配 (另有别名匹配, 如搜海贼王返回航海王剧场版),
@@ -572,7 +544,8 @@ async function loadList(params) {
 // v2.1.8 加固 (主页聚合特有静默丢弃防御): 函数名与指南示例一致 (search); 关键词多别名+嵌套+
 // URL 解码+未知字符串字段兜底提取; 全链路软超时 (预算内分段推进, 超时返回已有结果, 永不抛错);
 // 返回条数封顶 30, 避免大结果集拖慢聚合。
-// v2.2.0: 结果条目 TMDB 型优先 (见 TMDB 解析节), 诊断标记改 url 型标题含关键词的诊断条目。
+// v2.2.0: 结果条目 TMDB 型优先 (见 TMDB 解析节); v2.2.1 改纯 TMDB 身份 (不带 link),
+// 解析走共享解析器 (storage 缓存), 诊断条目已移除。
 var SEARCH_LIMIT = 40;
 var SEARCH_MAX_PAGES = 4;
 var SEARCH_MAX_RESULTS = 30;
@@ -655,11 +628,11 @@ async function searchPage(key, page) {
         return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT}, 10);
     }
 }
-// ===== 搜索条目 TMDB 型解析 (v2.2.0) =====
-// 主页聚合大概率只认 TMDB 型条目 (url 型被忽略) 并按 TMDB id 跨模块合并, 且对条目做关键词
-// 相关性过滤。命中 TMDB 的条目返回 type:"tmdb" + 数字 id 并保留 link: Rex 打开 TMDB 详情时
-// 会调 loadDetail(link) 把我们的分集合并进详情页 (指南详情节), 播放资源则走 loadResource
-// 的 TMDB 上下文路径。未命中/超时/失败降级 url 型 (模块内搜索仍可达)。
+// ===== TMDB 型条目解析 (v2.2.0 搜索引入, v2.2.1 扩展到列表/今日更新) =====
+// Rex 主页与 TMDB 详情页带播出日历与按 TMDB id 的观看记录; url 型条目走自有详情没有这些。
+// 故列表/今日更新/搜索条目统一 TMDB 型优先: 命中 TMDB 的返回纯 TMDB 身份 (不带 link,
+// 点开走 TMDB 详情页, 播放资源由 loadResource 的 TMDB 上下文映射提供线路);
+// 未命中/超时/失败降级 url 型 (带 link, loadDetail 兜底出分集)。
 function tmdbAvailable() {
     return typeof Widget !== "undefined" && Widget && Widget.tmdb && typeof Widget.tmdb.get === "function";
 }
@@ -697,9 +670,9 @@ function pickTmdbMatch(results, strippedNorm) {
     });
     return best ? best.r : null;
 }
-// 解析一个查询词的 TMDB 条目: search/tv 名称匹配优先; 名称对不上时查前两个候选的替代标题
-// (如海贼王之于航海王、东京复仇者之于 Tokyo Revengers)。任何失败返回 null。
-async function resolveTmdb(query) {
+// 解析一个查询词的 TMDB 条目 (网络解析, 不带缓存): search/tv 名称匹配优先; 名称对不上时查
+// 前两个候选的替代标题 (如海贼王之于航海王、东京复仇者之于 Tokyo Revengers)。失败返回 null。
+async function resolveTmdbQuery(query) {
     if (!tmdbAvailable() || !query) return null;
     var strippedNorm = normTitle(query);
     if (strippedNorm.length < 2) return null;
@@ -720,12 +693,13 @@ async function resolveTmdb(query) {
     return null;
 }
 function buildTmdbItem(base, m) {
+    // 纯 TMDB 身份, 不带 link: 点开走 TMDB 详情页 (播出日历/观看记录齐全),
+    // 播放资源由 loadResource 的 TMDB 上下文映射提供 (v2.2.0 已实测通)。
     var item = {
         id: Number(m.id),
         type: "tmdb",
         mediaType: "tv",
-        title: base.title,
-        link: base.link
+        title: base.title
     };
     if (base.subtitle) item.subtitle = base.subtitle;
     var poster = String(m.poster_path || "").trim();
@@ -744,43 +718,91 @@ function withTimeoutMs(p, ms) {
     if (typeof setTimeout !== "function" || !(ms > 0)) return Promise.resolve(null);
     return Promise.race([p, new Promise(function (resolve) { setTimeout(function () { resolve(null); }, ms); })]);
 }
-// ===== 诊断条目 (v2.2.0) =====
-// 旧 TMDB 型标记 A/B (搏击俱乐部/黑客帝国) 标题与关键词无关, 会被主页聚合的相关性过滤掉,
-// 且可能被 TMDB id 去重, 测不出东西。改为 url 型条目且标题含关键词:
-//   年番 TMDB 卡出现 = 修复; 只有诊断条目 = url 型能过聚合, 问题在 TMDB 解析;
-//   什么都没有 = 聚合未调用 (再查声明/contentType 方向)。
-// 诊断条目只出现在 search 返回中, 不影响列表/详情/播放; link 复用首条正常结果的 link
-// (点开即首条详情), 无结果时用哑 link dmghg:0 (loadDetail 返回 [])。
-function diagParamsKeys(params) {
-    if (params && typeof params === "object") {
-        var ks = [];
-        for (var k in params) ks.push(k);
-        return ks.length ? ks.join(",") : "(无键)";
+// ===== 共享 TMDB 解析器 (v2.2.1): 列表/今日更新/搜索共用 =====
+// Widget.storage 缓存: 键 tmdbtitle:{归一化去后缀标题} -> {id, ts, posterPath, firstAirDate,
+// rating, overview}; id>0 命中直接用 (TMDB id 稳定, 不过期); id=0 为无匹配, 7 天内不重查。
+// 未缓存标题每批 8 个并行解析、按查询词去重、软超时约 2.5s: 超时未解析条目降级 url 型 (不写负缓存)。
+var TMDB_NEG_TTL_MS = 7 * 24 * 3600 * 1000;
+var TMDB_RESOLVE_BUDGET_MS = 2500;
+var TMDB_RESOLVE_BATCH = 8;
+function tmdbCacheRead(key) {
+    if (!storageAvailable()) return null;
+    var v = null;
+    try { v = Widget.storage.get("tmdbtitle:" + key); } catch (e) { return null; }
+    if (v == null) return null;
+    if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return null; } }
+    if (!v || typeof v !== "object" || typeof v.id !== "number") return null;
+    return v;
+}
+function tmdbCacheWrite(key, m) {
+    if (!storageAvailable()) return;
+    try {
+        if (m && Number(m.id) > 0) {
+            Widget.storage.set("tmdbtitle:" + key, {
+                id: Number(m.id), ts: Date.now(),
+                posterPath: String(m.poster_path || ""),
+                firstAirDate: String(m.first_air_date || ""),
+                rating: typeof m.vote_average === "number" ? m.vote_average : 0,
+                overview: String(m.overview || "").slice(0, 300)
+            });
+        } else {
+            Widget.storage.set("tmdbtitle:" + key, {id: 0, ts: Date.now()});
+        }
+    } catch (e) {}
+}
+function cachedToMatch(c) {
+    return {id: c.id, poster_path: c.posterPath || "", first_air_date: c.firstAirDate || "", vote_average: c.rating || 0, overview: c.overview || ""};
+}
+// 输入 mapItem 产出的 url 型条目数组, 返回同序数组 (命中换 tmdb 型, 未命中原样)。
+async function resolveTmdb(items, budgetMs) {
+    if (!items || !items.length) return items || [];
+    var budget = (typeof budgetMs === "number" && budgetMs > 0) ? budgetMs : TMDB_RESOLVE_BUDGET_MS;
+    var deadline = Date.now() + budget;
+    var perItem = items.map(function (it) {
+        var q = stripTitleSuffix(it && it.title);
+        return {item: it, q: q, key: normTitle(q), match: null, resolved: false};
+    });
+    var toQuery = {}; // key -> q
+    perItem.forEach(function (p) {
+        if (!p.key || p.key.length < 2) { p.resolved = true; return; }
+        var c = tmdbCacheRead(p.key);
+        if (c) {
+            if (c.id > 0) { p.match = cachedToMatch(c); p.resolved = true; return; }
+            if (Date.now() - (Number(c.ts) || 0) < TMDB_NEG_TTL_MS) { p.resolved = true; return; }
+        }
+        toQuery[p.key] = p.q;
+    });
+    var queryKeys = Object.keys(toQuery);
+    // 注意: Rex 脚本环境不保证有 setTimeout (官方 runner 的 vm 只有桥接函数, 无定时器),
+    // 解析不能以 setTimeout 为前提: 有则软超时竞速, 无则直接 await (TMDB 经 Rex 代理, 调用有界)。
+    if (queryKeys.length && tmdbAvailable()) {
+        var results = {};
+        // 每批 8 个并行, 批间检查预算: 预算耗尽后剩余标题直接降级 url 型 (不写负缓存)
+        for (var b = 0; b < queryKeys.length; b += TMDB_RESOLVE_BATCH) {
+            var batch = queryKeys.slice(b, b + TMDB_RESOLVE_BATCH);
+            await Promise.all(batch.map(function (key) {
+                var remain = deadline - Date.now();
+                if (remain <= 50) { results[key] = {done: false}; return null; }
+                var p = resolveTmdbQuery(toQuery[key]).then(function (m) { return {done: true, m: m}; }).catch(function () { return {done: true, m: null, err: true}; });
+                if (typeof setTimeout === "function") {
+                    return withTimeoutMs(p, remain).then(function (r) { results[key] = r || {done: false}; });
+                }
+                return p.then(function (r) { results[key] = r; });
+            }));
+            if (deadline - Date.now() <= 50) break;
+        }
+        perItem.forEach(function (p) {
+            if (p.resolved) return;
+            var r = results[p.key];
+            if (r && r.done) {
+                p.resolved = true;
+                p.match = r.m;
+                // 请求抛错不写负缓存 (瞬时故障不应让该标题 7 天内都降级 url 型)
+                if (!r.err) tmdbCacheWrite(p.key, r.m);
+            }
+        });
     }
-    return "(params类型:" + (params == null ? "null" : typeof params) + ")";
-}
-function diagItemEmpty(params, reason) {
-    var keys = diagParamsKeys(params);
-    return {
-        id: "dmghg_diag",
-        type: "url",
-        mediaType: "tv",
-        title: "动漫共和国诊断：keyword为空",
-        subtitle: "params键: " + keys + " | " + reason,
-        link: "dmghg:0",
-        description: "诊断条目: 聚合调用了动漫共和国搜索, 但关键词为空。params键: " + keys + " | " + reason
-    };
-}
-function diagItemResults(keyword, n, m, firstLink) {
-    return {
-        id: "dmghg_diag",
-        type: "url",
-        mediaType: "tv",
-        title: keyword + " 动漫共和国诊断",
-        subtitle: "正常结果 " + n + " 条 · TMDB型 " + m + " 条",
-        link: firstLink || "dmghg:0",
-        description: "诊断条目: 聚合调用了动漫共和国搜索, 关键词「" + keyword + "」返回正常结果 " + n + " 条, 其中 TMDB 型 " + m + " 条。"
-    };
+    return perItem.map(function (p) { return p.match ? buildTmdbItem(p.item, p.match) : p.item; });
 }
 async function search(params) {
     // 页码: 缺失/0/负数/非数字一律按第 1 页; 第 1 页已合并全部结果, page>1 返回 [] 防翻页重复
@@ -789,12 +811,12 @@ async function search(params) {
     var keyword = extractKeyword(params);
     if (!keyword) {
         searchDebugLog("(空)", pageNum, 0);
-        return [diagItemEmpty(params, "keyword为空")];
+        return [];
     }
     var kwNorm = normTitle(keyword);
     if (!kwNorm) {
         searchDebugLog(keyword, pageNum, 0);
-        return [diagItemEmpty(params, "keyword归一化后为空")];
+        return [];
     }
     if (pageNum > 1) return [];
     // 关键词变体: 原词 -> 去空格 -> 最长词元 (上游对空格敏感, 变体只在前一变体零结果时启用)
@@ -874,29 +896,10 @@ async function search(params) {
         if (aa !== bb) return aa - bb;
         return a.idx - b.idx;
     });
-    var entries = finalPool.slice(0, SEARCH_MAX_RESULTS).map(function (p) {
-        var base = mapItem(p.o);
-        return base ? {o: p.o, base: base, q: stripTitleSuffix(p.o.name)} : null;
-    }).filter(Boolean);
-    // TMDB 解析: 按查询词去重并行, 受剩余软超时预算约束; 超时/失败降级 url 型
-    var tmdbMatches = {};
-    var remainMs = deadline - Date.now();
-    if (entries.length && remainMs > 300 && tmdbAvailable() && typeof setTimeout === "function") {
-        var seenQ = {}, queries = [];
-        entries.forEach(function (e) { if (e.q && !seenQ[e.q]) { seenQ[e.q] = 1; queries.push(e.q); } });
-        await Promise.all(queries.map(function (q) {
-            return withTimeoutMs(resolveTmdb(q).catch(function () { return null; }), remainMs).then(function (m) { tmdbMatches[q] = m; });
-        }));
-    }
-    var tmdbCount = 0;
-    var result = entries.map(function (e) {
-        var m = tmdbMatches[e.q];
-        if (m) { tmdbCount++; return buildTmdbItem(e.base, m); }
-        return e.base;
-    });
+    var bases = finalPool.slice(0, SEARCH_MAX_RESULTS).map(function (p) { return mapItem(p.o); }).filter(Boolean);
+    // TMDB 解析 (共享解析器, 带 storage 缓存): 受搜索剩余软超时预算约束, 超时/失败降级 url 型
+    var result = await resolveTmdb(bases, Math.max(0, deadline - Date.now()));
     searchDebugLog(keyword, pageNum, result.length);
-    // 诊断条目 (v2.2.0): url 型追加在正常结果之后, 标题含关键词过相关性过滤
-    result.push(diagItemResults(keyword, result.length, tmdbCount, result.length ? result[0].link : ""));
     return result;
 }
 // 诊断日志: 仅在 Rex 打开 JS 调试日志时可见 (指南: App 默认不记录 console 输出)。
@@ -1111,11 +1114,13 @@ async function loadToday(params) {
         if (a.chOrder !== b.chOrder) return a.chOrder - b.chOrder;
         return a.idx - b.idx;
     });
-    return merged.map(function (p) {
+    var items = merged.map(function (p) {
         var m = mapItem(p.item);
         if (m) m.subtitle = todaySubtitle(p.chTitle, p.item.continu);
         return m;
     }).filter(Boolean);
+    // TMDB 型优先 (v2.2.1): 命中条目换纯 TMDB 身份, 时刻·频道 subtitle 保留; 未命中保留 url 型
+    return await resolveTmdb(items);
 }
 
 // ===== 详情 =====
@@ -1143,7 +1148,7 @@ async function loadDetail(link) {
     var m = String(link || "").match(/dmghg:(\d+)/) || String(link || "").match(/(\d+)/);
     var id = m ? m[1] : "";
     if (!id) throw new Error("详情 ID 无效");
-    if (id === "0") return []; // 诊断条目哑 link
+    if (id === "0") return []; // 哑 link 守卫 (历史诊断条目遗留, 无害)
     var s = await apiGet("/pc/video/detail", {id: id});
     if (!s || !s.id) return [];
     // 把含该集的 play 组编码进 link, loadResource 可免去重复拉 detail (旧 link 无 g 时回退拉 detail)
@@ -1345,13 +1350,14 @@ async function resolveLines(id, part, groups) {
     if (!uniq.length) throw lastErr || new Error("此剧集暂无可用线路");
     return await rankLines(uniq);
 }
-// ===== TMDB 上下文映射 (v2.2.0 主修) =====
+// ===== TMDB 上下文映射 (v2.2.0 主修, v2.2.1 季集三级策略) =====
 // Rex 在 TMDB 详情页列出播放资源时调用 loadResource 并传入上下文 (id/type/seriesName/
 // episodeName/tmdbId/season/episode/link/airDate/runtime), link 不是 dmghgplay:。
 // 旧实现对非 dmghgplay link 直接抛错, 动漫共和国永远不出现在 TMDB 详情的播放资源里
 // (用户主页能搜到 TMDB 卡片并打开详情, 但播放资源只有其他源)。映射流程:
-// 剧名 -> 上游搜索归一化匹配 -> dmghg 条目 -> 季集映射 -> resolveLines。
-// 任何未命中/异常返回 [] (资源入口抛错可能被 App 标记模块异常)。
+// 剧名 -> 上游搜索归一化匹配 -> dmghg 条目候选 -> 季集三级映射 -> resolveLines。
+// 季集三级: 一级季变体/分篇条目内季内集号; 二级 TMDB 季集数累计集号 (含分篇区间);
+// 三级直接集号 (累计数据缺失时降级)。任何未命中/异常返回 [] (资源入口抛错可能被 App 标记模块异常)。
 function epCountOf(o) {
     var m = String((o && o.continu) || "").match(/^(\d+)/);
     return m ? Number(m[1]) : 0;
@@ -1383,15 +1389,107 @@ async function searchDmghgEntry(key, seriesNorm) {
     }
     return null;
 }
-async function tmdbSeriesNames(tmdbId, type) {
+async function tmdbTvInfo(tmdbId, type) {
     if (!tmdbAvailable()) return null;
     var path = (type === "movie" ? "movie/" : "tv/") + tmdbId;
     var body = await Widget.tmdb.get(path, {params: {language: "zh-CN"}});
     if (!body || (body.id == null && !body.name && !body.title)) return null;
+    var counts = null;
+    if (Array.isArray(body.seasons)) {
+        counts = [];
+        body.seasons.forEach(function (s) {
+            var n = Math.floor(Number(s && s.season_number));
+            var c = Math.floor(Number(s && s.episode_count));
+            if (isFinite(n) && n >= 0 && isFinite(c) && c >= 0) counts[n] = c;
+        });
+        if (counts.length) tmdbSeasonsCacheWrite(tmdbId, counts); else counts = null;
+    }
     return {
         name: String(body.name || body.title || ""),
-        original: String(body.original_name || body.original_title || "")
+        original: String(body.original_name || body.original_title || ""),
+        seasons: counts
     };
+}
+// TMDB 季集数缓存: 键 tmdbseasons:{id} -> 按季号索引的集数数组 (counts[季号]=集数, 0 为特别篇不计入累计)
+function tmdbSeasonsCacheRead(tmdbId) {
+    if (!storageAvailable()) return null;
+    var v = null;
+    try { v = Widget.storage.get("tmdbseasons:" + tmdbId); } catch (e) { return null; }
+    if (v == null) return null;
+    if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return null; } }
+    if (!Array.isArray(v) || !v.length) return null;
+    return v;
+}
+function tmdbSeasonsCacheWrite(tmdbId, counts) {
+    if (!storageAvailable()) return;
+    try { Widget.storage.set("tmdbseasons:" + tmdbId, counts); } catch (e) {}
+}
+async function tmdbSeasonCounts(tmdbId) {
+    if (!tmdbId) return null;
+    var cached = tmdbSeasonsCacheRead(tmdbId);
+    if (cached) return cached;
+    var info = await tmdbTvInfo(tmdbId, "tv").catch(function () { return null; });
+    return info ? info.seasons : null;
+}
+// 累计集号: TMDB 多季番集号按季重置 (海贼王 S2E1 实为连续第 62 集), dmghg 侧多为连续编号。
+// counts 缺季 (详情取不到/季数据不全) 返回 null, 调用方降级到直接集号匹配。
+function cumulativeEpisode(counts, season, episode) {
+    if (!(episode >= 1)) return null;
+    if (!(season > 1)) return episode;
+    if (!Array.isArray(counts)) return null;
+    var sum = 0;
+    for (var n = 1; n < season; n++) {
+        var c = counts[n];
+        if (typeof c !== "number" || !isFinite(c) || c < 0) return null;
+        sum += c;
+    }
+    return sum + episode;
+}
+function findEp(eps, n) {
+    if (!(n >= 1)) return null;
+    var hit = (eps || []).filter(function (e) { return e.episode === n; });
+    return hit.length ? hit[0] : null;
+}
+function epSpan(eps) {
+    var min = 0, max = 0;
+    (eps || []).forEach(function (e) {
+        if (e.episode >= 1) {
+            if (!min || e.episode < min) min = e.episode;
+            if (e.episode > max) max = e.episode;
+        }
+    });
+    return {min: min, max: max};
+}
+// 分篇/分季条目判定: 标题 = 本体名 + 篇/章/第X季 后缀 (圣夜决战篇/天竺篇/第2季),
+// 排除真人版/剧场版等独立作品 (海贼王(真人版)第一季 不是海贼王的第 2 季)
+function isArcEntry(o, baseNorm) {
+    var tn = normTitle(o && o.name);
+    if (!baseNorm || tn.indexOf(baseNorm) !== 0 || tn.length <= baseNorm.length) return false;
+    var rem = tn.slice(baseNorm.length);
+    if (/真人|剧场|电影|特别|番外|ova|sp/.test(rem)) return false;
+    return /(篇|章)$/.test(rem) || /第[0-9一二三四五六七八九十百零]+[季部]$/.test(rem);
+}
+async function collectDmghgCandidates(key, seriesNorm) {
+    var out = [];
+    function add(list) {
+        (list || []).forEach(function (o) {
+            if (!o || o.id == null || String(o.id) === "" || !o.name) return;
+            var tier = matchTier(normTitle(o.name), seriesNorm);
+            if (tier > 2) return;
+            var id = String(o.id);
+            if (out.some(function (c) { return String(c.o.id) === id; })) return;
+            out.push({o: o, idx: out.length, tier: tier});
+        });
+    }
+    var d = await searchPage(key, 1);
+    var items = (d && Array.isArray(d.items)) ? d.items : [];
+    add(items);
+    var total = Number(d && d.total) || items.length;
+    if (total > SEARCH_LIMIT) {
+        var d2 = await searchPage(key, 2).catch(function () { return null; });
+        if (d2 && Array.isArray(d2.items)) add(d2.items);
+    }
+    return out;
 }
 async function mapTmdbToDmghg(params) {
     var tmdbId = String(params.tmdbId || "").trim();
@@ -1403,59 +1501,157 @@ async function mapTmdbToDmghg(params) {
     if (!isFinite(episode) || episode < 1) episode = parseEpisodeNumber(String(params.episodeName || ""), 0);
     var seriesName = String(params.seriesName || "").trim();
     var originalName = "";
-    var detail = null, entryId = "";
-    // 缓存: tmdb:{id} -> dmghg id。命中仍拉 detail 校验: 有剧名参考时标题归一化须一致才用;
-    // 无剧名参考时以 tmdbId 本身为身份 (缓存只在成功匹配后写入), 仍须 detail 存在。
+    function pack(loaded, ep, via, cum) {
+        return {id: String(loaded.o.id), part: ep.part, groups: ep.groups, episode: ep.episode, title: String(loaded.detail.name || ""), via: via, cum: cum || null};
+    }
+    function moviePick(eps) {
+        return eps.filter(function (e) { return /正片/.test(e.name); })[0] ||
+            eps.slice().sort(function (a, b) { return a.episode - b.episode; })[0] || null;
+    }
+    function latestPick(eps) {
+        return eps.slice().sort(function (a, b) { return b.episode - a.episode; })[0] || null;
+    }
+    // 条目缓存快速路径: tmdb:{id} -> dmghg 主条目 id。命中仍拉 detail 校验标题;
+    // 快速路径只做累计/直接集号命中 (分篇区间需候选全量, 未命中落到下面)。
+    var cachedLoaded = null;
     if (tmdbId && storageAvailable()) {
         var cached = "";
         try { cached = String(Widget.storage.get("tmdb:" + tmdbId) || ""); } catch (e) {}
         if (/^\d+$/.test(cached)) {
             var cd = await apiGet("/pc/video/detail", {id: cached}).catch(function () { return null; });
             if (cd && cd.id && (!seriesName || matchTier(normTitle(cd.name), normTitle(seriesName)) <= 2)) {
-                detail = cd;
-                entryId = cached;
+                var ceps = buildEpisodes(cd);
+                cachedLoaded = {o: {id: cached, name: String(cd.name || "")}, detail: cd, eps: ceps};
+                if (type === "movie") {
+                    var mp = moviePick(ceps);
+                    if (mp) return pack(cachedLoaded, mp, "movie", null);
+                } else if (episode >= 1) {
+                    var cum0 = season > 1 ? cumulativeEpisode(await tmdbSeasonCounts(tmdbId).catch(function () { return null; }), season, episode) : episode;
+                    var ep0 = cum0 ? findEp(ceps, cum0) : null;
+                    if (ep0) return pack(cachedLoaded, ep0, season > 1 ? "cumulative" : "direct", cum0);
+                } else {
+                    var lp = latestPick(ceps);
+                    if (lp) return pack(cachedLoaded, lp, "latest", null);
+                }
+                if (!seriesName) seriesName = String(cd.name || "");
             }
         }
     }
-    if (!entryId) {
-        if (!seriesName && tmdbId) {
-            var names = await tmdbSeriesNames(tmdbId, type).catch(function () { return null; });
-            if (names) { seriesName = names.name; originalName = names.original; }
-        }
-        if (!seriesName && !originalName) return null;
-        var entry = null;
-        // season>1 先试「剧名 第{season}季」变体 (上游常按季拆条目), 未命中回退本体
-        if (season > 1 && seriesName) {
-            var variant = seriesName + " 第" + season + "季";
-            entry = await searchDmghgEntry(variant, normTitle(variant));
-        }
-        if (!entry && seriesName) entry = await searchDmghgEntry(seriesName, normTitle(seriesName));
-        if (!entry && originalName && originalName !== seriesName) entry = await searchDmghgEntry(originalName, normTitle(originalName));
-        if (!entry) return null;
-        entryId = String(entry.id);
-        if (tmdbId && storageAvailable()) {
-            try { Widget.storage.set("tmdb:" + tmdbId, entryId); } catch (e) {}
-        }
+    if (!seriesName && tmdbId) {
+        var info = await tmdbTvInfo(tmdbId, type).catch(function () { return null; });
+        if (info) { seriesName = info.name; originalName = info.original; }
     }
-    if (!detail) detail = await apiGet("/pc/video/detail", {id: entryId});
-    if (!detail || !detail.id) return null;
-    var eps = buildEpisodes(detail);
-    if (!eps.length) return null;
-    var chosen = null;
+    if (!seriesName && !originalName) return null;
+    var baseNorm = normTitle(seriesName || originalName);
+    var cands = await collectDmghgCandidates(seriesName || originalName, baseNorm);
+    if (!cands.length && originalName && originalName !== seriesName) {
+        baseNorm = normTitle(originalName);
+        cands = await collectDmghgCandidates(originalName, baseNorm);
+    }
+    if (!cands.length) return null;
+    var mainO = pickDmghgEntry(cands.map(function (c) { return c.o; }), baseNorm);
+    if (!mainO) return null;
+    var mainCand = cands.filter(function (c) { return String(c.o.id) === String(mainO.id); })[0];
+    if (tmdbId && storageAvailable()) {
+        try { Widget.storage.set("tmdb:" + tmdbId, String(mainO.id)); } catch (e) {}
+    }
+    // 季变体条目: 「剧名 第{season}季」搜索命中 (上游按季拆条目时)
+    var variantO = null;
+    if (season > 1 && seriesName) {
+        var variant = seriesName + " 第" + season + "季";
+        variantO = await searchDmghgEntry(variant, normTitle(variant)).catch(function () { return null; });
+    }
+    // 条目序列: 本体 (标题与剧名归一化相等) + 分篇条目 (按年份升序、同年按搜索序逆序即时间正序)
+    var exactBase = null;
+    cands.forEach(function (c) { if (c.tier === 0 && !exactBase) exactBase = c; });
+    if (mainCand && mainCand.tier === 0) exactBase = mainCand;
+    var arcs = exactBase ? cands.filter(function (c) {
+        return String(c.o.id) !== String(exactBase.o.id) && isArcEntry(c.o, baseNorm);
+    }) : [];
+    arcs.sort(function (a, b) {
+        var ya = parseInt(a.o.year, 10) || 9999, yb = parseInt(b.o.year, 10) || 9999;
+        if (ya !== yb) return ya - yb;
+        return b.idx - a.idx;
+    });
+    var seqCands = exactBase ? [exactBase].concat(arcs) : [mainCand];
+    // 加载详情: 主条目 + 季变体 + 序列条目 (上限 8, 并行)
+    var loadIds = {};
+    var toLoad = [];
+    function queueLoad(o) {
+        if (!o) return;
+        var id = String(o.id);
+        if (loadIds[id] || toLoad.length >= 8) return;
+        loadIds[id] = 1;
+        toLoad.push(o);
+    }
+    queueLoad(mainO);
+    queueLoad(variantO);
+    seqCands.forEach(function (c) { queueLoad(c.o); });
+    var loadedById = {};
+    if (cachedLoaded) loadedById[String(cachedLoaded.o.id)] = cachedLoaded;
+    await Promise.all(toLoad.map(function (o) {
+        var id = String(o.id);
+        if (loadedById[id]) return null;
+        return apiGet("/pc/video/detail", {id: id}).then(function (detail) {
+            if (detail && detail.id) loadedById[id] = {o: o, detail: detail, eps: buildEpisodes(detail)};
+        }).catch(function () {});
+    }));
+    var mainLoaded = loadedById[String(mainO.id)];
+    if (!mainLoaded || !mainLoaded.eps.length) return null;
     if (type === "movie") {
-        // 电影取正片 part; 无正片字样时取集号最小的 part
-        chosen = eps.filter(function (e) { return /正片/.test(e.name); })[0] ||
-            eps.slice().sort(function (a, b) { return a.episode - b.episode; })[0];
-    } else if (episode >= 1) {
-        // 按解析集号精确匹配 (TMDB S1E203 <-> dmghg 第203集); 未命中不猜
-        chosen = eps.filter(function (e) { return e.episode === episode; })[0] || null;
-        if (!chosen) return null;
-    } else {
-        // 无集号信息取最新集
-        chosen = eps.slice().sort(function (a, b) { return b.episode - a.episode; })[0];
+        var mpick = moviePick(mainLoaded.eps);
+        return mpick ? pack(mainLoaded, mpick, "movie", null) : null;
     }
-    if (!chosen) return null;
-    return {id: entryId, part: chosen.part, groups: chosen.groups, episode: chosen.episode, title: String(detail.name || "")};
+    if (!(episode >= 1)) {
+        var lpick = latestPick(mainLoaded.eps);
+        return lpick ? pack(mainLoaded, lpick, "latest", null) : null;
+    }
+    var seqLoaded = seqCands.map(function (c) { return loadedById[String(c.o.id)] || null; });
+    var seasonLoaded = (variantO && loadedById[String(variantO.id)]) || (season > 1 ? seqLoaded[season - 1] : null) || null;
+    var cum = season > 1 ? cumulativeEpisode(await tmdbSeasonCounts(tmdbId).catch(function () { return null; }), season, episode) : episode;
+    var chosen = null, chosenLoaded = null, via = "";
+    // 一级: 季变体/分篇条目内按季内集号匹配 (东京复仇者 S2E1 -> 圣夜决战篇第1集)
+    if (season > 1 && seasonLoaded) {
+        chosen = findEp(seasonLoaded.eps, episode);
+        if (chosen) { chosenLoaded = seasonLoaded; via = "variant"; }
+    }
+    // 二级: 累计集号全局匹配 (海贼王 S2E1 -> 连续第62集; TMDB 单季时 cum=episode)
+    if (!chosen && cum) {
+        var order = [mainLoaded].concat(seqLoaded.filter(Boolean));
+        var seenId = {};
+        for (var i = 0; i < order.length; i++) {
+            var lid = String(order[i].o.id);
+            if (seenId[lid]) continue;
+            seenId[lid] = 1;
+            chosen = findEp(order[i].eps, cum);
+            if (chosen) { chosenLoaded = order[i]; via = season > 1 ? "cumulative" : "direct"; break; }
+        }
+    }
+    // 二级续: 累计集号落分篇区间 (TMDB 单季连续编号、dmghg 按篇拆条目且集号重置:
+    // 东京复仇者 S1E25 -> 圣夜决战篇第1集)。区间按序列各条目最大集号累加。
+    if (!chosen && cum && seqLoaded.length > 1) {
+        var start = 1, rangeOk = true;
+        for (var j = 0; j < seqLoaded.length; j++) {
+            var se = seqLoaded[j];
+            if (!se) { rangeOk = false; break; }
+            var span = epSpan(se.eps);
+            if (span.min > 1 || !(span.max >= 1)) { rangeOk = false; break; }
+            if (cum >= start && cum < start + span.max) {
+                chosen = findEp(se.eps, cum - start + 1);
+                if (chosen) { chosenLoaded = se; via = "range"; }
+                break;
+            }
+            start += span.max;
+        }
+        if (!rangeOk) chosen = null;
+    }
+    // 三级: 直接集号匹配 (累计数据缺失时的降级, 与 v2.2.0 行为一致)
+    if (!chosen) {
+        chosen = findEp(mainLoaded.eps, episode);
+        if (chosen) { chosenLoaded = mainLoaded; via = "direct"; }
+    }
+    if (!chosen || !chosenLoaded) return null;
+    return pack(chosenLoaded, chosen, via, cum);
 }
 async function loadResource(params) {
     params = params || {};

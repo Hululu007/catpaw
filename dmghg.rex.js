@@ -21,7 +21,7 @@ var SORT_OPTIONS = [
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.1.6",
+    version: "2.1.7",
     requiredVersion: "0.0.7",
     contentType: "video",
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
@@ -84,12 +84,15 @@ var WidgetMetadata = {
             ]
         }
     ],
+    // 搜索入口按官方契约: 须带 id "search" (主页聚合按此识别, 缺失时主页搜索整体不调用本模块);
+    // params 只声明 page —— 关键词由 App 注入 params.keyword, 若把 keyword 声明为 input 参数,
+    // Rex 的保存参数/默认值会覆盖 App 注入的关键词 (含空字符串), 导致主页搜索全部返回空。
     search: {
+        id: "search",
         title: "搜索",
         functionName: "searchVideos",
         cacheDuration: 600,
         params: [
-            {name: "keyword", title: "关键词", type: "input"},
             {name: "page", title: "页码", type: "page"}
         ]
     }
@@ -538,14 +541,123 @@ async function loadList(params) {
     var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
     return items;
 }
+// ===== 搜索 =====
+// 上游搜索实测 (2026-12-05): 标题包含匹配 (另有别名匹配, 如搜海贼王返回航海王剧场版),
+// total 字段为总条数, limit=40 可用。匹配对空格敏感: "凡人 修仙传" 返回 0 条,
+// "凡人修仙传年番" (标题带空格而关键词无空格) 也返回 0 条。故关键词变体 + 归一化重排兜底。
+// Rex 主页搜索只取各模块第 1 页聚合, 故第 1 页合并上游多页并按匹配质量重排,
+// 保证带后缀的目标 (如「凡人修仙传 年番」之于「凡人修仙传」) 排在前列; page>1 返回 [] 防翻页重复。
+var SEARCH_LIMIT = 40;
+var SEARCH_MAX_PAGES = 4;
+// 归一化: 去空白与标点后比较, 使「凡人修仙传」能前缀匹配「凡人修仙传 年番」
+function normTitle(s) {
+    return String(s == null ? "" : s).replace(/[\s·：:（）()【】\[\]《》「」『』・\-—_~～!！?？,，.。/、|｜"'’‘“”]/g, "").toLowerCase();
+}
+// 是否连载中 (isend 字段恒为 0 不可用, 以 continu 排期文本判定)
+function isAiring(o) {
+    return /更|连载/.test(String((o && o.continu) || ""));
+}
+// 匹配分级: 0 完全相等 / 1 关键词为标题前缀 / 2 标题包含关键词 / 3 其他 (别名命中等)
+function matchTier(titleNorm, kwNorm) {
+    if (!kwNorm) return 3;
+    if (titleNorm === kwNorm) return 0;
+    if (titleNorm.indexOf(kwNorm) === 0) return 1;
+    if (titleNorm.indexOf(kwNorm) >= 0) return 2;
+    return 3;
+}
+// 拉一页搜索 (失败重试一次, 抗上游瞬时抖动)
+async function searchPage(key, page) {
+    try {
+        return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT});
+    } catch (e) {
+        return await apiGet("/pc/video/search", {key: key, page: page, limit: SEARCH_LIMIT});
+    }
+}
+// 用一个关键词拉合并结果: 第 1 页后按 total 并行补拉后续页 (上限 SEARCH_MAX_PAGES 页)
+async function searchMerged(key) {
+    var first = await searchPage(key, 1);
+    var items = (first && Array.isArray(first.items)) ? first.items.slice() : [];
+    var total = Number(first && first.total) || items.length;
+    var pages = Math.min(Math.ceil(total / SEARCH_LIMIT), SEARCH_MAX_PAGES);
+    if (pages > 1) {
+        var reqs = [];
+        for (var p = 2; p <= pages; p++) reqs.push(searchPage(key, p).catch(function () { return null; }));
+        var rest = await Promise.all(reqs);
+        rest.forEach(function (d) {
+            if (d && Array.isArray(d.items)) items = items.concat(d.items);
+        });
+    }
+    return items;
+}
 async function searchVideos(params) {
     params = params || {};
-    var keyword = String(params.keyword || params.key || params.input || params.wd || "").trim();
+    // 关键词由 App 注入 params.keyword; 多别名兜底, 防不同调用方字段名差异
+    var keyword = String(params.keyword || params.key || params.q || params.query || params.input || params.wd || "").trim();
     if (!keyword) return [];
     var page = Number(params.page) || 1;
-    var data = await apiGet("/pc/video/search", {key: keyword, page: page, limit: PAGE_SIZE});
-    var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
-    return items;
+    if (page > 1) return [];
+    var kwNorm = normTitle(keyword);
+    if (!kwNorm) return [];
+    // 关键词变体: 原词 -> 去空格 -> 首个词元 (上游对空格敏感, 变体只在前一变体零结果时启用)
+    var variants = [keyword];
+    var noSpace = keyword.replace(/\s+/g, "");
+    if (noSpace && noSpace !== keyword) variants.push(noSpace);
+    var tokens = keyword.split(/\s+/).filter(Boolean);
+    if (tokens.length > 1) {
+        var longest = tokens.slice().sort(function (a, b) { return b.length - a.length; })[0];
+        if (variants.indexOf(longest) < 0) variants.push(longest);
+    }
+    // 主搜索任何失败都不抛错 (抛错会让 Rex 主页聚合整模块丢弃): 失败则落到兜底扫描
+    var raw = [];
+    for (var vi = 0; vi < variants.length; vi++) {
+        try {
+            raw = await searchMerged(variants[vi]);
+        } catch (e) {
+            raw = [];
+        }
+        if (raw.length) break;
+    }
+    // 按 id 去重, 保留上游原序序号供同级排序
+    var seen = {}, pool = [];
+    raw.forEach(function (o, idx) {
+        if (!o || !o.id || !o.name) return;
+        var id = String(o.id);
+        if (seen[id]) return;
+        seen[id] = 1;
+        pool.push({o: o, idx: idx, tier: matchTier(normTitle(o.name), kwNorm)});
+    });
+    // 兜底: 主搜索无包含匹配时, 扫国漫/日漫 addtime 前 4 页按归一化包含补充
+    var hasContains = pool.some(function (p) { return p.tier <= 2; });
+    if (!hasContains) {
+        var scanReqs = [];
+        ["21", "20"].forEach(function (ch) {
+            for (var p = 1; p <= 4; p++) {
+                scanReqs.push(apiGet("/pc/video/list", {channel: ch, page: p, limit: PAGE_SIZE, sort: "addtime"}).catch(function () { return null; }));
+            }
+        });
+        var scanned = await Promise.all(scanReqs);
+        var extraIdx = pool.length;
+        scanned.forEach(function (d) {
+            if (!d || !Array.isArray(d.items)) return;
+            d.items.forEach(function (o) {
+                if (!o || !o.id || !o.name) return;
+                var id = String(o.id);
+                if (seen[id]) return;
+                var tier = matchTier(normTitle(o.name), kwNorm);
+                if (tier > 2) return;
+                seen[id] = 1;
+                pool.push({o: o, idx: extraIdx++, tier: tier});
+            });
+        });
+    }
+    // 重排: 匹配分级优先, 同级连载中优先, 再按上游原序
+    pool.sort(function (a, b) {
+        if (a.tier !== b.tier) return a.tier - b.tier;
+        var aa = isAiring(a.o) ? 0 : 1, bb = isAiring(b.o) ? 0 : 1;
+        if (aa !== bb) return aa - bb;
+        return a.idx - b.idx;
+    });
+    return pool.map(function (p) { return mapItem(p.o); }).filter(Boolean);
 }
 
 // ===== 今日更新 =====

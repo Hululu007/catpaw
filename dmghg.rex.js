@@ -11,7 +11,7 @@
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.1",
+    version: "2.2.2",
     requiredVersion: "0.0.7",
     contentType: "video",
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
@@ -639,11 +639,13 @@ function tmdbAvailable() {
 function storageAvailable() {
     return typeof Widget !== "undefined" && Widget && Widget.storage && typeof Widget.storage.get === "function" && typeof Widget.storage.set === "function";
 }
-// TMDB 查询词: 标题去后缀 (年番/第X季/剧场版等) 与空格, 如「凡人修仙传 年番」->「凡人修仙传」
+// TMDB 查询词: 标题去季号与后缀 (年番/剧场版等) 与空格, 如「凡人修仙传 年番」->「凡人修仙传」。
+// 季号任意位置都剥 (无职转生 第三季 ～…～ 的第三季在中间, 只剥词尾会漏); TMDB 条目按全季聚合。
 function stripTitleSuffix(title) {
     var t = String(title || "").trim();
     for (var i = 0; i < 3; i++) {
-        var nt = t.replace(/\s*第[0-9一二三四五六七八九十百零]+[季部篇章]\s*$/, "")
+        var nt = t.replace(/第[0-9一二三四五六七八九十百零]+[季部]/g, "")
+                  .replace(/\s*第[0-9一二三四五六七八九十百零]+[篇章]\s*$/, "")
                   .replace(/\s*(年番|剧场版|特别篇|总集篇|最终季|OVA|SP)\s*$/i, "")
                   .trim();
         if (nt === t) break;
@@ -652,45 +654,117 @@ function stripTitleSuffix(title) {
     var q = t.replace(/\s+/g, "");
     return q || String(title || "").replace(/\s+/g, "");
 }
-// TMDB 名称匹配分级: 0 归一化完全相等 / 1 任一方向前缀 (短边至少 2 字, 防短词误配) / 9 不命中
-function tmdbNameTier(nameNorm, strippedNorm) {
+// TMDB 名称匹配分级: 0 归一化完全相等 / 1 任一方向前缀 (短边至少 2 字, 防短词误配) /
+// 2 任一方向包含 (短边至少 2 字) / 9 不命中。罗马数字折叠兜底: 剔除 ⅰ-ⅹ 后再比
+// (无职转生Ⅱ 与无职转生同条目, 折叠相等按前缀级计, 不冒充精确)。
+function tmdbTierRaw(nameNorm, strippedNorm) {
     if (!nameNorm || !strippedNorm) return 9;
     if (nameNorm === strippedNorm) return 0;
     var shorter = Math.min(nameNorm.length, strippedNorm.length);
-    if (shorter >= 2 && (nameNorm.indexOf(strippedNorm) === 0 || strippedNorm.indexOf(nameNorm) === 0)) return 1;
+    if (shorter < 2) return 9;
+    if (nameNorm.indexOf(strippedNorm) === 0 || strippedNorm.indexOf(nameNorm) === 0) return 1;
+    if (nameNorm.indexOf(strippedNorm) >= 0 || strippedNorm.indexOf(nameNorm) >= 0) return 2;
     return 9;
 }
-function pickTmdbMatch(results, strippedNorm) {
+function tmdbNameTier(nameNorm, strippedNorm) {
+    var tier = tmdbTierRaw(nameNorm, strippedNorm);
+    if (tier <= 2) return tier;
+    var fa = String(nameNorm || "").replace(/[ⅰ-ⅹ]/g, "");
+    var fb = String(strippedNorm || "").replace(/[ⅰ-ⅹ]/g, "");
+    if (fa === nameNorm && fb === strippedNorm) return 9;
+    var ft = tmdbTierRaw(fa, fb);
+    return ft === 0 ? 1 : ft;
+}
+// 统一打分 (v2.2.2): 名称精确 100 > 别名精确 90 > 名称前缀 60 > 别名前缀 50 >
+// 名称包含 30 > 别名包含 20。同分依次比: 匹配长度 (更具体者优先, 如龙珠超比鲁斯
+// 应绑龙珠超而非龙珠) -> 首播年份与上游年份一致 (重制版/同名新旧作决胜) ->
+// 动画类型优先 (本站全为动画) -> TMDB popularity -> 搜索序。
+// 背景: v2.2.1 名称前缀先命中即返回, 别名精确轮不到——查「海贼王」时 37854 名称
+// 「航海王」不命中、别名「海贼王」精确命中, 却被无关的「海贼王女」(106480) 前缀抢先。
+function tmdbTierScore(tier, isAlt) {
+    if (tier === 0) return isAlt ? 90 : 100;
+    if (tier === 1) return isAlt ? 50 : 60;
+    if (tier === 2) return isAlt ? 20 : 30;
+    return 0;
+}
+function tmdbScoreOf(nameNorm, strippedNorm, isAlt) {
+    var tier = tmdbNameTier(nameNorm, strippedNorm);
+    var score = tmdbTierScore(tier, isAlt);
+    if (!(score > 0)) return {score: 0, len: 0};
+    return {score: score, len: Math.min(String(nameNorm || "").length, strippedNorm.length)};
+}
+function tmdbNameScore(r, strippedNorm) {
+    var a = tmdbScoreOf(normTitle(r && r.name), strippedNorm, false);
+    var b = tmdbScoreOf(normTitle(r && r.original_name), strippedNorm, false);
+    if (b.score > a.score || (b.score === a.score && b.len > a.len)) return b;
+    return a;
+}
+function tmdbYearHit(r, yearHint) {
+    if (!yearHint) return 0;
+    var air = String((r && r.first_air_date) || "");
+    return air.slice(0, 4) === String(yearHint) ? 1 : 0;
+}
+// 本站全为动画: 同分时动画条目 (genre 16) 优先于真人剧 (择天记动画 vs 择天记电视剧)
+function tmdbGenreHit(r) {
+    var g = r && r.genre_ids;
+    return (Array.isArray(g) && g.indexOf(16) >= 0) ? 1 : 0;
+}
+function tmdbBetter(a, b) {
+    // a/b: {r, score, len, yearHit, genreHit, idx}; 返回 a 是否优于 b
+    if (a.score !== b.score) return a.score > b.score;
+    if (a.len !== b.len) return a.len > b.len;
+    if (a.yearHit !== b.yearHit) return a.yearHit > b.yearHit;
+    if (a.genreHit !== b.genreHit) return a.genreHit > b.genreHit;
+    var pa = Number(a.r && a.r.popularity) || 0, pb = Number(b.r && b.r.popularity) || 0;
+    if (pa !== pb) return pa > pb;
+    return a.idx < b.idx;
+}
+function pickTmdbMatch(results, strippedNorm, yearHint) {
     var best = null;
-    (results || []).slice(0, 5).forEach(function (r, idx) {
+    (results || []).slice(0, 10).forEach(function (r, idx) {
         if (!r || !(Number(r.id) > 0)) return;
-        var tier = Math.min(tmdbNameTier(normTitle(r.name), strippedNorm), tmdbNameTier(normTitle(r.original_name), strippedNorm));
-        if (tier > 1) return;
-        if (!best || tier < best.tier) best = {r: r, tier: tier, idx: idx};
+        var s = tmdbNameScore(r, strippedNorm);
+        if (!(s.score > 0)) return;
+        var cand = {r: r, score: s.score, len: s.len, yearHit: tmdbYearHit(r, yearHint), genreHit: tmdbGenreHit(r), idx: idx};
+        if (!best || tmdbBetter(cand, best)) best = cand;
     });
     return best ? best.r : null;
 }
-// 解析一个查询词的 TMDB 条目 (网络解析, 不带缓存): search/tv 名称匹配优先; 名称对不上时查
-// 前两个候选的替代标题 (如海贼王之于航海王、东京复仇者之于 Tokyo Revengers)。失败返回 null。
-async function resolveTmdbQuery(query) {
+// 解析一个查询词的 TMDB 条目 (网络解析, 不带缓存): 名称与替代标题统一打分取最高
+// (替代标题如海贼王之于航海王、东京复仇者之于 Tokyo Revengers)。失败返回 null。
+// 名称已有精确命中时别名不可能反超 (90<100), 跳过别名请求省流量;
+// 否则并行查前 5 个候选的替代标题 (TMDB 搜索按相关性排序, 别名精确命中者必在前列)。
+async function resolveTmdbQuery(query, yearHint) {
     if (!tmdbAvailable() || !query) return null;
     var strippedNorm = normTitle(query);
     if (strippedNorm.length < 2) return null;
     var body = await Widget.tmdb.get("search/tv", {params: {query: query, page: 1, language: "zh-CN"}});
     var results = (body && Array.isArray(body.results)) ? body.results : [];
-    var hit = pickTmdbMatch(results, strippedNorm);
-    if (hit) return hit;
-    var cands = results.filter(function (r) { return r && Number(r.id) > 0; }).slice(0, 2);
-    for (var i = 0; i < cands.length; i++) {
-        try {
-            var alt = await Widget.tmdb.get("tv/" + cands[i].id + "/alternative_titles", {params: {}});
+    var best = null;
+    results.slice(0, 10).forEach(function (r, idx) {
+        if (!r || !(Number(r.id) > 0)) return;
+        var s = tmdbNameScore(r, strippedNorm);
+        if (!(s.score > 0)) return;
+        var cand = {r: r, score: s.score, len: s.len, yearHit: tmdbYearHit(r, yearHint), genreHit: tmdbGenreHit(r), idx: idx};
+        if (!best || tmdbBetter(cand, best)) best = cand;
+    });
+    if (best && best.score >= 100) return best.r;
+    var cands = results.filter(function (r) { return r && Number(r.id) > 0; }).slice(0, 5);
+    await Promise.all(cands.map(function (r, idx) {
+        return Widget.tmdb.get("tv/" + r.id + "/alternative_titles", {params: {}}).then(function (alt) {
             var titles = (alt && Array.isArray(alt.results)) ? alt.results : [];
-            for (var j = 0; j < titles.length; j++) {
-                if (tmdbNameTier(normTitle(titles[j] && titles[j].title), strippedNorm) <= 1) return cands[i];
+            var bs = {score: 0, len: 0};
+            titles.forEach(function (t) {
+                var s = tmdbScoreOf(normTitle(t && t.title), strippedNorm, true);
+                if (s.score > bs.score || (s.score === bs.score && s.len > bs.len)) bs = s;
+            });
+            if (bs.score > 0) {
+                var cand = {r: r, score: bs.score, len: bs.len, yearHit: tmdbYearHit(r, yearHint), genreHit: tmdbGenreHit(r), idx: idx};
+                if (!best || tmdbBetter(cand, best)) best = cand;
             }
-        } catch (e) {}
-    }
-    return null;
+        }).catch(function () {});
+    }));
+    return best ? best.r : null;
 }
 function buildTmdbItem(base, m) {
     // 纯 TMDB 身份, 不带 link: 点开走 TMDB 详情页 (播出日历/观看记录齐全),
@@ -719,12 +793,15 @@ function withTimeoutMs(p, ms) {
     return Promise.race([p, new Promise(function (resolve) { setTimeout(function () { resolve(null); }, ms); })]);
 }
 // ===== 共享 TMDB 解析器 (v2.2.1): 列表/今日更新/搜索共用 =====
-// Widget.storage 缓存: 键 tmdbtitle:{归一化去后缀标题} -> {id, ts, posterPath, firstAirDate,
+// Widget.storage 缓存: 键 tmdbtitle:{归一化去后缀标题} -> {v, id, ts, posterPath, firstAirDate,
 // rating, overview}; id>0 命中直接用 (TMDB id 稳定, 不过期); id=0 为无匹配, 7 天内不重查。
+// v 为匹配器版本 (v2.2.2 起): 读时版本不符视为未缓存并重查覆盖——旧版匹配器写下的
+// 错误映射 (如海贼王->106480) 靠此失效, 键结构不变, 每标题仅多一次重查。
 // 未缓存标题每批 8 个并行解析、按查询词去重、软超时约 2.5s: 超时未解析条目降级 url 型 (不写负缓存)。
 var TMDB_NEG_TTL_MS = 7 * 24 * 3600 * 1000;
 var TMDB_RESOLVE_BUDGET_MS = 2500;
 var TMDB_RESOLVE_BATCH = 8;
+var TMDB_MATCH_VERSION = 2;
 function tmdbCacheRead(key) {
     if (!storageAvailable()) return null;
     var v = null;
@@ -732,6 +809,7 @@ function tmdbCacheRead(key) {
     if (v == null) return null;
     if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return null; } }
     if (!v || typeof v !== "object" || typeof v.id !== "number") return null;
+    if (v.v !== TMDB_MATCH_VERSION) return null;
     return v;
 }
 function tmdbCacheWrite(key, m) {
@@ -739,6 +817,7 @@ function tmdbCacheWrite(key, m) {
     try {
         if (m && Number(m.id) > 0) {
             Widget.storage.set("tmdbtitle:" + key, {
+                v: TMDB_MATCH_VERSION,
                 id: Number(m.id), ts: Date.now(),
                 posterPath: String(m.poster_path || ""),
                 firstAirDate: String(m.first_air_date || ""),
@@ -746,7 +825,7 @@ function tmdbCacheWrite(key, m) {
                 overview: String(m.overview || "").slice(0, 300)
             });
         } else {
-            Widget.storage.set("tmdbtitle:" + key, {id: 0, ts: Date.now()});
+            Widget.storage.set("tmdbtitle:" + key, {v: TMDB_MATCH_VERSION, id: 0, ts: Date.now()});
         }
     } catch (e) {}
 }
@@ -760,9 +839,10 @@ async function resolveTmdb(items, budgetMs) {
     var deadline = Date.now() + budget;
     var perItem = items.map(function (it) {
         var q = stripTitleSuffix(it && it.title);
-        return {item: it, q: q, key: normTitle(q), match: null, resolved: false};
+        var yearHint = /^\d{4}/.test(String((it && it.releaseDate) || "")) ? String(it.releaseDate).slice(0, 4) : "";
+        return {item: it, q: q, key: normTitle(q), yearHint: yearHint, match: null, resolved: false};
     });
-    var toQuery = {}; // key -> q
+    var toQuery = {}; // key -> {q, yearHint}
     perItem.forEach(function (p) {
         if (!p.key || p.key.length < 2) { p.resolved = true; return; }
         var c = tmdbCacheRead(p.key);
@@ -770,7 +850,8 @@ async function resolveTmdb(items, budgetMs) {
             if (c.id > 0) { p.match = cachedToMatch(c); p.resolved = true; return; }
             if (Date.now() - (Number(c.ts) || 0) < TMDB_NEG_TTL_MS) { p.resolved = true; return; }
         }
-        toQuery[p.key] = p.q;
+        if (!toQuery[p.key]) toQuery[p.key] = {q: p.q, yearHint: p.yearHint};
+        else if (!toQuery[p.key].yearHint && p.yearHint) toQuery[p.key].yearHint = p.yearHint;
     });
     var queryKeys = Object.keys(toQuery);
     // 注意: Rex 脚本环境不保证有 setTimeout (官方 runner 的 vm 只有桥接函数, 无定时器),
@@ -783,7 +864,7 @@ async function resolveTmdb(items, budgetMs) {
             await Promise.all(batch.map(function (key) {
                 var remain = deadline - Date.now();
                 if (remain <= 50) { results[key] = {done: false}; return null; }
-                var p = resolveTmdbQuery(toQuery[key]).then(function (m) { return {done: true, m: m}; }).catch(function () { return {done: true, m: null, err: true}; });
+                var p = resolveTmdbQuery(toQuery[key].q, toQuery[key].yearHint).then(function (m) { return {done: true, m: m}; }).catch(function () { return {done: true, m: null, err: true}; });
                 if (typeof setTimeout === "function") {
                     return withTimeoutMs(p, remain).then(function (r) { results[key] = r || {done: false}; });
                 }

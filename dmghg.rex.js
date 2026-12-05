@@ -17,7 +17,7 @@
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.3",
+    version: "2.2.4",
     requiredVersion: "0.0.7",
     contentType: "video",
     detailCacheDuration: 600,
@@ -655,6 +655,10 @@ async function loadList(params) {
     var sort = String(params.sortBy || "addtime");
     if (sort !== "addtime" && sort !== "hits" && sort !== "default") sort = "addtime";
     // 直接透传上游原生顺序, 不做任何页内重排; 条目 TMDB 型优先 (v2.2.1, 共享解析器带缓存)
+    // v2.2.4 实测依据: sort=addtime 为上游按内部入库时刻 (真实更新时间) 的降序, 头部即今日/昨日
+    // 实际更新 (周六 18:55 实测: 当日 18:40 档条目居首、10:00/11:00 档次之、昨日档在后,
+    // 排期档位逆序仅 4/41); 列表唯一时间字段 updated_at 是批量同步戳 (头部含完结/昨日条目
+    // 全部约等于请求时刻, 与原生序逆序 105/199), 按它重排等于按同步秒数洗牌, 故不重排。
     var data = await apiGetRetry("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE, sort: sort}, 10);
     var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
     return await resolveTmdb(items);
@@ -1141,7 +1145,7 @@ var searchVideos = search;
 
 // ===== 今日更新 =====
 // 语义: 全部频道今日 0-24 点全部更新合并为一个列表 (已过更新时刻的也包含, 如凌晨 01:00 更新的番),
-// 按排期时刻升序, 同时刻按频道顺序 (国漫→日漫→剧场→美漫→特摄→少儿→动态漫→猜你想看) 再按该频道
+// 按排期时刻降序 (最新时刻在前, v2.2.4 用户定版: 18:00 在 11:00 前、1 点在 0 点前), 同时刻按频道顺序 (国漫→日漫→剧场→美漫→特摄→少儿→动态漫→猜你想看) 再按该频道
 // addtime 原序; 无时刻条目 (无排期/完结但今日已发布) 排在有时刻条目之后, 组内同规则。
 // 跨频道按 id 去重 (猜你想看等频道与主频道重复时保留首次出现)。
 // continu 排期文本样例 (2026-12-05 国漫+日漫 384 条审计):
@@ -1333,7 +1337,8 @@ function todaySubtitle(chTitle, continu) {
     if (/^\d+$/.test(s)) s = "更新至" + s + "集";
     return s ? chTitle + " · " + s : chTitle;
 }
-// 今日更新结果缓存 (v2.2.3): 按日期键控存 storage, 30 分钟内重复打开零请求。
+// 今日更新结果缓存 (v2.2.3): 按日期键控存 storage, 600 秒内重复打开零请求。
+// v2.2.4 排序改降序, 缓存键升 v2 使旧升序结果不串扰。
 // 日期键保证跨天不串 (键含年月日, 昨日缓存今日读不到); 今日列表含全天排期 (未到时刻的
 // 也在列), 日内变化只有上游新增/改排期, 30 分钟陈旧可接受。Rex 侧 cacheDuration=900
 // 是第一层, 本缓存是 Rex 缓存过期/会话级失效时的第二层。
@@ -1344,7 +1349,7 @@ function todayDateKey(now) {
 function todayCacheRead(now) {
     if (!storageAvailable()) return null;
     var v = null;
-    try { v = Widget.storage.get("todaycache:" + todayDateKey(now)); } catch (e) { return null; }
+    try { v = Widget.storage.get("todaycache:v2:" + todayDateKey(now)); } catch (e) { return null; }
     if (v == null) return null;
     if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return null; } }
     if (!v || !Array.isArray(v.items) || !(Date.now() - (Number(v.ts) || 0) < TODAY_CACHE_TTL_MS)) return null;
@@ -1353,11 +1358,11 @@ function todayCacheRead(now) {
 function todayCacheWrite(now, items) {
     if (!storageAvailable()) return;
     try {
-        Widget.storage.set("todaycache:" + todayDateKey(now), {ts: Date.now(), items: items});
+        Widget.storage.set("todaycache:v2:" + todayDateKey(now), {ts: Date.now(), items: items});
         // 清理昨日缓存键, 防按日累积
         if (typeof Widget.storage.remove === "function") {
             var yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-            Widget.storage.remove("todaycache:" + todayDateKey(yest));
+            Widget.storage.remove("todaycache:v2:" + todayDateKey(yest));
         }
     } catch (e) {}
 }
@@ -1398,11 +1403,11 @@ async function loadToday(params) {
             merged.push(p);
         });
     });
-    // 排期时刻升序; 同时刻按频道顺序、再按该频道 addtime 原序; 无时刻条目排尾组 (组内同规则)
+    // 排期时刻降序 (最新在前); 同时刻按频道顺序、再按该频道 addtime 原序; 无时刻条目排尾组 (组内同规则)
     merged.sort(function (a, b) {
-        var am = a.minutes == null ? 100000 : a.minutes;
-        var bm = b.minutes == null ? 100000 : b.minutes;
-        if (am !== bm) return am - bm;
+        var am = a.minutes == null ? -1 : a.minutes;
+        var bm = b.minutes == null ? -1 : b.minutes;
+        if (am !== bm) return bm - am;
         if (a.chOrder !== b.chOrder) return a.chOrder - b.chOrder;
         return a.idx - b.idx;
     });

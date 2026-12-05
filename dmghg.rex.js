@@ -5,17 +5,19 @@
 // 纯 JS 实现 AES/MD5/Base64/UTF-8/RSA, 仅依赖 Widget.http 与 BigInt。
 
 // 排序选项: enumeration 默认取第一个 -> 最新更新
-// update: 上游 sort=default 后按 updated_at 倒序; hits: 上游热门; addtime: 上游最新上线
+// 上游 sort 语义 (2026-12-05 实测): addtime=按剧集更新时间倒序(网站最新更新);
+// hits=热度; default=综合排序(id 升序的目录序)。updated_at 是条目记录刷新时间,
+// 全站条目每分钟批量刷新, 不能用作更新排序依据 (v2.1.0 页内重排即因此排乱)。
 var SORT_OPTIONS = [
-    {title: "最新更新", value: "update"},
+    {title: "最新更新", value: "addtime"},
     {title: "热门", value: "hits"},
-    {title: "最新上线", value: "addtime"}
+    {title: "综合排序", value: "default"}
 ];
 
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.1.0",
+    version: "2.1.1",
     requiredVersion: "0.0.7",
     contentType: "video",
     description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。",
@@ -489,19 +491,11 @@ async function loadList(params) {
     params = params || {};
     var channel = String(params.channel || "20");
     var page = Number(params.page) || 1;
-    var sort = String(params.sort || "update");
-    var upstreamSort = "default";
-    if (sort === "hits" || sort === "addtime") upstreamSort = sort;
-    var data = await apiGet("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE, sort: upstreamSort});
-    var raw = (data && Array.isArray(data.items) ? data.items : []).slice();
-    if (sort === "update") {
-        // 最新更新: 按上游 updated_at 倒序 (ISO 字符串可直接比较)
-        raw.sort(function (a, b) {
-            var ta = String((a && a.updated_at) || ""), tb = String((b && b.updated_at) || "");
-            return ta < tb ? 1 : (ta > tb ? -1 : 0);
-        });
-    }
-    var items = raw.map(mapItem).filter(Boolean);
+    var sort = String(params.sort || "addtime");
+    if (sort !== "addtime" && sort !== "hits" && sort !== "default") sort = "addtime";
+    // 直接透传上游原生顺序, 不做任何页内重排
+    var data = await apiGet("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE, sort: sort});
+    var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
     return items;
 }
 async function searchVideos(params) {
@@ -581,7 +575,7 @@ async function resolvePlayLine(t, groupName) {
             url: url,
             description: cleanText(t.resolution || ""),
             customHeaders: t.lua_header || {},
-            playerType: "system"
+            playerType: "app"
         }];
     }
     if (parseStr.indexOf("wrap_md5_id") < 0 || parseStr.indexOf("build_api_client_headers") < 0 || !/^(?:new-)?[a-f0-9]{32}$/i.test(url)) {
@@ -641,7 +635,7 @@ async function resolvePlayLine(t, groupName) {
                 url: O,
                 description: desc,
                 customHeaders: {},
-                playerType: "system"
+                playerType: "app"
             });
         } catch (e) {}
     });
@@ -663,9 +657,14 @@ async function probePlaylistCodec(url) {
         return "";
     } catch (e) { return ""; }
 }
-// 线路排序: H.264 优先 (系统播放器可播); HEVC 线路靠后并改软件解码。
-// 背景: 本源 4K 线为 HEVC 封装在 TS 分片中, AVFoundation 的 HLS 不支持 HEVC-in-TS,
-// 系统播放器只出音频; 1080P 线为 H.264-in-TS 可正常播放 (2026-12-05 实测)。
+// 线路排序: H.264 优先, HEVC 靠后。全部线路 playerType="app" (软件解码)。
+// 背景 (2026-12-05 真机 + 探针实测):
+// - 4K 线为 HEVC-in-TS, 系统播放器 (AVFoundation HLS) 解不出视频轨; 软件解码可播 (真机已证)。
+// - 1080P 线编码本身干净 (H.264 High L5.0, 8bit, ref=6, PMT 0x1b+0x0f, PTS 对齐),
+//   但系统播放器真机仍只有音频。该线在两种投递形态间轮换: http 播放列表 + AES-128
+//   加密分片 (密钥亦走 http, 分片伪装 .png 托管) 与 moov 在文件尾的直链 MP4;
+//   系统播放器路径对这组投递特征不可靠, 软件解码不受影响。故全部线路走软件解码,
+//   排序仍让 H.264 线居首 (软件解码负担最轻)。
 async function rankLines(lines) {
     var scored = [];
     for (var i = 0; i < lines.length; i++) {
@@ -678,7 +677,7 @@ async function rankLines(lines) {
         else if (codec === "hevc") rank = 3;
         else if (hevcName) rank = 2;
         else rank = 1;
-        if (rank >= 2) line.playerType = "app";
+        line.playerType = "app";
         scored.push({line: line, rank: rank, idx: i});
     }
     scored.sort(function (a, b) { return (a.rank - b.rank) || (a.idx - b.idx); });

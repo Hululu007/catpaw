@@ -16,11 +16,11 @@
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.9",
+    version: "2.2.10",
     requiredVersion: "0.0.7",
     contentType: "video",
     detailCacheDuration: 600,
-    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.9：播出角标按 MakkaPakka 样式对齐——横版卡+更新集数药丸，入口参数可关）",
+    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.10：默认横版+播出角标，副标题集数·更新时间·评分；关闭角标时副标题只留集数排期原文）",
     author: "dmghg",
     modules: [
         {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
@@ -693,6 +693,17 @@ function continuBadgeText(continu) {
     if (!b || !(b.episode >= 1)) return "";
     return b.ended ? ("全" + b.episode + "集") : ("更新至" + b.episode + "集");
 }
+// v2.2.10 角标开副标题三段: 「集数 · 更新时间(排期) · 评分」
+// (如「更新至203集 · 周六11:00 · ★8.5」; 完结无排期段「全24集 · ★8.5」;
+// 集数解析不出时回退「排期 · ★评分」——排期段即 continu 原文去尾「更」兜底,
+// 「正片」类只作兜底段不进集数段; 无评分省略 ★ 段。rating=0 表示无评分段)
+function airingSubtitle(badge, rating) {
+    var parts = [];
+    if (badge && badge.episode >= 1) parts.push(badge.ended ? ("全" + badge.episode + "集") : ("更新至" + badge.episode + "集"));
+    if (badge && badge.schedule) parts.push(badge.schedule);
+    if (rating > 0) parts.push("★" + rating.toFixed(1));
+    return parts.join(" · ");
+}
 // v2.2.9 description 排期行 (makka11 组件样式可解析形态「MM/DD 播第N集」):
 // 按排期 (周X HH:MM, 含「二六10:00」多日简写) 计算下一次播出日期, 集号 N+1。
 // 完结/休播/无排期/解析不出星期时刻时返回 ""。日期基准为运行环境本地时间
@@ -727,8 +738,8 @@ function nextAirLine(schedule, episode, now) {
 function airingOn(params) {
     return String((params && params.airing) || "on") !== "off";
 }
-// url 型条目 (未绑定) 角标: subtitle 即 continu 原文, 集数写 durationText、副标题只留排期
-// (airing=on 时集数已在药丸里, 副标题不再重复集数; 排期为空则省略副标题)。
+// url 型条目 (未绑定) 角标: subtitle 即 continu 原文, 集数写 durationText、副标题三段
+// 「集数 · 排期」(未绑定无评分段; 完结只剩集数段「全N集」, 无集数时排期原文兜底)。
 // v2.2.9 按 MakkaPakka 样式对齐: description 首行 episodeText (组件样式解析通道之一),
 // genreTitle 顺序「排期,原类型...」供组件样式 meta 行; 未绑定条目 releaseDate 为
 function withAiringBadge(item) {
@@ -757,7 +768,8 @@ function withAiringBadge(item) {
         if (t && gtParts.indexOf(t) < 0) gtParts.push(t);
     });
     if (gtParts.length) item.genreTitle = gtParts.join(","); else delete item.genreTitle;
-    if (b.schedule) item.subtitle = b.schedule; else delete item.subtitle;
+    var sub = airingSubtitle(b, 0);
+    if (sub) item.subtitle = sub; else delete item.subtitle;
     return item;
 }
 
@@ -1043,8 +1055,12 @@ function buildTmdbItem(base, m, airing) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(air)) item.releaseDate = air;
     // TMDB 评分 (v2.2.6): rating 字段供 App 卡片评分位渲染; vote_average=0 表示尚无评分,
     // 不伪造不显示。副标题形态分开关:
-    // - airing=on: 「排期 ★评分」(集数已在右下药丸, 副标题去集数; 无排期只剩 ★评分)
-    // - airing=off: 「★评分 · continu 原文」(v2.2.6 形态, 无药丸时集数靠副标题)
+    // - airing=on: 「集数 · 排期 · ★评分」三段 (v2.2.10 定版: 默认横版+角标,
+    //   副标题集数与药丸同文并列展示; 完结无排期段, 无集数回退「排期 · ★评分」,
+    //   无评分省略 ★ 段)
+    // - airing=off: continu 原文 (v2.2.10 起不再加「★评分 · 」前缀——网格页副标题
+    //   带评分易截断且冗余; rating 字段保留供卡片评分位/详情使用, 只去副标题展示。
+    //   continu 为空则无副标题, 「正片」类原文照常显示)
     var rating = (typeof m.vote_average === "number" && m.vote_average > 0) ? Math.round(m.vote_average * 10) / 10 : 0;
     if (rating > 0) item.rating = rating;
     var badge = null, epText = "";
@@ -1056,13 +1072,10 @@ function buildTmdbItem(base, m, airing) {
             epText = badge.ended ? ("全" + badge.episode + "集") : ("更新至" + badge.episode + "集");
             item.durationText = epText;
         }
-        var subParts = [];
-        if (badge && badge.schedule) subParts.push(badge.schedule);
-        if (rating > 0) subParts.push("★" + rating.toFixed(1));
-        if (subParts.length) item.subtitle = subParts.join(" "); else delete item.subtitle;
-    } else if (rating > 0) {
-        item.subtitle = "★" + rating.toFixed(1) + (item.subtitle ? " · " + item.subtitle : "");
+        var sub = airingSubtitle(badge, rating);
+        if (sub) item.subtitle = sub; else delete item.subtitle;
     }
+    // airing=off: item.subtitle 已是 base.subtitle (continu 原文), 不再拼 ★评分 前缀
     var desc = stripHtml(m.overview);
     if (!desc && base.description) desc = base.description;
     if (airing) {

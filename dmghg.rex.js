@@ -16,7 +16,7 @@
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.10",
+    version: "2.2.11",
     requiredVersion: "0.0.7",
     contentType: "video",
     detailCacheDuration: 600,
@@ -986,6 +986,78 @@ function pickTmdbMatch(results, strippedNorm, yearHint) {
 // (替代标题如海贼王之于航海王、东京复仇者之于 Tokyo Revengers)。失败返回 null。
 // 名称已有精确命中时别名不可能反超 (90<100), 跳过别名请求省流量;
 // 否则并行查前 5 个候选的替代标题 (TMDB 搜索按相关性排序, 别名精确命中者必在前列)。
+// ===== TMDB 图片挑选 (v2.2.11) =====
+// search 结果的 poster_path 是 TMDB 主海报 (常为早期主视觉, 竖版显老旧)。绑定新建/刷新时
+// 拉 images 接口按语言与票分挑最佳海报与横版图, 结果写入绑定缓存 (posterPath/backdropPath),
+// 热路径零新增请求。挑选分 = vote_average * log(1+vote_count) (票少高分不压票多者)。
+function tmdbImageScore(img) {
+    var va = Number(img && img.vote_average) || 0;
+    var vc = Number(img && img.vote_count) || 0;
+    return va * Math.log(1 + vc);
+}
+function tmdbImageLang(img) {
+    var l = img && img.iso_639_1;
+    return (l == null) ? "" : String(l).toLowerCase();
+}
+function pickTmdbImage(list, kind) {
+    // kind: "poster" 语言序 zh>en>无字>其他; "backdrop" 无字>zh>en>其他。
+    // 低清剔除: poster 宽<500、backdrop 宽<780 先剔除, 全剔空时放宽用全部候选。
+    var cands = (list || []).filter(function (i) { return i && String(i.file_path || "").trim(); });
+    if (!cands.length) return "";
+    var minW = kind === "backdrop" ? 780 : 500;
+    var hd = cands.filter(function (i) { return (Number(i.width) || 0) >= minW; });
+    var pool = hd.length ? hd : cands;
+    function tier(img) {
+        var l = tmdbImageLang(img);
+        var zh = l === "zh" || l.indexOf("zh-") === 0;
+        if (kind === "backdrop") return l === "" ? 0 : (zh ? 1 : (l === "en" ? 2 : 3));
+        return zh ? 0 : (l === "en" ? 1 : (l === "" ? 2 : 3));
+    }
+    pool.sort(function (a, b) {
+        var ta = tier(a), tb = tier(b);
+        if (ta !== tb) return ta - tb;
+        var sa = tmdbImageScore(a), sb = tmdbImageScore(b);
+        if (sa !== sb) return sb - sa;
+        return (Number(b.width) || 0) - (Number(a.width) || 0);
+    });
+    return String(pool[0].file_path || "");
+}
+// 详情+images 一次返回 (v2.2.11 优化): 不单独发 /images 请求, 用详情接口
+// append_to_response=images 并入每条绑定的一次 detail 调用。Widget.tmdb.get 的 params
+// 经宿主代理全量透传为 query (官方 runner proxy 对 params 逐项 append, 已核源码)。
+// include_image_language 限定 zh/en/null 三档, 与挑选语言序对齐, 减小响应体。
+async function fetchTmdbDetailWithImages(tmdbId, mediaType) {
+    if (!tmdbAvailable() || !(Number(tmdbId) > 0)) return null;
+    try {
+        var body = await Widget.tmdb.get((mediaType === "movie" ? "movie/" : "tv/") + tmdbId, {params: {language: "zh-CN", append_to_response: "images", include_image_language: "zh,en,null"}});
+        if (!body || (typeof body !== "object") || !(Number(body.id) > 0)) return null;
+        return body;
+    } catch (e) { return null; }
+}
+// 以详情响应刷新 m 元数据并挑选图片: 详情字段优先于 search 结果 (更新鲜),
+// images 缺失 (append 未生效/无图) 时保留详情主海报; 返回 images 是否成功拿到
+// (供刷新回退判断: 失败时回退旧绑定挑选图)。
+function applyTmdbDetail(m, detail) {
+    if (!m || !detail) return false;
+    if (detail.poster_path) m.poster_path = String(detail.poster_path);
+    if (detail.backdrop_path) m.backdrop_path = String(detail.backdrop_path);
+    var air = String(detail.first_air_date || detail.release_date || "");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(air)) m.first_air_date = air;
+    if (typeof detail.vote_average === "number") m.vote_average = detail.vote_average;
+    if (detail.overview) m.overview = String(detail.overview);
+    var images = detail.images;
+    if (!images || typeof images !== "object") return false;
+    var p = pickTmdbImage(images.posters, "poster");
+    if (p) m.poster_path = p;
+    var b = pickTmdbImage(images.backdrops, "backdrop");
+    if (b) m.backdrop_path = b;
+    return true;
+}
+async function enrichTmdbBinding(m, mediaType) {
+    if (!m || !(Number(m.id) > 0)) return false;
+    var detail = await fetchTmdbDetailWithImages(m.id, mediaType);
+    return applyTmdbDetail(m, detail);
+}
 async function resolveTmdbQuery(query, yearHint) {
     if (!tmdbAvailable() || !query) return null;
     var strippedNorm = normTitle(query);
@@ -1000,7 +1072,11 @@ async function resolveTmdbQuery(query, yearHint) {
         var cand = {r: r, score: s.score, len: s.len, yearHit: tmdbYearHit(r, yearHint), genreHit: tmdbGenreHit(r), idx: idx};
         if (!best || tmdbBetter(cand, best)) best = cand;
     });
-    if (best && best.score >= 100) return best.r;
+    if (best && best.score >= 100) {
+        var exact = best.r;
+        exact._imagesOk = await enrichTmdbBinding(exact, "tv");
+        return exact;
+    }
     var cands = results.filter(function (r) { return r && Number(r.id) > 0; }).slice(0, 5);
     await Promise.all(cands.map(function (r, idx) {
         return Widget.tmdb.get("tv/" + r.id + "/alternative_titles", {params: {}}).then(function (alt) {
@@ -1016,7 +1092,12 @@ async function resolveTmdbQuery(query, yearHint) {
             }
         }).catch(function () {});
     }));
-    return best ? best.r : null;
+    if (!best) return null;
+    // 胜者确定后一次 detail 调用 (append images) 补元数据与挑选图: 每条绑定恒 +1 请求,
+    // 不预取 (别名翻盘时预取会多发一次 detail, 资源优先于一轮并行延迟)
+    var winner = best.r;
+    winner._imagesOk = await enrichTmdbBinding(winner, "tv");
+    return winner;
 }
 function buildTmdbItem(base, m, airing) {
     var tmdbId = Number(m.id);
@@ -1133,7 +1214,7 @@ var TMDB_RATING_ZERO_REFRESH_MS = 7 * 24 * 3600 * 1000;
 var TMDB_META_REFRESH_MS = 30 * 24 * 3600 * 1000;
 var TMDB_RESOLVE_BUDGET_MS = 2500;
 var TMDB_RESOLVE_BATCH = 12;
-var TMDB_MATCH_VERSION = 2;
+var TMDB_MATCH_VERSION = 3; // v2.2.11: posterPath/backdropPath 改存 images 挑选结果, v2 缓存失效重解析
 function tmdbCacheRead(key) {
     if (!storageAvailable()) return null;
     var v = null;
@@ -1221,6 +1302,12 @@ async function resolveTmdb(items, budgetMs, airing) {
             if (r && r.done) {
                 p.resolved = true;
                 p.match = r.m;
+                // v2.2.11: 刷新重查但 images 拉取失败时, 回退旧绑定的挑选图片 (同 id 才回退),
+                // 不让一次 images 故障把封面打回 search 主海报
+                if (p.match && p.match._imagesOk === false && p.fallback && Number(p.fallback.id) === Number(p.match.id)) {
+                    if (p.fallback.poster_path) p.match.poster_path = p.fallback.poster_path;
+                    if (p.fallback.backdrop_path) p.match.backdrop_path = p.fallback.backdrop_path;
+                }
                 // 请求抛错不写负缓存 (瞬时故障不应让该标题 7 天内都降级 url 型)
                 if (!r.err) tmdbCacheWrite(p.key, r.m);
             }
@@ -1444,12 +1531,19 @@ async function loadAiringDetail(mediaType, tmdbId, upstreamId) {
     var item = {id: Number(tmdbId), type: "tmdb", mediaType: mediaType || "tv"};
     var info = null;
     if (tmdbAvailable()) {
-        try { info = await Widget.tmdb.get((mediaType === "movie" ? "movie/" : "tv/") + tmdbId, {params: {language: "zh-CN"}}); } catch (e) {}
+        // 一次 detail 调用 append images (v2.2.11): 详情元数据与挑选图同返, 不单独发 images 请求
+        info = await fetchTmdbDetailWithImages(tmdbId, mediaType);
     }
     if (info && (info.name || info.title)) {
         item.title = String(info.name || info.title || "");
         if (info.poster_path) item.posterPath = String(info.poster_path);
         if (info.backdrop_path) item.backdropPath = String(info.backdrop_path);
+        if (info.images) {
+            var pickedP = pickTmdbImage(info.images.posters, "poster");
+            if (pickedP) item.posterPath = pickedP;
+            var pickedB = pickTmdbImage(info.images.backdrops, "backdrop");
+            if (pickedB) item.backdropPath = pickedB;
+        }
         var air = String(info.first_air_date || info.release_date || "");
         if (/^\d{4}-\d{2}-\d{2}$/.test(air)) item.releaseDate = air;
         if (typeof info.vote_average === "number" && info.vote_average > 0) item.rating = Math.round(info.vote_average * 10) / 10;

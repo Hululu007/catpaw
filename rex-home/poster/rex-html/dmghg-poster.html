@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="rex-widget" content="type=rail; height=232; item-ratio=14:29">
+<title>动漫共和国竖版角标</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; background: transparent; }
+body { color: #191919; font: 15px/1.4 -apple-system, system-ui, "PingFang SC", sans-serif; }
+main { position: relative; margin: 0 auto; padding-top: 6px; }
+.picture { position: relative; overflow: hidden; border-radius: 10px; background: #e7e6e4; }
+img { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+img:not([src]) { visibility: hidden; }
+.epnum { position: absolute; top: 5px; right: 5px; padding: 1px 6px; border-radius: 14px; white-space: nowrap; text-align: center; color: #ffd60a; line-height: 1.3; font-weight: 600; background: rgba(0,0,0,.68); }
+.rating { position: absolute; right: 5px; bottom: 5px; padding: 1px 6px; border-radius: 14px; white-space: nowrap; text-align: center; color: white; line-height: 1.3; font-weight: 600; background: rgba(0,0,0,.68); }
+.new { position: absolute; top: 5px; left: 5px; padding: 1px 4px; border-radius: 4px; text-align: center; color: white; background: #cb3025; font-size: .8em; font-weight: 700; line-height: 1.3; letter-spacing: .4px; }
+h2, p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+h2, .meta { padding: 0 1px; }
+h2 { margin-top: 5px; line-height: 1.3; font-weight: 500; color: #1d1f22; }
+.meta { line-height: 1.35; color: #64656a; }
+button { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; padding: 0; border-radius: 7px; background: transparent; cursor: pointer; }
+button:focus { outline: 3px solid #e77728; outline-offset: -3px; }
+#empty { margin: 12px 4px; }
+@media (prefers-color-scheme: dark) { body { color: #fafafa; } h2 { color: #fff; } .meta { color: #adaeb3; } .picture { background: #2A2835; } }
+</style></head><body>
+<main id="card" style="display:none"><div class="picture" id="picture"><img id="art" alt=""><div class="new" id="new" style="display:none"></div><div class="epnum" id="epnum" style="display:none"></div><div class="rating" id="rating" style="display:none"></div></div>
+<h2 id="title"></h2><p class="meta" id="meta"></p><button type="button" id="open" disabled aria-label="查看详情"></button></main>
+<p id="empty">正在载入…</p>
+<script>
+(function () {
+  var api = window.RexWidget, item = null, busy = false, failed = null;
+  if (!api) return;
+  function el(id) { return document.getElementById(id); }
+  function text(id, s) { var n = el(id); n.textContent = s; n.style.display = s ? '' : 'none'; }
+  function splitTags(it) {
+    return String(it.genreTitle || "").split(/[,，、\/·|]/).map(function (t) { return t.trim(); }).filter(Boolean);
+  }
+  function episodeInfo(value) {
+    if (!value) return null;
+    var s = String(value).trim();
+    var m = s.match(/S(\d{1,2})E(\d{1,4})/i);
+    if (m) return { label: "S" + m[1] + "E" + m[2] };
+    m = s.match(/(\d+)\s*集\s*全/);
+    if (m) return { label: "全" + m[1] };
+    m = s.match(/(?:更新至|更至|全|共)\s*(?:第)?\s*(\d+)\s*(?:集|期)/);
+    if (m) {
+      if (/全/.test(s) && !/更新/.test(s)) return { label: "全" + m[1] };
+      return { label: m[1] };
+    }
+    return null;
+  }
+  function episodeText(it) {
+    var info = episodeInfo(it.durationText);
+    if (info) return info.label;
+    var lines = String(it.description || "").split("\n");
+    info = episodeInfo(lines[0]);
+    if (info) return info.label;
+    var tags = splitTags(it);
+    for (var i = 0; i < tags.length; i++) {
+      info = episodeInfo(tags[i]);
+      if (info) return info.label;
+    }
+    return "";
+  }
+  function ratingText(it) {
+    var tags = splitTags(it);
+    for (var i = 0; i < tags.length; i++) {
+      var m = tags[i].match(/★\s*(\d+(?:\.\d+)?)/);
+      if (m) return m[1];
+    }
+    var r = Number(it.rating);
+    if (r > 0) return r.toFixed(1);
+    return "";
+  }
+  function scheduleText(it) {
+    var tags = splitTags(it);
+    for (var i = 0; i < tags.length; i++) {
+      var tag = tags[i];
+      if (/休播/.test(tag)) return tag;
+      if (/\d{1,2}:\d{2}/.test(tag) && /[一二三四五六日周]/.test(tag)) return tag;
+    }
+    return "";
+  }
+  function premiereDate(it) {
+    var desc = String(it.description || "");
+    var m = desc.match(/首播[:：]\s*(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return m[1] + "-" + m[2] + "-" + m[3];
+    if (it.releaseDate) {
+      var r = String(it.releaseDate).match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (r) return r[1] + "-" + r[2] + "-" + r[3];
+    }
+    return "";
+  }
+  function isNew(it, nowMs) {
+    var d = premiereDate(it);
+    if (!d) return false;
+    var p = d.split("-");
+    var rel = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+    var now8 = new Date(nowMs + 8 * 3600 * 1000);
+    var today = Date.UTC(now8.getUTCFullYear(), now8.getUTCMonth(), now8.getUTCDate());
+    var diff = Math.round((today - rel) / 86400000);
+    return diff >= 0 && diff <= 2;
+  }
+  function metaText(it) {
+    var parts = [];
+    var d = premiereDate(it);
+    if (d) parts.push(d.slice(0, 4));
+    var sched = scheduleText(it);
+    if (sched) parts.push(sched);
+    return parts.join(" · ");
+  }
+  function posterOf(it) {
+    if (!it) return '';
+    return it.posterPath || it.detailPoster || it.coverUrl || it.backdropPath || (it.backdropPaths || [])[0] || '';
+  }
+  function render() {
+    var page = api.content, l = api.layout || {};
+    item = page && page.items && page.items[0];
+    var card = el('card'), button = el('open'), image = el('art');
+    card.style.display = item ? 'block' : 'none';
+    text('empty', item ? '' : page ? '暂无内容' : '正在载入…');
+    button.disabled = busy || !item || !api.canOpen('item', item.id);
+    var path = posterOf(item);
+    if (path) image.setAttribute('src', path); else image.removeAttribute('src');
+    if (!item) return;
+    var scale = Math.min(1.6, l.fontScale || 1), titlePx = Math.max(12, Math.round((l.platform === 'tvos' ? 19 : 13) * scale)), sub = Math.max(12, Math.round(12 * scale));
+    var metaPx = Math.max(11, Math.round(11 * scale)), height = l.height || 232, width = l.width || 112;
+    var meta = metaText(item);
+    var copy = 11 + Math.ceil(1.3 * titlePx) + (meta ? Math.ceil(1.35 * metaPx) : 0);
+    var bottom = Math.max(8, (l.cornerRadius || 20) - 12);
+    var imageHeight = Math.max(1, Math.min(width * 1.5, height - bottom - copy));
+    var w = Math.max(1, Math.min(width, imageHeight / 1.5));
+    el('meta').style.fontSize = metaPx + 'px';
+    card.style.height = height + 'px'; card.style.width = w + 'px'; card.style.fontSize = sub + 'px'; el('title').style.fontSize = titlePx + 'px'; el('picture').style.height = imageHeight + 'px';
+    var ep = episodeText(item), rt = ratingText(item);
+    var pillPx = Math.max(10, Math.round(11 * scale));
+    el('epnum').style.fontSize = pillPx + 'px';
+    el('rating').style.fontSize = pillPx + 'px';
+    var retry = failed === item.id;
+    text('title', item.title || '未提供标题');
+    text('meta', meta);
+    text('epnum', retry ? '点按重试' : ep);
+    text('rating', rt);
+    text('new', isNew(item, Date.now()) ? 'NEW' : '');
+    button.setAttribute('aria-label', [item.title || '未提供标题', ep ? '更新至' + ep + '集' : '', rt ? '评分' + rt : '', meta, retry ? '暂时无法打开，点按重试' : '查看详情'].filter(Boolean).join('，'));
+  }
+  el('open').addEventListener('click', function () {
+    if (!item || busy || !api.canOpen('item', item.id)) return;
+    var id = item.id; busy = true; failed = null; render();
+    api.open('item', id).then(function () { busy = false; render(); }, function () { busy = false; failed = id; render(); });
+  });
+  api.onContentChanged(render); api.onLayoutChanged(render); api.onStateChanged(render); render();
+})();
+</script></body></html>

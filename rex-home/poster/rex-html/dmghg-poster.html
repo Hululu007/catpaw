@@ -14,7 +14,7 @@ img { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 
 img:not([src]) { visibility: hidden; }
 .epnum { position: absolute; top: 5px; right: 5px; padding: 1px 6px; border-radius: 14px; white-space: nowrap; display: flex; align-items: center; gap: 3px; color: white; line-height: 1; font-weight: 600; background: rgba(0,0,0,.68); }
 .rating { position: absolute; right: 5px; bottom: 5px; padding: 1px 6px; border-radius: 14px; white-space: nowrap; display: flex; align-items: center; gap: 3px; color: white; line-height: 1; font-weight: 600; background: rgba(0,0,0,.68); }
-.rating svg { height: .82em; width: auto; display: block; flex: none; } .rating .rnum { line-height: 1; }
+.rating svg { height: .82em; width: auto; display: block; flex: none; transform: translateY(-.07em); } .rating .rnum { line-height: 1; display: inline-block; transform: translateY(-.13em); } .epnum .eptext { display: inline-block; transform: translateY(-.06em); }
 .new { position: absolute; top: 5px; left: 5px; padding: 1px 4px; border-radius: 4px; text-align: center; color: white; background: #cb3025; font-size: .8em; font-weight: 700; line-height: 1.3; letter-spacing: .4px; }
 h2, p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 h2, .meta { padding: 0 1px; }
@@ -170,7 +170,7 @@ button:focus { outline: 3px solid #e77728; outline-offset: -3px; }
     var retry = failed === item.id;
     text('title', item.title || '未提供标题');
     text('meta', meta);
-    text('epnum', retry ? '点按重试' : ep);
+    var epEl = el('epnum'); var epTxt = retry ? '点按重试' : ep; epEl.innerHTML = epTxt ? '<span class="eptext">' + epTxt + '</span>' : ''; epEl.style.display = epTxt ? '' : 'none';
     var rtEl = el('rating'); rtEl.innerHTML = rtHtml; rtEl.style.display = rtHtml ? '' : 'none';
     text('new', isNew(item, Date.now()) ? 'NEW' : '');
     button.setAttribute('aria-label', [item.title || '未提供标题', ep, rt ? '评分' + rt.toFixed(1) : '', meta, retry ? '暂时无法打开，点按重试' : '查看详情'].filter(Boolean).join('，'));

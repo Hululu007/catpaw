@@ -12,9 +12,9 @@ main { position: relative; margin: 0 auto; padding-top: 6px;}
 .picture { position: relative; overflow: hidden; border-radius: 12px; background: #e7e6e4;}
 img { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: cover;}
 img:not([src]) { visibility: hidden;}
-.epnum { position: absolute; top: 6px; right: 6px; padding: 2px 7px; border-radius: 16px; white-space: nowrap; display: flex; align-items: center; gap: 3px; color: white; line-height: 1; font-weight: 600; background: rgba(0,0,0,.68);}
-.rating { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 16px; white-space: nowrap; display: flex; align-items: center; gap: 3px; color: white; line-height: 1; font-weight: 600; background: rgba(0,0,0,.68);}
-.rating .rnum { line-height: 1; display: inline-block; transform: translateY(-.13em); } .epnum .eptext { display: inline-block; transform: translateY(-.06em); }
+.pill { position: absolute; right: 6px; padding: 2px 7px; border-radius: 16px; white-space: nowrap; display: flex; align-items: center; justify-content: center; color: white; line-height: 1; font-weight: 600; background: rgba(0,0,0,.68);}
+.pill-ep { top: 6px; } .pill-rt { bottom: 6px; }
+.pill .ptext { display: inline-block; transform: translateY(-.06em); }
 .new { position: absolute; top: 6px; left: 6px; padding: 1.5px 5px; border-radius: 4px; text-align: center; color: white; background: #cb3025; font-size:.875em; font-weight: 700; line-height: 1.3; letter-spacing:.4px;}
 h2, p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 h2,.meta { padding: 0 1px;}
@@ -25,7 +25,7 @@ button:focus { outline: 3px solid #e77728; outline-offset: -3px;}
 #empty { margin: 12px 4px;}
 @media (prefers-color-scheme: dark) { body { color: #fafafa;} h2 { color: #fff;}.meta { color: #adaeb3;}.picture { background: #2A2835;}}
 </style></head><body>
-<main id="card" style="display:none"><div class="picture" id="picture"><img id="art" alt=""><div class="new" id="new" style="display:none"></div><div class="epnum" id="epnum" style="display:none"></div><div class="rating" id="rating" style="display:none"></div></div>
+<main id="card" style="display:none"><div class="picture" id="picture"><img id="art" alt=""><div class="new" id="new" style="display:none"></div><div class="pill pill-ep" id="epnum" style="display:none"></div><div class="pill pill-rt" id="rating" style="display:none"></div></div>
 <h2 id="title"></h2><p class="meta" id="meta"></p><button type="button" id="open" disabled aria-label="查看详情"></button></main>
 <p id="empty">正在载入…</p>
 <script>
@@ -115,7 +115,7 @@ return r > 0? r: 0;
 }
 function ratingHtml(it) {
 var v = ratingValue(it);
-return v > 0? '<span class="rnum">' + v.toFixed(1) + '</span>': "";
+return v > 0? '<span class="ptext">' + v.toFixed(1) + '</span>': "";
 }
 function isRatingTag(tag) {
 return /★/.test(tag) || /^(?:豆瓣|TMDB|IMDb)\s*[:：]?\s*\d/i.test(tag);
@@ -190,7 +190,7 @@ el('rating').style.fontSize = pillPx + 'px';
 var retry = failed === item.id;
 text('title', title);
 text('meta', meta);
-var epEl = el('epnum'); var epTxt = retry ? '点按重试' : ep; epEl.innerHTML = epTxt ? '<span class="eptext">' + epTxt + '</span>' : ''; epEl.style.display = epTxt ? '' : 'none';
+var epEl = el('epnum'); var epTxt = retry ? '点按重试' : ep; epEl.innerHTML = epTxt ? '<span class="ptext">' + epTxt + '</span>' : ''; epEl.style.display = epTxt ? '' : 'none';
 var rtEl = el('rating'); rtEl.innerHTML = rtHtml; rtEl.style.display = rtHtml? '': 'none';
 text('new', isNew(item, Date.now())? 'NEW': '');
 button.setAttribute('aria-label', [title, ep, rt? '评分' + rt.toFixed(1): '', meta, retry? '暂时无法打开，点按重试': '查看详情'].filter(Boolean).join('，'));

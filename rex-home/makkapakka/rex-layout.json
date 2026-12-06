@@ -1,1 +1,3202 @@
-[{"items":[{"functionId":"3ba96dd87bfc627fb8d810f11359616e","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","style":"banner","widgetBundleId":"super_ultime_media_hub_makka","subtitle":"","title":"🧭 影剧流行风向","id":"ADBF7135-D0D6-4E69-8545-AF9CCF579D1A","gridSize":[-1,3],"params":[{"key":"hub_source","value":"imdb"},{"key":"imdb_sort","value":"trending_day"},{"key":"mediaType","value":"all"}],"widgetId":"super_ultime_media_hub_makka","count":0,"iconUrl":"","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw"}],"title":"banner","id":"CB6E00BE-1AF6-4610-8569-3BBBF7F1B037","isActive":true},{"items":[{"functionId":"","name":"观看进度 - 全宽","style":"fullWidthWatchProgress","widgetBundleId":"","subtitle":"","title":"正在观看","id":"64C17F6E-FFEF-49FF-A549-EE8204281604","gridSize":[-1,2],"params":[{"key":"type","value":"history"}],"widgetId":"","count":97,"iconUrl":"","widgetURL":""}],"title":"正在观看","id":"EA567B41-4BDF-48F6-88D0-5821B6BFB929","isActive":true},{"items":[{"functionId":"3ba96dd87bfc627fb8d810f11359616e","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","htmlTemplateSource":{"id":"makka10","version":2},"style":"fullWidthPoster","widgetBundleId":"super_ultime_media_hub_makka","subtitle":"","htmlTemplate":"template-1.html","title":"趋势","id":"98FDB953-166D-4ED0-9424-C6A021E6553E","gridSize":[-1,2.3],"params":[{"key":"hub_source","value":"imdb"},{"key":"imdb_sort","value":"trending_week"},{"key":"mediaType","value":"tv"}],"widgetId":"super_ultime_media_hub_makka","count":19,"iconUrl":"","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw"}],"title":"本周全球热榜","id":"3DCFF66B-115C-4CAF-BD6C-2735E60613C7","isActive":true},{"items":[{"functionId":"6056bac72cbd3cf5b3d3c44804869cc0","name":"平台剧场","htmlTemplateSource":{"id":"makka08","version":1},"style":"fullWidthPoster","widgetBundleId":"makkapakka_hub_list_2.0","subtitle":"","htmlTemplate":"template-2.html","title":"奈飞剧集TOP 10 ","id":"0032D9E7-08AB-4082-8BE7-44AFF51F543A","gridSize":[-1,2.3],"params":[{"value":"taiwan","key":"country"},{"value":"netflix","key":"platform"},{"value":"tv","key":"chart"}],"widgetId":"makkapakka_hub_list_2.0","count":19,"iconUrl":"","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw"}],"title":"TOP 10 Shows on Netflix in Taiwan","id":"424B3388-2E84-4712-BB11-B253FEE4999E","isActive":true},{"items":[{"widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","functionId":"5176680f42678e10c65000e6796a5294","params":[{"key":"channel","value":"tv_domestic"},{"key":"sort_type","value":"recent"},{"key":"airing","value":"on"}],"htmlTemplate":"badge-makka-156.html","name":"平台剧场","id":"F58D873C-9A3D-42A9-A456-AB16638EE1B9","subtitle":"","style":"fullWidthPoster","iconUrl":"","title":"国产剧","gridSize":[-1,2.3],"widgetBundleId":"makkapakka_hub_list_2.0","widgetId":"makkapakka_hub_list_2.0","count":19}],"title":"时下最热门的国产剧","id":"5CB137DE-E628-437A-BEC8-C5316ACC8EE0","isActive":true},{"title":"大家都在看的欧美剧","items":[{"widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","functionId":"76f45a1d70c6c6dce32ec1d100015ceb","params":[{"value":"tv","key":"sort_by"},{"value":"all","key":"genre"},{"value":"us","key":"region"},{"value":"time","key":"order_rule"}],"name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","id":"78957987-D6E4-4200-B12E-C5FDA1167C4B","subtitle":"","style":"fullWidthBackdrop","iconUrl":"","title":"美剧","gridSize":[-1,1.5],"widgetBundleId":"super_ultime_media_hub_makka","widgetId":"super_ultime_media_hub_makka","count":0}],"id":"4ADF77BF-2099-44E2-8ACF-734C07663E31","isActive":true},{"title":"备受欢迎的韩剧推荐","items":[{"widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","functionId":"5176680f42678e10c65000e6796a5294","params":[{"key":"channel","value":"tv_korean"},{"key":"sort_type","value":"recent"},{"key":"airing","value":"on"}],"name":"平台剧场","id":"FD89DE46-9FD5-47F7-BC1F-9AC5493DF4FF","subtitle":"","style":"fullWidthPoster","iconUrl":"","title":"韩剧","gridSize":[-1,2.3],"widgetBundleId":"makkapakka_hub_list_2.0","widgetId":"makkapakka_hub_list_2.0","count":0,"htmlTemplate":"badge-makka-156.html"}],"id":"73502B9D-652E-471A-A7E3-88926CFA8CAF","isActive":true},{"title":"近期最流行日剧榜单","items":[{"gridSize":[-1,2.3],"count":0,"subtitle":"","name":"平台剧场","iconUrl":"","widgetId":"makkapakka_hub_list_2.0","style":"fullWidthPoster","widgetBundleId":"makkapakka_hub_list_2.0","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","params":[{"key":"channel","value":"tv_japanese"},{"key":"sort_type","value":"updated"},{"key":"airing","value":"on"}],"functionId":"5176680f42678e10c65000e6796a5294","id":"D67671DA-DFDE-440D-9021-79FD19D884C2","title":"日剧","htmlTemplate":"badge-makka-156.html"}],"id":"2E95AE99-CC86-45C5-96C8-63A7AE7FA857","isActive":true},{"items":[{"gridSize":[-1,1.5],"count":0,"subtitle":"","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","iconUrl":"","widgetId":"super_ultime_media_hub_makka","style":"fullWidthBackdrop","widgetBundleId":"super_ultime_media_hub_makka","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","params":[{"key":"genre","value":"all"},{"key":"sort_by","value":"tv"},{"key":"region","value":"gb"},{"key":"order_rule","value":"time"}],"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","id":"D3011ECE-3D11-4558-B56B-94A323C7484C","title":"英国剧集"}],"title":"英国剧集追新风向标","id":"9C175936-C72C-470E-BCBE-9A291B0FF14C","isActive":true},{"items":[{"gridSize":[-1,1.5],"count":0,"subtitle":"","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","iconUrl":"","widgetId":"super_ultime_media_hub_makka","style":"fullWidthBackdrop","widgetBundleId":"super_ultime_media_hub_makka","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","params":[{"value":"latin","key":"region"},{"value":"all","key":"genre"},{"key":"sort_by","value":"tv"},{"key":"order_rule","value":"time"}],"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","id":"5608201D-F6B0-4851-A7A4-4FFC116DB5EF","title":"西语"}],"title":"时下流行的西语剧集","id":"6D060BA9-4E9B-4E15-AD88-346458B904C6","isActive":true},{"items":[{"gridSize":[-1,1.5],"count":19,"subtitle":"","name":"全球影视专区","iconUrl":"","widgetId":"global_series_makka_rex","style":"fullWidthBackdrop","widgetBundleId":"global_series_makka_rex","widgetURL":"https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw","params":[{"key":"mediaType","value":"tv"},{"key":"region","value":"TW"},{"key":"sort_by","value":"new"}],"functionId":"8e8bb9c69b50520a0119aa8bd99291aa","id":"EF3C017D-ED10-49F6-8019-48FBCA2A93EF","title":"台剧"}],"id":"646A62FE-490D-449C-878B-C198B3E5B5EF","isActive":true,"title":"台剧也不能落下"},{"items":[{"gridSize":[-1,2.3],"count":19,"subtitle":"","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","iconUrl":"","htmlTemplate":"template-4.html","widgetId":"super_ultime_media_hub_makka","style":"fullWidthPoster","widgetBundleId":"super_ultime_media_hub_makka","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","params":[{"key":"order_rule","value":"time"},{"key":"genre","value":"all"},{"key":"sort_by","value":"tv"},{"key":"region","value":"all"}],"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","id":"6400E2FA-6DAC-4CB5-BA43-2731EF37D0F2","htmlTemplateSource":{"version":6,"id":"makka02"},"title":"最新作品鉴赏"}],"id":"EBC288EA-7DCA-4209-9446-9DC10EE7920C","isActive":true,"title":"最新作品鉴赏"},{"id":"48622DAF-69A6-46DA-BB51-43933E68DB19","isActive":true,"title":"","items":[{"gridSize":[2,1],"count":0,"subtitle":"","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","iconUrl":"","widgetId":"super_ultime_media_hub_makka","style":"stack","widgetBundleId":"super_ultime_media_hub_makka","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","params":[{"key":"order_rule","value":"time"},{"key":"sort_by","value":"tv"},{"key":"region","value":"europe"},{"key":"genre","value":"all"}],"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","id":"3EFEAAD9-C489-4F37-95D6-73BE60168C98","title":"欧洲"},{"title":"亚太","gridSize":[2,1],"iconUrl":"","widgetBundleId":"super_ultime_media_hub_makka","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","subtitle":"","params":[{"key":"sort_by","value":"tv"},{"key":"region","value":"apac"},{"key":"order_rule","value":"time"},{"key":"genre","value":"all"}],"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","id":"74E92DFD-A1A7-4040-BCE7-B3A765454F19","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","widgetId":"super_ultime_media_hub_makka","style":"stack"},{"title":"泰国","gridSize":[2,1],"iconUrl":"","widgetBundleId":"super_ultime_media_hub_makka","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","subtitle":"","params":[{"key":"sort_by","value":"tv"},{"key":"genre","value":"all"},{"key":"order_rule","value":"time"},{"key":"region","value":"th"}],"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","id":"11340735-B90D-4F9B-94C6-2D03A2BEF1E3","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","widgetId":"super_ultime_media_hub_makka","style":"stack"},{"title":"马来","gridSize":[2,1],"iconUrl":"","widgetBundleId":"super_ultime_media_hub_makka","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","subtitle":"","params":[{"key":"genre","value":"all"},{"key":"order_rule","value":"time"},{"key":"region","value":"my"},{"key":"sort_by","value":"tv"}],"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","id":"CB304DED-B9CA-45C2-BC27-C3D67AD2C738","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","widgetId":"super_ultime_media_hub_makka","style":"stack"},{"title":"新国","gridSize":[2,1],"iconUrl":"","widgetBundleId":"super_ultime_media_hub_makka","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","subtitle":"","params":[{"key":"genre","value":"all"},{"key":"order_rule","value":"time"},{"key":"region","value":"sg"},{"key":"sort_by","value":"tv"}],"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","id":"BF5B5855-A043-47A7-BA6A-B52126F1E863","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","widgetId":"super_ultime_media_hub_makka","style":"stack"},{"title":"印度","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","iconUrl":"","widgetId":"super_ultime_media_hub_makka","gridSize":[2,1],"params":[{"key":"order_rule","value":"popularity"},{"key":"region","value":"in"},{"key":"sort_by","value":"tv"},{"key":"genre","value":"all"}],"widgetBundleId":"super_ultime_media_hub_makka","id":"7DCF6490-8DC8-4A59-BF26-7646CE692483","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","style":"stack","subtitle":"","functionId":"76f45a1d70c6c6dce32ec1d100015ceb"},{"title":"德国","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","iconUrl":"","widgetId":"super_ultime_media_hub_makka","gridSize":[2,1],"params":[{"key":"region","value":"de"},{"key":"sort_by","value":"tv"},{"key":"order_rule","value":"time"},{"key":"genre","value":"all"}],"widgetBundleId":"super_ultime_media_hub_makka","id":"99F0FE7F-AF69-4E23-B2AF-E0598EA8A1D5","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","style":"stack","subtitle":"","functionId":"76f45a1d70c6c6dce32ec1d100015ceb"},{"style":"stack","gridSize":[2,1],"id":"7E8357D6-DDA1-4387-8F28-374E96583608","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","title":"日本","subtitle":"","count":0,"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","iconUrl":"","params":[{"key":"genre","value":"all"},{"key":"region","value":"jp"},{"key":"order_rule","value":"time"},{"key":"sort_by","value":"tv"}],"widgetBundleId":"super_ultime_media_hub_makka","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","widgetId":"super_ultime_media_hub_makka"},{"style":"stack","gridSize":[2,1],"id":"4AF2016B-F270-4177-B56C-736B93CFBB75","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","title":"南韩","subtitle":"","count":0,"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","iconUrl":"","params":[{"key":"region","value":"kr"},{"key":"order_rule","value":"time"},{"key":"sort_by","value":"tv"},{"key":"genre","value":"all"}],"widgetBundleId":"super_ultime_media_hub_makka","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","widgetId":"super_ultime_media_hub_makka"},{"style":"stack","gridSize":[2,1],"id":"2DDF1A0F-7B6E-422F-8C19-C3A383D54639","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","title":"西语","subtitle":"","count":0,"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","iconUrl":"","params":[{"key":"sort_by","value":"tv"},{"key":"order_rule","value":"popularity"},{"key":"region","value":"latin"},{"key":"genre","value":"all"}],"widgetBundleId":"super_ultime_media_hub_makka","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","widgetId":"super_ultime_media_hub_makka"},{"style":"stack","gridSize":[2,1],"id":"EDE04772-CEE0-40FE-A23F-064C1124EFB0","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","title":"中国","subtitle":"","count":0,"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","iconUrl":"","params":[{"key":"sort_by","value":"tv"},{"key":"region","value":"cn"},{"key":"order_rule","value":"time"},{"key":"genre","value":"all"}],"widgetBundleId":"super_ultime_media_hub_makka","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","widgetId":"super_ultime_media_hub_makka"},{"style":"stack","gridSize":[2,1],"id":"78138120-3915-4C38-B54A-D28E4BF3FB93","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","title":"港台","subtitle":"","count":0,"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","iconUrl":"","params":[{"key":"order_rule","value":"time"},{"key":"sort_by","value":"tv"},{"key":"genre","value":"all"},{"key":"region","value":"hktw"}],"widgetBundleId":"super_ultime_media_hub_makka","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","widgetId":"super_ultime_media_hub_makka"}]},{"id":"1BFE155A-6B29-4D24-924D-639AFB1116A5","isActive":true,"title":"横屏短剧","items":[{"style":"fullWidthPoster","gridSize":[-1,2.3],"id":"314009FE-BB56-4BA3-B609-7877906128FA","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","title":"横屏短剧","subtitle":"","count":19,"functionId":"9efa3b3080171a53379dd94b7ecbca4e","iconUrl":"","params":[{"key":"sort_type","value":"updated"},{"key":"brand","value":"横屏短剧"},{"key":"status","value":"all"}],"widgetBundleId":"makkapakka_hub_list_2.0","name":"平台剧场","widgetId":"makkapakka_hub_list_2.0"}]},{"id":"061C5655-7EF7-41FE-922A-A0C9FCE4AF06","isActive":true,"title":"各大平台剧场","items":[{"style":"stack","gridSize":[2,1],"id":"C40C2660-8E16-491E-B8E6-DDEC36552947","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","title":"","subtitle":"","count":0,"functionId":"9efa3b3080171a53379dd94b7ecbca4e","iconUrl":"https://tfel-emby.pages.dev/icons/Fog.PNG","params":[{"key":"status","value":"all"},{"key":"brand","value":"迷雾剧场"},{"key":"sort_type","value":"default"}],"widgetBundleId":"makkapakka_hub_list_2.0","name":"平台剧场","widgetId":"makkapakka_hub_list_2.0"},{"style":"stack","gridSize":[2,1],"id":"9C786DF8-4241-49BE-B03B-62EC9D63060C","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","title":"","subtitle":"","count":0,"functionId":"9efa3b3080171a53379dd94b7ecbca4e","iconUrl":"https://tfel-emby.pages.dev/icons/BaiYe1.PNG","params":[{"key":"status","value":"all"},{"key":"sort_type","value":"default"},{"key":"brand","value":"白夜剧场"}],"widgetBundleId":"makkapakka_hub_list_2.0","name":"平台剧场","widgetId":"makkapakka_hub_list_2.0"},{"title":"","iconUrl":"https://tfel-emby.pages.dev/icons/X.PNG","count":0,"functionId":"9efa3b3080171a53379dd94b7ecbca4e","params":[{"key":"brand","value":"X剧场"},{"key":"sort_type","value":"default"},{"key":"status","value":"all"}],"gridSize":[2,1],"style":"stack","name":"平台剧场","subtitle":"","widgetBundleId":"makkapakka_hub_list_2.0","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","widgetId":"makkapakka_hub_list_2.0","id":"820D80F9-06F2-4756-8943-DB02E5F1C149"},{"title":"","iconUrl":"https://tfel-emby.pages.dev/icons/ZhengWu.PNG","count":0,"functionId":"9efa3b3080171a53379dd94b7ecbca4e","params":[{"key":"brand","value":"正午阳光"},{"key":"sort_type","value":"default"},{"key":"status","value":"all"}],"gridSize":[2,1],"style":"stack","name":"平台剧场","subtitle":"","widgetBundleId":"makkapakka_hub_list_2.0","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","widgetId":"makkapakka_hub_list_2.0","id":"0D329995-1609-4EFF-9C93-4F2ECECDF28D"},{"title":"","iconUrl":"https://tfel-emby.pages.dev/icons/DaJia.PNG","count":0,"functionId":"9efa3b3080171a53379dd94b7ecbca4e","params":[{"key":"brand","value":"大家剧场"},{"key":"sort_type","value":"default"},{"key":"status","value":"all"}],"gridSize":[2,1],"style":"stack","name":"平台剧场","subtitle":"","widgetBundleId":"makkapakka_hub_list_2.0","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","widgetId":"makkapakka_hub_list_2.0","id":"6C958833-4650-4CED-ABC6-DE954379A70D"},{"title":"","iconUrl":"https://tfel-emby.pages.dev/icons/ShiFen.PNG","count":0,"functionId":"9efa3b3080171a53379dd94b7ecbca4e","params":[{"key":"brand","value":"十分剧场"},{"key":"sort_type","value":"default"},{"key":"status","value":"all"}],"gridSize":[2,1],"style":"stack","name":"平台剧场","subtitle":"","widgetBundleId":"makkapakka_hub_list_2.0","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","widgetId":"makkapakka_hub_list_2.0","id":"38BFDBD1-6B73-4C04-B4D1-CAFC95F289F8"}]},{"isActive":true,"title":"","id":"C1EE629E-6425-40E8-BB7B-583F9C8AACDA","items":[{"title":"","iconUrl":"https://tfel-emby.pages.dev/icons/ShengHua.PNG","count":0,"functionId":"9efa3b3080171a53379dd94b7ecbca4e","params":[{"key":"brand","value":"生花剧场"},{"key":"status","value":"all"},{"key":"sort_type","value":"default"}],"gridSize":[2,1],"style":"stack","name":"平台剧场","subtitle":"","widgetBundleId":"makkapakka_hub_list_2.0","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","widgetId":"makkapakka_hub_list_2.0","id":"E8C3C2AE-9B15-4F37-851A-02E09142513E"},{"title":"","iconUrl":"https://tfel-emby.pages.dev/icons/LianLian.PNG","count":0,"functionId":"9efa3b3080171a53379dd94b7ecbca4e","params":[{"key":"status","value":"all"},{"key":"brand","value":"恋恋剧场"},{"key":"sort_type","value":"default"}],"gridSize":[2,1],"style":"stack","name":"平台剧场","subtitle":"","widgetBundleId":"makkapakka_hub_list_2.0","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","widgetId":"makkapakka_hub_list_2.0","id":"9968D304-6F82-440A-A2BD-F7935A1703A5"},{"widgetBundleId":"makkapakka_hub_list_2.0","subtitle":"","title":"","gridSize":[2,1],"id":"3D2C1F29-AE9B-4DE3-852E-389734DC7258","count":0,"params":[{"key":"brand","value":"板凳单元"},{"key":"sort_type","value":"default"},{"key":"status","value":"all"}],"widgetId":"makkapakka_hub_list_2.0","iconUrl":"https://tfel-emby.pages.dev/icons/BanDeng.PNG","style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","functionId":"9efa3b3080171a53379dd94b7ecbca4e","name":"平台剧场"},{"widgetBundleId":"makkapakka_hub_list_2.0","subtitle":"","title":"","gridSize":[2,1],"id":"4D7297B8-C44D-4EC0-A9D5-480B6B06D87F","count":0,"params":[{"key":"sort_type","value":"default"},{"key":"status","value":"all"},{"key":"brand","value":"萤火单元"}],"widgetId":"makkapakka_hub_list_2.0","iconUrl":"https://tfel-emby.pages.dev/icons/YingHuo.PNG","style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","functionId":"9efa3b3080171a53379dd94b7ecbca4e","name":"平台剧场"},{"widgetId":"makkapakka_hub_list_2.0","count":0,"title":"","id":"30AED6D5-93FD-43C1-B4BA-A005A99CB8FA","style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","subtitle":"","name":"平台剧场","widgetBundleId":"makkapakka_hub_list_2.0","functionId":"9efa3b3080171a53379dd94b7ecbca4e","gridSize":[2,1],"params":[{"key":"sort_type","value":"default"},{"key":"brand","value":"小逗剧场"},{"key":"status","value":"all"}],"iconUrl":"https://tfel-emby.pages.dev/icons/XiaoDou.PNG"},{"widgetId":"makkapakka_hub_list_2.0","count":0,"title":"","id":"F2C2978D-6AE9-4C48-8FF4-E2B10332EF6F","style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","subtitle":"","name":"平台剧场","widgetBundleId":"makkapakka_hub_list_2.0","functionId":"b3ebb7f35e21901c29ff1b743d428c87","gridSize":[2,1],"params":[{"key":"sort_by","value":"show"},{"key":"sort_type","value":"default"}],"iconUrl":"https://tfel-emby.pages.dev/icons/XiaFan.PNG"}]},{"isActive":true,"title":"国漫热度榜","id":"DAA5E57D-250E-4C10-A1E8-20FA5B35B773","items":[{"widgetId":"makkapakka_hub_list_2.0","count":19,"htmlTemplate":"poster-makka-192.html","title":"国漫","id":"07BFC071-4EDA-4307-9C41-3043FEF83761","style":"fullWidthPoster","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","subtitle":"","name":"平台剧场","widgetBundleId":"makkapakka_hub_list_2.0","functionId":"1f4f559623889351fd58e9774c1ed685","gridSize":[-1,2.3],"params":[{"key":"category","value":"动漫"}],"iconUrl":""}]},{"isActive":true,"title":"国产动漫全都要","id":"CCFF0226-055A-44A7-9F3B-7A995B60E8EA","items":[{"widgetId":"makkapakka_hub_list_2.0","count":19,"htmlTemplate":"badge-makka-168.html","title":"国漫 ALL IN ONE","id":"32367554-38B7-4EA7-8C38-53C7AE2A1B14","style":"fullWidthPoster","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","subtitle":"","name":"平台剧场","widgetBundleId":"makkapakka_hub_list_2.0","functionId":"806b20eab5fca31a2c5af0a94dfd0621","gridSize":[-1,2.3],"params":[{"key":"channel","value":"anime"},{"key":"tag","value":"all"},{"key":"sort","value":"updated"}],"iconUrl":""}]},{"isActive":true,"title":"巴哈姆特月榜","id":"99FA3166-C4DC-403D-ACB7-20FF175D2652","items":[{"widgetId":"makkapakka_hub_list_2.0","count":19,"htmlTemplate":"template-7.html","title":"動畫瘋人氣榜-月","htmlTemplateSource":{"version":1,"id":"makka01"},"id":"FEA44D3C-4CFC-462D-A43E-6B3F43A34C5B","style":"fullWidthPoster","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","subtitle":"","name":"平台剧场","widgetBundleId":"makkapakka_hub_list_2.0","functionId":"f25d5b3796b26d260dc8448ed42cb5ab","gridSize":[-1,2.3],"params":[{"value":"monthly","key":"sort"}],"iconUrl":""}]},{"isActive":true,"title":"二次元近期趋势","id":"CBD44828-6032-40A3-8812-912F434EE7C9","items":[{"widgetId":"rex.bangumi","count":19,"title":"近期注目","id":"2457C45C-2D0D-483F-84C6-23727CBAD8BA","style":"fullWidthBackdrop","widgetURL":"https://assets.rexnow.tv/scripts/bangumi.js","subtitle":"","name":"动漫数据","widgetBundleId":"rex.bangumi","functionId":"trending","gridSize":[-1,1.5],"params":[],"iconUrl":""}]},{"isActive":true,"title":"偶尔看看美漫也不错","id":"D71C1D33-A70A-4F50-9B2F-89431EB558C6","items":[{"widgetId":"super_ultime_media_hub_makka","params":[{"key":"genre","value":"animation"},{"key":"region","value":"us"},{"key":"sort_by","value":"tv"},{"key":"order_rule","value":"time"}],"subtitle":"","iconUrl":"","id":"BE61168F-7E18-4F91-BD39-5119ABFF7E6F","count":19,"functionId":"76f45a1d70c6c6dce32ec1d100015ceb","widgetBundleId":"super_ultime_media_hub_makka","gridSize":[-1,1.5],"widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","title":"美漫","style":"fullWidthBackdrop","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"}]},{"isActive":true,"title":"","id":"226C2F6B-9080-44A0-A7B1-44737CE37245","items":[{"widgetId":"rex.bangumi","params":[{"key":"day","value":"today"}],"subtitle":"","iconUrl":"","id":"0B48AC7C-13C4-4DA9-84F4-FCA780312970","count":0,"functionId":"dailySchedule","widgetBundleId":"rex.bangumi","gridSize":[2,1],"widgetURL":"https://assets.rexnow.tv/scripts/bangumi.js","title":"每日       播出","style":"stack","name":"动漫数据"},{"widgetId":"anime_omni_fix_pro_rex","params":[{"key":"sort_by","value":"4"}],"subtitle":"","iconUrl":"","id":"9CE18723-DEC3-44CB-836B-74CFB13F2E85","count":0,"functionId":"61c095e669ffe0fed7d4c585ed9cdfeb","widgetBundleId":"anime_omni_fix_pro_rex","gridSize":[2,1],"widgetURL":"https://rex.778477.xyz/api/modules/f186f868-3e95-49af-ae82-49ea32852c1e/raw","title":"哔哩           国创","style":"stack","name":"二次元全境聚合"},{"gridSize":[2,1],"style":"stack","functionId":"trending","params":[],"widgetBundleId":"rex.bangumi","widgetId":"rex.bangumi","widgetURL":"https://assets.rexnow.tv/scripts/bangumi.js","iconUrl":"","name":"动漫数据","subtitle":"","count":0,"id":"F796D829-9AEF-4DC6-AC86-24CD84C115F9","title":"近期    注目"},{"gridSize":[2,1],"style":"stack","functionId":"821e6a5b417210b04b8a5aa3a24fe297","params":[{"key":"sort_by","value":"new"}],"widgetBundleId":"anime_omni_fix_pro_rex","widgetId":"anime_omni_fix_pro_rex","widgetURL":"https://rex.778477.xyz/api/modules/f186f868-3e95-49af-ae82-49ea32852c1e/raw","iconUrl":"","name":"二次元全境聚合","subtitle":"","count":0,"id":"3A287CCE-9F7C-46E4-A73F-597BC5271343","title":"新番         来袭"},{"gridSize":[2,1],"style":"stack","functionId":"76f45a1d70c6c6dce32ec1d100015ceb","params":[{"key":"genre","value":"animation"},{"key":"sort_by","value":"tv"},{"key":"order_rule","value":"time"},{"key":"region","value":"europe"}],"widgetBundleId":"super_ultime_media_hub_makka","widgetId":"super_ultime_media_hub_makka","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","iconUrl":"","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","subtitle":"","count":0,"id":"6F59AC23-8625-4E79-AF09-7435FDA19E11","title":"欧美        上新"}]},{"isActive":true,"title":"国产综艺一网打尽","id":"17D5AB94-4D33-4007-A4D5-AE58C52D09CA","items":[{"gridSize":[-1,2.3],"style":"fullWidthPoster","functionId":"806b20eab5fca31a2c5af0a94dfd0621","params":[{"key":"tag","value":"all"},{"key":"sort","value":"updated"},{"key":"channel","value":"variety"}],"widgetBundleId":"makkapakka_hub_list_2.0","htmlTemplate":"badge-makka-168.html","widgetId":"makkapakka_hub_list_2.0","widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","iconUrl":"","name":"平台剧场","subtitle":"","count":19,"id":"685B3E0B-1808-4A6E-BA93-8A0D19221FC0","title":"国产综艺"}]},{"isActive":true,"title":"各国综艺","id":"AD21CF8E-64BD-480A-8353-753AD96AC395","items":[{"iconUrl":"","widgetId":"super_ultime_media_hub_makka","functionId":"e9989f6ceb6bd61c1412f8bfe169bc02","widgetBundleId":"super_ultime_media_hub_makka","params":[{"key":"list_type","value":"hot"},{"key":"sort_by","value":"kr"}],"subtitle":"","gridSize":[2,1],"style":"stack","count":0,"title":"韩国","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","id":"8EE14C20-561C-467E-8C1D-B8DB6592E1A7","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"},{"iconUrl":"","widgetId":"super_ultime_media_hub_makka","functionId":"e9989f6ceb6bd61c1412f8bfe169bc02","widgetBundleId":"super_ultime_media_hub_makka","params":[{"key":"list_type","value":"trend"},{"key":"sort_by","value":"cn"}],"subtitle":"","gridSize":[2,1],"style":"stack","count":0,"title":"大陆","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","id":"A801AE35-BFFD-449A-BF82-4CFA789230D5","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"},{"iconUrl":"","widgetId":"super_ultime_media_hub_makka","functionId":"e9989f6ceb6bd61c1412f8bfe169bc02","widgetBundleId":"super_ultime_media_hub_makka","params":[{"key":"list_type","value":"hot"},{"key":"sort_by","value":"jp"}],"subtitle":"","gridSize":[2,1],"style":"stack","count":0,"title":"日本","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","id":"A86737E3-F1BD-475F-A601-4EEEEA795950","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"},{"name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","functionId":"e9989f6ceb6bd61c1412f8bfe169bc02","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","title":"台湾","params":[{"key":"sort_by","value":"tw"},{"key":"list_type","value":"trend"}],"gridSize":[2,1],"iconUrl":"","style":"stack","subtitle":"","id":"9274DE4B-CE8A-4C46-A901-F15EC12D7F76","widgetId":"super_ultime_media_hub_makka","count":0,"widgetBundleId":"super_ultime_media_hub_makka"},{"name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","functionId":"e9989f6ceb6bd61c1412f8bfe169bc02","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","title":"香港","params":[{"key":"sort_by","value":"hk"},{"key":"list_type","value":"hot"}],"gridSize":[2,1],"iconUrl":"","style":"stack","subtitle":"","id":"860C148D-7461-4A41-9E66-A1A6C3B37AD8","widgetId":"super_ultime_media_hub_makka","count":0,"widgetBundleId":"super_ultime_media_hub_makka"},{"name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","functionId":"e9989f6ceb6bd61c1412f8bfe169bc02","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","title":"欧美","params":[{"key":"list_type","value":"trend"},{"key":"sort_by","value":"eu_us"}],"gridSize":[2,1],"iconUrl":"","style":"stack","subtitle":"","id":"1F7ACFD8-E4F9-493D-A612-DAB660DE0BF7","widgetId":"super_ultime_media_hub_makka","count":0,"widgetBundleId":"super_ultime_media_hub_makka"}]},{"isActive":true,"title":"纪录片","id":"80262042-6BB6-4290-BBF3-EEBAC0FEBAEF","items":[{"htmlTemplate":"template-8.html","name":"平台剧场","functionId":"d51453d3322489af6716252963dab5b4","htmlTemplateSource":{"version":2,"id":"makka03"},"widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","title":"纪录片","params":[{"key":"sort_type","value":"default"},{"key":"channel","value":"tv_documentary"}],"gridSize":[-1,2.3],"iconUrl":"","style":"fullWidthPoster","subtitle":"","id":"BB31E697-43F2-4B99-B300-E7E7121DC6A6","widgetId":"makkapakka_hub_list_2.0","count":19,"widgetBundleId":"makkapakka_hub_list_2.0"}]},{"isActive":true,"title":"正在热映","id":"FF4F36EB-F4AA-430A-B11C-217359DA6BFE","items":[{"name":"Rex TMDB","functionId":"trendingMovies","widgetURL":"https://assets.rexnow.tv/scripts/rex-tmdb.js","title":"热门电影","params":[],"gridSize":[-1,2],"iconUrl":"","style":"backdropFeature","subtitle":"","id":"AE719F8F-B8BB-438B-9667-B168288044AC","widgetId":"rex.tmdb","count":19,"widgetBundleId":"rex.tmdb"}]},{"isActive":true,"title":"TOP10 Shows On Apple TV","id":"B85AAE8B-D49E-4E03-BB8B-282854DB6589","items":[{"htmlTemplate":"template-9.html","name":"平台剧场","functionId":"be03b81177cb0eca376fa63829f6cbd5","htmlTemplateSource":{"version":1,"id":"makka06"},"widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","title":"Apple TV TOP10","params":[{"key":"chart","value":"tv"},{"key":"country","value":"taiwan"},{"key":"platform","value":"apple-tv"}],"gridSize":[-1,2.3],"iconUrl":"","style":"fullWidthPoster","subtitle":"","id":"58A9FEB4-F58B-4264-BAE2-879093722A96","widgetId":"makkapakka_hub_list_2.0","count":19,"widgetBundleId":"makkapakka_hub_list_2.0"}]},{"isActive":true,"title":"TOP10 Shows On DisneyPlus","id":"2A1B28AF-AB99-487B-A73C-8556869D8E7D","items":[{"htmlTemplate":"template-9.html","name":"平台剧场","functionId":"be03b81177cb0eca376fa63829f6cbd5","htmlTemplateSource":{"version":1,"id":"makka06"},"widgetURL":"https://rex.778477.xyz/api/modules/ac19e807-20cd-4479-96f6-cf350004bdba/raw","title":"Disney Plus","params":[{"key":"platform","value":"disney"},{"key":"chart","value":"tv"},{"key":"country","value":"taiwan"}],"gridSize":[-1,2.3],"iconUrl":"","style":"fullWidthPoster","subtitle":"","id":"593257EA-558D-4D75-B9BD-B602B97080C5","widgetId":"makkapakka_hub_list_2.0","count":19,"widgetBundleId":"makkapakka_hub_list_2.0"}]},{"isActive":true,"title":"电影流派探索","id":"2ACBD06A-9CE9-4070-8055-C10C3E46995C","items":[{"iconUrl":"","subtitle":"","widgetURL":"https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw","functionId":"d2cb77d41db37a1d61a363aea6675ee2","count":0,"style":"stack","widgetBundleId":"cinephile_hub_ultimate","widgetId":"cinephile_hub_ultimate","name":"影迷宝藏 | 系列与流派","title":"赛博                 朋克","id":"83106640-6650-4483-8144-FA08E722F2F5","gridSize":[2,1],"params":[{"key":"mediaType","value":"movie"},{"value":"12190","key":"sort_by"},{"value":"popularity.desc","key":"sort"}]},{"iconUrl":"","subtitle":"","widgetURL":"https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw","functionId":"d2cb77d41db37a1d61a363aea6675ee2","count":0,"style":"stack","widgetBundleId":"cinephile_hub_ultimate","widgetId":"cinephile_hub_ultimate","name":"影迷宝藏 | 系列与流派","title":"时空            循环","id":"59859111-A2C9-445E-BF7F-B38F78F164E9","gridSize":[2,1],"params":[{"key":"sort_by","value":"4366|193382"},{"key":"mediaType","value":"movie"},{"key":"sort","value":"popularity.desc"}]},{"iconUrl":"","subtitle":"","widgetURL":"https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw","functionId":"d2cb77d41db37a1d61a363aea6675ee2","count":0,"style":"stack","widgetBundleId":"cinephile_hub_ultimate","widgetId":"cinephile_hub_ultimate","name":"影迷宝藏 | 系列与流派","title":"丧尸            围城","id":"83A4748B-B879-4CFA-AA5C-4E289DB062E2","gridSize":[2,1],"params":[{"value":"movie","key":"mediaType"},{"value":"12377","key":"sort_by"},{"value":"popularity.desc","key":"sort"}]},{"id":"0E6AB883-E75F-4D9E-BC39-A1A520F6C7D3","widgetURL":"https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw","functionId":"d2cb77d41db37a1d61a363aea6675ee2","widgetBundleId":"cinephile_hub_ultimate","name":"影迷宝藏 | 系列与流派","params":[{"value":"3737","key":"sort_by"},{"value":"movie","key":"mediaType"},{"value":"popularity.desc","key":"sort"}],"style":"stack","iconUrl":"","widgetId":"cinephile_hub_ultimate","subtitle":"","title":"太空            歌剧","gridSize":[2,1],"count":0},{"id":"4A52DF4D-78DE-42DD-BC71-394D49929025","widgetURL":"https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw","functionId":"d2cb77d41db37a1d61a363aea6675ee2","widgetBundleId":"cinephile_hub_ultimate","name":"影迷宝藏 | 系列与流派","params":[{"value":"movie","key":"mediaType"},{"value":"10565|263628","key":"sort_by"},{"value":"popularity.desc","key":"sort"}],"style":"stack","iconUrl":"","widgetId":"cinephile_hub_ultimate","subtitle":"","title":"逃杀            游戏","gridSize":[2,1],"count":0},{"gridSize":[2,1],"count":0,"functionId":"d2cb77d41db37a1d61a363aea6675ee2","style":"stack","widgetBundleId":"cinephile_hub_ultimate","iconUrl":"","name":"影迷宝藏 | 系列与流派","title":"蒸汽            朋克","id":"F5221509-C8CB-44D1-A0BA-8B1D12C0DF9A","params":[{"key":"sort_by","value":"11105"},{"key":"mediaType","value":"movie"},{"key":"sort","value":"popularity.desc"}],"widgetId":"cinephile_hub_ultimate","widgetURL":"https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw","subtitle":""},{"gridSize":[2,1],"count":0,"functionId":"d2cb77d41db37a1d61a363aea6675ee2","style":"stack","widgetBundleId":"cinephile_hub_ultimate","iconUrl":"","name":"影迷宝藏 | 系列与流派","title":"末日            废土","id":"6E23D06A-A0CA-41F6-9189-93DE383FDF14","params":[{"key":"mediaType","value":"movie"},{"key":"sort_by","value":"2853"},{"key":"sort","value":"popularity.desc"}],"widgetId":"cinephile_hub_ultimate","widgetURL":"https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw","subtitle":""},{"gridSize":[2,1],"count":0,"functionId":"d2cb77d41db37a1d61a363aea6675ee2","style":"stack","widgetBundleId":"cinephile_hub_ultimate","iconUrl":"","name":"影迷宝藏 | 系列与流派","title":"密室            推理","id":"01C63C01-2BE8-4D92-B536-8847D64BEF49","params":[{"key":"sort_by","value":"10714"},{"key":"mediaType","value":"movie"},{"key":"sort","value":"popularity.desc"}],"widgetId":"cinephile_hub_ultimate","widgetURL":"https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw","subtitle":""},{"widgetBundleId":"cinephile_hub_ultimate","gridSize":[2,1],"count":0,"style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw","id":"DC7B0F5A-4724-4A44-AEE7-DF730FFB2847","subtitle":"","iconUrl":"","functionId":"d2cb77d41db37a1d61a363aea6675ee2","name":"影迷宝藏 | 系列与流派","params":[{"key":"mediaType","value":"movie"},{"key":"sort_by","value":"3205"},{"key":"sort","value":"popularity.desc"}],"title":"黑暗            奇幻","widgetId":"cinephile_hub_ultimate"},{"widgetBundleId":"super_ultime_media_hub_makka","gridSize":[2,1],"count":0,"style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","id":"5992BD0C-DC7B-4B49-ABB7-8BCE46F9997D","subtitle":"","iconUrl":"","functionId":"73a015b9358f820a5425d95f2fed5d3d","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","params":[{"key":"movie_source","value":"genre"},{"key":"genre_sort","value":"27"}],"title":"恐怖         惊悚","widgetId":"super_ultime_media_hub_makka"}]},{"isActive":true,"title":"最新上线电影","id":"92817FF1-F331-4BE9-855B-E80343AFA063","items":[{"widgetBundleId":"super_ultime_media_hub_makka","gridSize":[2,1],"count":0,"style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","id":"55A2E014-13C4-452E-ABD8-3D5449936874","subtitle":"","iconUrl":"","functionId":"76f45a1d70c6c6dce32ec1d100015ceb","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","params":[{"key":"order_rule","value":"popularity"},{"key":"region","value":"cn"},{"key":"genre","value":"all"},{"key":"sort_by","value":"movie"}],"title":"中国     大陆","widgetId":"super_ultime_media_hub_makka"},{"widgetBundleId":"super_ultime_media_hub_makka","gridSize":[2,1],"count":0,"style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","id":"60154273-33AE-40A6-A749-56D51B945A03","subtitle":"","iconUrl":"","functionId":"76f45a1d70c6c6dce32ec1d100015ceb","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","params":[{"key":"order_rule","value":"time"},{"key":"sort_by","value":"movie"},{"key":"genre","value":"all"},{"key":"region","value":"kr"}],"title":"韩国       流行","widgetId":"super_ultime_media_hub_makka"},{"widgetBundleId":"super_ultime_media_hub_makka","gridSize":[2,1],"count":0,"style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","id":"F0A9AAD0-F60C-4C31-A429-696E618D2265","subtitle":"","iconUrl":"","functionId":"76f45a1d70c6c6dce32ec1d100015ceb","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","params":[{"key":"sort_by","value":"movie"},{"key":"region","value":"in"},{"key":"order_rule","value":"popularity"},{"key":"genre","value":"all"}],"title":"咖喱     风味","widgetId":"super_ultime_media_hub_makka"},{"widgetBundleId":"super_ultime_media_hub_makka","gridSize":[2,1],"count":0,"style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","id":"27420122-8597-4D1D-BAB9-2148CE655853","subtitle":"","iconUrl":"","functionId":"76f45a1d70c6c6dce32ec1d100015ceb","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","params":[{"key":"region","value":"jp"},{"key":"sort_by","value":"movie"},{"key":"genre","value":"all"},{"key":"order_rule","value":"popularity"}],"title":"日本      趋势","widgetId":"super_ultime_media_hub_makka"},{"widgetBundleId":"super_ultime_media_hub_makka","gridSize":[2,1],"count":0,"style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","id":"642A2928-85C3-4FFD-93D6-7E48F3745C71","subtitle":"","iconUrl":"","functionId":"76f45a1d70c6c6dce32ec1d100015ceb","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","params":[{"key":"order_rule","value":"time"},{"key":"sort_by","value":"movie"},{"key":"genre","value":"all"},{"key":"region","value":"us"}],"title":"欧美     热门","widgetId":"super_ultime_media_hub_makka"},{"widgetBundleId":"super_ultime_media_hub_makka","gridSize":[2,1],"count":0,"style":"stack","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","id":"9320D5FE-BB4A-4263-A9D2-83880EACF91D","subtitle":"","iconUrl":"","functionId":"76f45a1d70c6c6dce32ec1d100015ceb","name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合","params":[{"key":"genre","value":"all"},{"key":"order_rule","value":"time"},{"value":"th","key":"region"},{"value":"movie","key":"sort_by"}],"title":"泰国               上新","widgetId":"super_ultime_media_hub_makka"}]},{"isActive":true,"title":"电影分类","id":"3B1D23C7-FDC8-4075-B41A-87CCB087A99F","items":[{"subtitle":"","name":"","gridSize":[2,1],"params":[{"key":"genre","value":"scifi"},{"key":"sort_by","value":"popularity"},{"key":"mediaType","value":"movie"},{"key":"region","value":"all"}],"widgetId":"global_series_makka_rex","widgetURL":"https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw","title":"","widgetBundleId":"global_series_makka_rex","count":0,"functionId":"4b66101d2458f2dd4408bad09940e9b2","style":"cover","id":"A68D6030-2493-448C-A7A2-B2097D2555E8","iconUrl":"https://tfel-emby.pages.dev/icons/Kehuan.PNG"},{"subtitle":"","name":"","gridSize":[2,1],"params":[{"key":"genre","value":"mystery"},{"key":"sort_by","value":"popularity"},{"key":"mediaType","value":"movie"},{"key":"region","value":"all"}],"widgetId":"global_series_makka_rex","widgetURL":"https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw","title":"","widgetBundleId":"global_series_makka_rex","count":0,"functionId":"4b66101d2458f2dd4408bad09940e9b2","style":"cover","id":"1654363C-5A81-4EA2-ACAA-B135C24E749E","iconUrl":"https://tfel-emby.pages.dev/icons/Xuanyi.PNG"},{"subtitle":"","name":"","gridSize":[2,1],"params":[{"key":"genre","value":"horror"},{"key":"sort_by","value":"popularity"},{"key":"mediaType","value":"movie"},{"key":"region","value":"all"}],"widgetId":"global_series_makka_rex","widgetURL":"https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw","title":"","widgetBundleId":"global_series_makka_rex","count":0,"functionId":"4b66101d2458f2dd4408bad09940e9b2","style":"cover","id":"334D618C-C3D0-4445-8677-F486D42EB90F","iconUrl":"https://tfel-emby.pages.dev/icons/Kongbu.PNG"},{"subtitle":"","name":"","gridSize":[2,1],"params":[{"key":"genre","value":"action"},{"key":"sort_by","value":"popularity"},{"key":"mediaType","value":"movie"},{"key":"region","value":"all"}],"widgetId":"global_series_makka_rex","widgetURL":"https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw","title":"","widgetBundleId":"global_series_makka_rex","count":0,"functionId":"4b66101d2458f2dd4408bad09940e9b2","style":"cover","id":"21014745-E4F4-4D7C-9E0C-9C9F049FE0D0","iconUrl":"https://tfel-emby.pages.dev/icons/Dongzuo.PNG"},{"widgetId":"global_series_makka_rex","count":0,"functionId":"4b66101d2458f2dd4408bad09940e9b2","title":"","iconUrl":"https://tfel-emby.pages.dev/icons/Xiju.PNG","style":"cover","subtitle":"","gridSize":[2,1],"id":"53F95CD6-5EFA-4AA2-9809-9C85DD0B5244","widgetBundleId":"global_series_makka_rex","widgetURL":"https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw","params":[{"key":"genre","value":"comedy"},{"value":"popularity","key":"sort_by"},{"value":"movie","key":"mediaType"},{"value":"all","key":"region"}],"name":""},{"widgetId":"global_series_makka_rex","count":0,"functionId":"4b66101d2458f2dd4408bad09940e9b2","title":"","iconUrl":"https://tfel-emby.pages.dev/icons/Aiqing.PNG","style":"cover","subtitle":"","gridSize":[2,1],"id":"DE815109-6D79-4444-A075-F508B130BFEC","widgetBundleId":"global_series_makka_rex","widgetURL":"https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw","params":[{"value":"romance","key":"genre"},{"value":"popularity","key":"sort_by"},{"value":"movie","key":"mediaType"},{"value":"all","key":"region"}],"name":""},{"widgetId":"global_series_makka_rex","count":0,"functionId":"4b66101d2458f2dd4408bad09940e9b2","title":"","iconUrl":"https://tfel-emby.pages.dev/icons/Jilu.PNG","style":"cover","subtitle":"","gridSize":[2,1],"id":"FBBA2699-A56F-4C39-9300-10BD58E6BDAB","widgetBundleId":"global_series_makka_rex","widgetURL":"https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw","params":[{"value":"documentary","key":"genre"},{"key":"sort_by","value":"popularity"},{"key":"mediaType","value":"movie"},{"key":"region","value":"all"}],"name":""}]},{"isActive":true,"title":"播出平台","id":"6CD120ED-288E-455E-A898-6682CD955631","items":[{"widgetId":"super_ultime_media_hub_makka","count":0,"functionId":"22423f882c723be483fa764297efd3c8","title":"Netflix","iconUrl":"https://tfel-emby.pages.dev/icons/NETFLIX.PNG","style":"stack","subtitle":"","gridSize":[3,1.5],"id":"2A213653-1BEF-4EC7-B32E-22B8B0B1B497","widgetBundleId":"super_ultime_media_hub_makka","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","params":[{"key":"sort","value":"first_air_date.desc"},{"key":"platform","value":"213"},{"key":"sort_by","value":"tv_drama"}],"name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"},{"widgetId":"super_ultime_media_hub_makka","count":0,"functionId":"22423f882c723be483fa764297efd3c8","title":"Hbo","iconUrl":"https://tfel-emby.pages.dev/icons/HBO%20Max.PNG","style":"stack","subtitle":"","gridSize":[3,1.5],"id":"8BC783C9-1A5E-4D7C-80CD-51148B8B7E44","widgetBundleId":"super_ultime_media_hub_makka","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","params":[{"key":"sort","value":"popularity.desc"},{"key":"sort_by","value":"tv_drama"},{"key":"platform","value":"49"}],"name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"},{"widgetId":"super_ultime_media_hub_makka","count":0,"functionId":"22423f882c723be483fa764297efd3c8","title":"Disney","iconUrl":"https://tfel-emby.pages.dev/icons/Disney%2B.PNG","style":"stack","subtitle":"","gridSize":[3,1.5],"id":"22B71932-9067-4696-B1AB-4B604DF380C7","widgetBundleId":"super_ultime_media_hub_makka","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","params":[{"key":"sort","value":"first_air_date.desc"},{"key":"sort_by","value":"tv_drama"},{"key":"platform","value":"2739"}],"name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"},{"widgetId":"super_ultime_media_hub_makka","count":0,"functionId":"22423f882c723be483fa764297efd3c8","title":"Apple Tv","iconUrl":"https://tfel-emby.pages.dev/icons/AppleTV%2B.PNG","style":"stack","subtitle":"","gridSize":[3,1.5],"id":"6EC58776-EE70-4CED-AC90-F1E987D7BEDF","widgetBundleId":"super_ultime_media_hub_makka","widgetURL":"https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw","params":[{"key":"platform","value":"2552"},{"key":"sort","value":"first_air_date.desc"},{"value":"tv_drama","key":"sort_by"}],"name":"𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"},{"widgetId":"rex.tmdb","count":0,"functionId":"networks","title":"播出平台","iconUrl":"https://tfel-emby.pages.dev/icons/HuLu.PNG","style":"stack","subtitle":"","gridSize":[3,1.5],"id":"634D5F40-D714-4B74-9984-8E41A5E90EF2","widgetBundleId":"rex.tmdb","widgetURL":"https://assets.rexnow.tv/scripts/rex-tmdb.js","params":[{"key":"sort_by","value":"popularity.desc"},{"key":"with_networks","value":"453"}],"name":"Rex TMDB"},{"widgetBundleId":"rex.tmdb","style":"stack","count":0,"widgetURL":"https://assets.rexnow.tv/scripts/rex-tmdb.js","params":[{"value":"1024","key":"with_networks"},{"value":"popularity.desc","key":"sort_by"}],"widgetId":"rex.tmdb","subtitle":"","functionId":"networks","id":"7B3CE6E9-56E2-48EC-B9F9-CADC1234FF3F","iconUrl":"https://tfel-emby.pages.dev/icons/Prime%20Video.PNG","gridSize":[3,1.5],"title":"播出平台","name":"Rex TMDB"},{"widgetBundleId":"rex.tmdb","style":"stack","count":0,"widgetURL":"https://assets.rexnow.tv/scripts/rex-tmdb.js","params":[{"key":"sort_by","value":"popularity.desc"},{"key":"with_networks","value":"4330"}],"widgetId":"rex.tmdb","subtitle":"","functionId":"networks","id":"EA6FC654-4775-4DBD-8066-0E21CE776529","iconUrl":"https://tfel-emby.pages.dev/icons/Paramount%2B.PNG","gridSize":[3,1.5],"title":"播出平台","name":"Rex TMDB"}]},{"isActive":true,"title":"","id":"DF729F7D-F3FE-4B9C-8D82-3AA8E438D4BF","items":[{"widgetBundleId":"platform.originals.ui.fix","style":"stack","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/df79bbcd-ffbd-4531-963d-edde811221a0/raw","params":[{"key":"sortBy","value":"first_air_date.desc"},{"key":"genre","value":""},{"key":"sort_by","value":"2007"}],"widgetId":"platform.originals.ui.fix","subtitle":"","functionId":"77f4e2b7a707b6657aadfd1248138c3d","id":"9FC75363-0D36-423B-A114-D37997F20B53","iconUrl":"https://tfel-emby.pages.dev/icons/Tencent.png","gridSize":[3,1.5],"title":"","name":"流媒体·独家原创"},{"widgetBundleId":"platform.originals.ui.fix","style":"stack","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/df79bbcd-ffbd-4531-963d-edde811221a0/raw","params":[{"value":"","key":"genre"},{"value":"1330","key":"sort_by"},{"value":"first_air_date.desc","key":"sortBy"}],"widgetId":"platform.originals.ui.fix","subtitle":"","functionId":"77f4e2b7a707b6657aadfd1248138c3d","id":"5060E445-3281-48EC-B048-C0CEE697F709","iconUrl":"https://tfel-emby.pages.dev/icons/iQIYI.png","gridSize":[3,1.5],"title":"","name":"流媒体·独家原创"},{"widgetBundleId":"platform.originals.ui.fix","style":"stack","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/df79bbcd-ffbd-4531-963d-edde811221a0/raw","params":[{"value":"first_air_date.desc","key":"sortBy"},{"value":"","key":"genre"},{"value":"1419","key":"sort_by"}],"widgetId":"platform.originals.ui.fix","subtitle":"","functionId":"77f4e2b7a707b6657aadfd1248138c3d","id":"76AD1AE0-5F4C-4998-AB1F-DE6ED057C983","iconUrl":"https://tfel-emby.pages.dev/icons/YOUKU.png","gridSize":[3,1.5],"title":"","name":"流媒体·独家原创"},{"widgetBundleId":"platform.originals.ui.fix","style":"stack","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/df79bbcd-ffbd-4531-963d-edde811221a0/raw","params":[{"value":"","key":"genre"},{"value":"1605","key":"sort_by"},{"value":"first_air_date.desc","key":"sortBy"}],"widgetId":"platform.originals.ui.fix","subtitle":"","functionId":"77f4e2b7a707b6657aadfd1248138c3d","id":"95314B6F-22AD-4CEE-8182-7A70D98DFBFD","iconUrl":"https://tfel-emby.pages.dev/icons/BiliBili.png","gridSize":[3,1.5],"title":"独家原创","name":"流媒体·独家原创"},{"widgetBundleId":"platform.originals.ui.fix","style":"stack","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/df79bbcd-ffbd-4531-963d-edde811221a0/raw","params":[{"value":"first_air_date.desc","key":"sortBy"},{"value":"","key":"genre"},{"value":"1631","key":"sort_by"}],"widgetId":"platform.originals.ui.fix","subtitle":"","functionId":"77f4e2b7a707b6657aadfd1248138c3d","id":"C2803200-3537-4A8A-AFBA-D0EEB76BDA62","iconUrl":"https://tfel-emby.pages.dev/icons/MGTV.png","gridSize":[3,1.5],"title":"","name":"流媒体·独家原创"},{"widgetBundleId":"makka_global_networks","style":"stack","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/8cc87cf9-ac5c-4fa7-8102-34f61f6f09bc/raw","params":[{"value":"tv","key":"mediaType"},{"value":"viutv","key":"sort_by"},{"value":"hot","key":"sortBy"}],"widgetId":"makka_global_networks","subtitle":"","functionId":"e0965ba1fcacbeb42828ac4a9314369f","id":"95C5350A-D85A-4CA1-8C9E-44D6C538C967","iconUrl":"https://tfel-emby.pages.dev/icons/ViuTV.PNG","gridSize":[3,1.5],"title":"全网热播发现","name":"全球影视平台ALL IN ONE"},{"iconUrl":"https://raw.githubusercontent.com/ginibond/ginibond/main/Icons/Forward/Linetv.png","widgetId":"makka_global_networks","name":"全球影视平台ALL IN ONE","style":"stack","params":[{"value":"tv","key":"mediaType"},{"value":"linetv","key":"sort_by"},{"value":"hot","key":"sortBy"}],"title":"l","gridSize":[3,1.5],"id":"ED0D82DE-82D6-4270-A4D4-CDA981659EB4","widgetBundleId":"makka_global_networks","functionId":"e0965ba1fcacbeb42828ac4a9314369f","count":0,"widgetURL":"https://rex.778477.xyz/api/modules/8cc87cf9-ac5c-4fa7-8102-34f61f6f09bc/raw","subtitle":""}]}]
+[
+  {
+    "items": [
+      {
+        "functionId": "3ba96dd87bfc627fb8d810f11359616e",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "style": "banner",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "subtitle": "",
+        "title": "🧭 影剧流行风向",
+        "id": "ADBF7135-D0D6-4E69-8545-AF9CCF579D1A",
+        "gridSize": [
+          -1,
+          3
+        ],
+        "params": [
+          {
+            "key": "hub_source",
+            "value": "imdb"
+          },
+          {
+            "key": "imdb_sort",
+            "value": "trending_day"
+          },
+          {
+            "key": "mediaType",
+            "value": "all"
+          }
+        ],
+        "widgetId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "iconUrl": "",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw"
+      }
+    ],
+    "title": "banner",
+    "id": "CB6E00BE-1AF6-4610-8569-3BBBF7F1B037",
+    "isActive": true
+  },
+  {
+    "items": [
+      {
+        "functionId": "",
+        "name": "观看进度 - 全宽",
+        "style": "fullWidthWatchProgress",
+        "widgetBundleId": "",
+        "subtitle": "",
+        "title": "正在观看",
+        "id": "64C17F6E-FFEF-49FF-A549-EE8204281604",
+        "gridSize": [
+          -1,
+          2
+        ],
+        "params": [
+          {
+            "key": "type",
+            "value": "history"
+          }
+        ],
+        "widgetId": "",
+        "count": 97,
+        "iconUrl": "",
+        "widgetURL": ""
+      }
+    ],
+    "title": "正在观看",
+    "id": "EA567B41-4BDF-48F6-88D0-5821B6BFB929",
+    "isActive": true
+  },
+  {
+    "items": [
+      {
+        "functionId": "3ba96dd87bfc627fb8d810f11359616e",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "htmlTemplateSource": {
+          "id": "makka10",
+          "version": 2
+        },
+        "style": "fullWidthPoster",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "subtitle": "",
+        "htmlTemplate": "template-1.html",
+        "title": "趋势",
+        "id": "98FDB953-166D-4ED0-9424-C6A021E6553E",
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "params": [
+          {
+            "key": "hub_source",
+            "value": "imdb"
+          },
+          {
+            "key": "imdb_sort",
+            "value": "trending_week"
+          },
+          {
+            "key": "mediaType",
+            "value": "tv"
+          }
+        ],
+        "widgetId": "super_ultime_media_hub_makka",
+        "count": 19,
+        "iconUrl": "",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw"
+      }
+    ],
+    "title": "本周全球热榜",
+    "id": "3DCFF66B-115C-4CAF-BD6C-2735E60613C7",
+    "isActive": true
+  },
+  {
+    "items": [
+      {
+        "functionId": "6056bac72cbd3cf5b3d3c44804869cc0",
+        "name": "平台剧场（角标补丁版）",
+        "htmlTemplateSource": {
+          "id": "makka08",
+          "version": 1
+        },
+        "style": "fullWidthPoster",
+        "widgetBundleId": "rex.platform.patched",
+        "subtitle": "",
+        "htmlTemplate": "template-2.html",
+        "title": "奈飞剧集TOP 10 ",
+        "id": "0032D9E7-08AB-4082-8BE7-44AFF51F543A",
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "params": [
+          {
+            "value": "taiwan",
+            "key": "country"
+          },
+          {
+            "value": "netflix",
+            "key": "platform"
+          },
+          {
+            "value": "tv",
+            "key": "chart"
+          }
+        ],
+        "widgetId": "rex.platform.patched",
+        "count": 19,
+        "iconUrl": "",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js"
+      }
+    ],
+    "title": "TOP 10 Shows on Netflix in Taiwan",
+    "id": "424B3388-2E84-4712-BB11-B253FEE4999E",
+    "isActive": true
+  },
+  {
+    "items": [
+      {
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "functionId": "5176680f42678e10c65000e6796a5294",
+        "params": [
+          {
+            "key": "channel",
+            "value": "tv_domestic"
+          },
+          {
+            "key": "sort_type",
+            "value": "recent"
+          },
+          {
+            "key": "airing",
+            "value": "on"
+          }
+        ],
+        "htmlTemplate": "badge-makka-156.html",
+        "name": "平台剧场（角标补丁版）",
+        "id": "F58D873C-9A3D-42A9-A456-AB16638EE1B9",
+        "subtitle": "",
+        "style": "fullWidthPoster",
+        "iconUrl": "",
+        "title": "国产剧",
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "widgetBundleId": "rex.platform.patched",
+        "widgetId": "rex.platform.patched",
+        "count": 19
+      }
+    ],
+    "title": "时下最热门的国产剧",
+    "id": "5CB137DE-E628-437A-BEC8-C5316ACC8EE0",
+    "isActive": true
+  },
+  {
+    "title": "大家都在看的欧美剧",
+    "items": [
+      {
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "functionId": "5176680f42678e10c65000e6796a5294",
+        "params": [
+          {
+            "key": "channel",
+            "value": "tv_american"
+          },
+          {
+            "key": "sort_type",
+            "value": "recent"
+          },
+          {
+            "key": "airing",
+            "value": "on"
+          }
+        ],
+        "name": "平台剧场（角标补丁版）",
+        "id": "78957987-D6E4-4200-B12E-C5FDA1167C4B",
+        "subtitle": "",
+        "style": "fullWidthPoster",
+        "iconUrl": "",
+        "title": "美剧",
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "widgetBundleId": "rex.platform.patched",
+        "widgetId": "rex.platform.patched",
+        "count": 0,
+        "htmlTemplate": "badge-makka-156.html"
+      }
+    ],
+    "id": "4ADF77BF-2099-44E2-8ACF-734C07663E31",
+    "isActive": true
+  },
+  {
+    "title": "备受欢迎的韩剧推荐",
+    "items": [
+      {
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "functionId": "5176680f42678e10c65000e6796a5294",
+        "params": [
+          {
+            "key": "channel",
+            "value": "tv_korean"
+          },
+          {
+            "key": "sort_type",
+            "value": "recent"
+          },
+          {
+            "key": "airing",
+            "value": "on"
+          }
+        ],
+        "name": "平台剧场（角标补丁版）",
+        "id": "FD89DE46-9FD5-47F7-BC1F-9AC5493DF4FF",
+        "subtitle": "",
+        "style": "fullWidthPoster",
+        "iconUrl": "",
+        "title": "韩剧",
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "widgetBundleId": "rex.platform.patched",
+        "widgetId": "rex.platform.patched",
+        "count": 0,
+        "htmlTemplate": "badge-makka-156.html"
+      }
+    ],
+    "id": "73502B9D-652E-471A-A7E3-88926CFA8CAF",
+    "isActive": true
+  },
+  {
+    "title": "近期最流行日剧榜单",
+    "items": [
+      {
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "count": 0,
+        "subtitle": "",
+        "name": "平台剧场（角标补丁版）",
+        "iconUrl": "",
+        "widgetId": "rex.platform.patched",
+        "style": "fullWidthPoster",
+        "widgetBundleId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "params": [
+          {
+            "key": "channel",
+            "value": "tv_japanese"
+          },
+          {
+            "key": "sort_type",
+            "value": "updated"
+          },
+          {
+            "key": "airing",
+            "value": "on"
+          }
+        ],
+        "functionId": "5176680f42678e10c65000e6796a5294",
+        "id": "D67671DA-DFDE-440D-9021-79FD19D884C2",
+        "title": "日剧",
+        "htmlTemplate": "badge-makka-156.html"
+      }
+    ],
+    "id": "2E95AE99-CC86-45C5-96C8-63A7AE7FA857",
+    "isActive": true
+  },
+  {
+    "items": [
+      {
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "count": 0,
+        "subtitle": "",
+        "name": "平台剧场（角标补丁版）",
+        "iconUrl": "",
+        "widgetId": "rex.platform.patched",
+        "style": "fullWidthPoster",
+        "widgetBundleId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "params": [
+          {
+            "key": "channel",
+            "value": "tv_british"
+          },
+          {
+            "key": "sort_type",
+            "value": "recent"
+          },
+          {
+            "key": "airing",
+            "value": "on"
+          }
+        ],
+        "functionId": "5176680f42678e10c65000e6796a5294",
+        "id": "D3011ECE-3D11-4558-B56B-94A323C7484C",
+        "title": "英国剧集",
+        "htmlTemplate": "badge-makka-156.html"
+      }
+    ],
+    "title": "英国剧集追新风向标",
+    "id": "9C175936-C72C-470E-BCBE-9A291B0FF14C",
+    "isActive": true
+  },
+  {
+    "items": [
+      {
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "count": 0,
+        "subtitle": "",
+        "name": "平台剧场（角标补丁版）",
+        "iconUrl": "",
+        "widgetId": "rex.platform.patched",
+        "style": "fullWidthPoster",
+        "widgetBundleId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "params": [
+          {
+            "key": "channel",
+            "value": "tv_spanish"
+          },
+          {
+            "key": "sort_type",
+            "value": "recent"
+          },
+          {
+            "key": "airing",
+            "value": "on"
+          }
+        ],
+        "functionId": "5176680f42678e10c65000e6796a5294",
+        "id": "5608201D-F6B0-4851-A7A4-4FFC116DB5EF",
+        "title": "西语",
+        "htmlTemplate": "badge-makka-156.html"
+      }
+    ],
+    "title": "时下流行的西语剧集",
+    "id": "6D060BA9-4E9B-4E15-AD88-346458B904C6",
+    "isActive": true
+  },
+  {
+    "items": [
+      {
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "count": 19,
+        "subtitle": "",
+        "name": "平台剧场（角标补丁版）",
+        "iconUrl": "",
+        "widgetId": "rex.platform.patched",
+        "style": "fullWidthPoster",
+        "widgetBundleId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "params": [
+          {
+            "key": "channel",
+            "value": "tv_taiwan"
+          },
+          {
+            "key": "sort_type",
+            "value": "recent"
+          },
+          {
+            "key": "airing",
+            "value": "on"
+          }
+        ],
+        "functionId": "5176680f42678e10c65000e6796a5294",
+        "id": "EF3C017D-ED10-49F6-8019-48FBCA2A93EF",
+        "title": "台剧",
+        "htmlTemplate": "badge-makka-156.html"
+      }
+    ],
+    "id": "646A62FE-490D-449C-878B-C198B3E5B5EF",
+    "isActive": true,
+    "title": "台剧也不能落下"
+  },
+  {
+    "items": [
+      {
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "count": 19,
+        "subtitle": "",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "iconUrl": "",
+        "htmlTemplate": "template-4.html",
+        "widgetId": "super_ultime_media_hub_makka",
+        "style": "fullWidthPoster",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "params": [
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "region",
+            "value": "all"
+          }
+        ],
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "id": "6400E2FA-6DAC-4CB5-BA43-2731EF37D0F2",
+        "htmlTemplateSource": {
+          "version": 6,
+          "id": "makka02"
+        },
+        "title": "最新作品鉴赏"
+      }
+    ],
+    "id": "EBC288EA-7DCA-4209-9446-9DC10EE7920C",
+    "isActive": true,
+    "title": "最新作品鉴赏"
+  },
+  {
+    "id": "48622DAF-69A6-46DA-BB51-43933E68DB19",
+    "isActive": true,
+    "title": "",
+    "items": [
+      {
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "subtitle": "",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "iconUrl": "",
+        "widgetId": "super_ultime_media_hub_makka",
+        "style": "stack",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "params": [
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "region",
+            "value": "europe"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          }
+        ],
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "id": "3EFEAAD9-C489-4F37-95D6-73BE60168C98",
+        "title": "欧洲"
+      },
+      {
+        "title": "亚太",
+        "gridSize": [
+          2,
+          1
+        ],
+        "iconUrl": "",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "subtitle": "",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "region",
+            "value": "apac"
+          },
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          }
+        ],
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "id": "74E92DFD-A1A7-4040-BCE7-B3A765454F19",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "widgetId": "super_ultime_media_hub_makka",
+        "style": "stack"
+      },
+      {
+        "title": "泰国",
+        "gridSize": [
+          2,
+          1
+        ],
+        "iconUrl": "",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "subtitle": "",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "region",
+            "value": "th"
+          }
+        ],
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "id": "11340735-B90D-4F9B-94C6-2D03A2BEF1E3",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "widgetId": "super_ultime_media_hub_makka",
+        "style": "stack"
+      },
+      {
+        "title": "马来",
+        "gridSize": [
+          2,
+          1
+        ],
+        "iconUrl": "",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "subtitle": "",
+        "params": [
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "region",
+            "value": "my"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv"
+          }
+        ],
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "id": "CB304DED-B9CA-45C2-BC27-C3D67AD2C738",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "widgetId": "super_ultime_media_hub_makka",
+        "style": "stack"
+      },
+      {
+        "title": "新国",
+        "gridSize": [
+          2,
+          1
+        ],
+        "iconUrl": "",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "subtitle": "",
+        "params": [
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "region",
+            "value": "sg"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv"
+          }
+        ],
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "id": "BF5B5855-A043-47A7-BA6A-B52126F1E863",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "widgetId": "super_ultime_media_hub_makka",
+        "style": "stack"
+      },
+      {
+        "title": "印度",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "iconUrl": "",
+        "widgetId": "super_ultime_media_hub_makka",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "key": "order_rule",
+            "value": "popularity"
+          },
+          {
+            "key": "region",
+            "value": "in"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          }
+        ],
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "id": "7DCF6490-8DC8-4A59-BF26-7646CE692483",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "style": "stack",
+        "subtitle": "",
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb"
+      },
+      {
+        "title": "德国",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "iconUrl": "",
+        "widgetId": "super_ultime_media_hub_makka",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "key": "region",
+            "value": "de"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          }
+        ],
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "id": "99F0FE7F-AF69-4E23-B2AF-E0598EA8A1D5",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "style": "stack",
+        "subtitle": "",
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb"
+      },
+      {
+        "style": "stack",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "7E8357D6-DDA1-4387-8F28-374E96583608",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "title": "日本",
+        "subtitle": "",
+        "count": 0,
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "iconUrl": "",
+        "params": [
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "region",
+            "value": "jp"
+          },
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv"
+          }
+        ],
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "widgetId": "super_ultime_media_hub_makka"
+      },
+      {
+        "style": "stack",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "4AF2016B-F270-4177-B56C-736B93CFBB75",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "title": "南韩",
+        "subtitle": "",
+        "count": 0,
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "iconUrl": "",
+        "params": [
+          {
+            "key": "region",
+            "value": "kr"
+          },
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          }
+        ],
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "widgetId": "super_ultime_media_hub_makka"
+      },
+      {
+        "style": "stack",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "2DDF1A0F-7B6E-422F-8C19-C3A383D54639",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "title": "西语",
+        "subtitle": "",
+        "count": 0,
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "iconUrl": "",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "order_rule",
+            "value": "popularity"
+          },
+          {
+            "key": "region",
+            "value": "latin"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          }
+        ],
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "widgetId": "super_ultime_media_hub_makka"
+      },
+      {
+        "style": "stack",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "EDE04772-CEE0-40FE-A23F-064C1124EFB0",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "title": "中国",
+        "subtitle": "",
+        "count": 0,
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "iconUrl": "",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "region",
+            "value": "cn"
+          },
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          }
+        ],
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "widgetId": "super_ultime_media_hub_makka"
+      },
+      {
+        "style": "stack",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "78138120-3915-4C38-B54A-D28E4BF3FB93",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "title": "港台",
+        "subtitle": "",
+        "count": 0,
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "iconUrl": "",
+        "params": [
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "region",
+            "value": "hktw"
+          }
+        ],
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "widgetId": "super_ultime_media_hub_makka"
+      }
+    ]
+  },
+  {
+    "id": "1BFE155A-6B29-4D24-924D-639AFB1116A5",
+    "isActive": true,
+    "title": "横屏短剧",
+    "items": [
+      {
+        "style": "fullWidthPoster",
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "id": "314009FE-BB56-4BA3-B609-7877906128FA",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "title": "横屏短剧",
+        "subtitle": "",
+        "count": 19,
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "iconUrl": "",
+        "params": [
+          {
+            "key": "sort_type",
+            "value": "updated"
+          },
+          {
+            "key": "brand",
+            "value": "横屏短剧"
+          },
+          {
+            "key": "status",
+            "value": "all"
+          },
+          {
+            "key": "airing",
+            "value": "on"
+          }
+        ],
+        "widgetBundleId": "rex.platform.patched",
+        "name": "平台剧场（角标补丁版）",
+        "widgetId": "rex.platform.patched",
+        "htmlTemplate": "badge-makka-156.html"
+      }
+    ]
+  },
+  {
+    "id": "061C5655-7EF7-41FE-922A-A0C9FCE4AF06",
+    "isActive": true,
+    "title": "各大平台剧场",
+    "items": [
+      {
+        "style": "stack",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "C40C2660-8E16-491E-B8E6-DDEC36552947",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "title": "",
+        "subtitle": "",
+        "count": 0,
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Fog.PNG",
+        "params": [
+          {
+            "key": "status",
+            "value": "all"
+          },
+          {
+            "key": "brand",
+            "value": "迷雾剧场"
+          },
+          {
+            "key": "sort_type",
+            "value": "default"
+          }
+        ],
+        "widgetBundleId": "rex.platform.patched",
+        "name": "平台剧场（角标补丁版）",
+        "widgetId": "rex.platform.patched"
+      },
+      {
+        "style": "stack",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "9C786DF8-4241-49BE-B03B-62EC9D63060C",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "title": "",
+        "subtitle": "",
+        "count": 0,
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/BaiYe1.PNG",
+        "params": [
+          {
+            "key": "status",
+            "value": "all"
+          },
+          {
+            "key": "sort_type",
+            "value": "default"
+          },
+          {
+            "key": "brand",
+            "value": "白夜剧场"
+          }
+        ],
+        "widgetBundleId": "rex.platform.patched",
+        "name": "平台剧场（角标补丁版）",
+        "widgetId": "rex.platform.patched"
+      },
+      {
+        "title": "",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/X.PNG",
+        "count": 0,
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "params": [
+          {
+            "key": "brand",
+            "value": "X剧场"
+          },
+          {
+            "key": "sort_type",
+            "value": "default"
+          },
+          {
+            "key": "status",
+            "value": "all"
+          }
+        ],
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "name": "平台剧场（角标补丁版）",
+        "subtitle": "",
+        "widgetBundleId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "widgetId": "rex.platform.patched",
+        "id": "820D80F9-06F2-4756-8943-DB02E5F1C149"
+      },
+      {
+        "title": "",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/ZhengWu.PNG",
+        "count": 0,
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "params": [
+          {
+            "key": "brand",
+            "value": "正午阳光"
+          },
+          {
+            "key": "sort_type",
+            "value": "default"
+          },
+          {
+            "key": "status",
+            "value": "all"
+          }
+        ],
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "name": "平台剧场（角标补丁版）",
+        "subtitle": "",
+        "widgetBundleId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "widgetId": "rex.platform.patched",
+        "id": "0D329995-1609-4EFF-9C93-4F2ECECDF28D"
+      },
+      {
+        "title": "",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/DaJia.PNG",
+        "count": 0,
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "params": [
+          {
+            "key": "brand",
+            "value": "大家剧场"
+          },
+          {
+            "key": "sort_type",
+            "value": "default"
+          },
+          {
+            "key": "status",
+            "value": "all"
+          }
+        ],
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "name": "平台剧场（角标补丁版）",
+        "subtitle": "",
+        "widgetBundleId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "widgetId": "rex.platform.patched",
+        "id": "6C958833-4650-4CED-ABC6-DE954379A70D"
+      },
+      {
+        "title": "",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/ShiFen.PNG",
+        "count": 0,
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "params": [
+          {
+            "key": "brand",
+            "value": "十分剧场"
+          },
+          {
+            "key": "sort_type",
+            "value": "default"
+          },
+          {
+            "key": "status",
+            "value": "all"
+          }
+        ],
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "name": "平台剧场（角标补丁版）",
+        "subtitle": "",
+        "widgetBundleId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "widgetId": "rex.platform.patched",
+        "id": "38BFDBD1-6B73-4C04-B4D1-CAFC95F289F8"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "",
+    "id": "C1EE629E-6425-40E8-BB7B-583F9C8AACDA",
+    "items": [
+      {
+        "title": "",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/ShengHua.PNG",
+        "count": 0,
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "params": [
+          {
+            "key": "brand",
+            "value": "生花剧场"
+          },
+          {
+            "key": "status",
+            "value": "all"
+          },
+          {
+            "key": "sort_type",
+            "value": "default"
+          }
+        ],
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "name": "平台剧场（角标补丁版）",
+        "subtitle": "",
+        "widgetBundleId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "widgetId": "rex.platform.patched",
+        "id": "E8C3C2AE-9B15-4F37-851A-02E09142513E"
+      },
+      {
+        "title": "",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/LianLian.PNG",
+        "count": 0,
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "params": [
+          {
+            "key": "status",
+            "value": "all"
+          },
+          {
+            "key": "brand",
+            "value": "恋恋剧场"
+          },
+          {
+            "key": "sort_type",
+            "value": "default"
+          }
+        ],
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "name": "平台剧场（角标补丁版）",
+        "subtitle": "",
+        "widgetBundleId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "widgetId": "rex.platform.patched",
+        "id": "9968D304-6F82-440A-A2BD-F7935A1703A5"
+      },
+      {
+        "widgetBundleId": "rex.platform.patched",
+        "subtitle": "",
+        "title": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "3D2C1F29-AE9B-4DE3-852E-389734DC7258",
+        "count": 0,
+        "params": [
+          {
+            "key": "brand",
+            "value": "板凳单元"
+          },
+          {
+            "key": "sort_type",
+            "value": "default"
+          },
+          {
+            "key": "status",
+            "value": "all"
+          }
+        ],
+        "widgetId": "rex.platform.patched",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/BanDeng.PNG",
+        "style": "stack",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "name": "平台剧场（角标补丁版）"
+      },
+      {
+        "widgetBundleId": "rex.platform.patched",
+        "subtitle": "",
+        "title": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "4D7297B8-C44D-4EC0-A9D5-480B6B06D87F",
+        "count": 0,
+        "params": [
+          {
+            "key": "sort_type",
+            "value": "default"
+          },
+          {
+            "key": "status",
+            "value": "all"
+          },
+          {
+            "key": "brand",
+            "value": "萤火单元"
+          }
+        ],
+        "widgetId": "rex.platform.patched",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/YingHuo.PNG",
+        "style": "stack",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "name": "平台剧场（角标补丁版）"
+      },
+      {
+        "widgetId": "rex.platform.patched",
+        "count": 0,
+        "title": "",
+        "id": "30AED6D5-93FD-43C1-B4BA-A005A99CB8FA",
+        "style": "stack",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "subtitle": "",
+        "name": "平台剧场（角标补丁版）",
+        "widgetBundleId": "rex.platform.patched",
+        "functionId": "9efa3b3080171a53379dd94b7ecbca4e",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "key": "sort_type",
+            "value": "default"
+          },
+          {
+            "key": "brand",
+            "value": "小逗剧场"
+          },
+          {
+            "key": "status",
+            "value": "all"
+          }
+        ],
+        "iconUrl": "https://tfel-emby.pages.dev/icons/XiaoDou.PNG"
+      },
+      {
+        "widgetId": "rex.platform.patched",
+        "count": 0,
+        "title": "",
+        "id": "F2C2978D-6AE9-4C48-8FF4-E2B10332EF6F",
+        "style": "stack",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "subtitle": "",
+        "name": "平台剧场（角标补丁版）",
+        "widgetBundleId": "rex.platform.patched",
+        "functionId": "b3ebb7f35e21901c29ff1b743d428c87",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "show"
+          },
+          {
+            "key": "sort_type",
+            "value": "default"
+          }
+        ],
+        "iconUrl": "https://tfel-emby.pages.dev/icons/XiaFan.PNG"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "国漫热度榜",
+    "id": "DAA5E57D-250E-4C10-A1E8-20FA5B35B773",
+    "items": [
+      {
+        "widgetId": "rex.platform.patched",
+        "count": 19,
+        "htmlTemplate": "poster-makka-192.html",
+        "title": "国漫",
+        "id": "07BFC071-4EDA-4307-9C41-3043FEF83761",
+        "style": "fullWidthPoster",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "subtitle": "",
+        "name": "平台剧场（角标补丁版）",
+        "widgetBundleId": "rex.platform.patched",
+        "functionId": "1f4f559623889351fd58e9774c1ed685",
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "params": [
+          {
+            "key": "category",
+            "value": "动漫"
+          }
+        ],
+        "iconUrl": ""
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "国产动漫全都要",
+    "id": "CCFF0226-055A-44A7-9F3B-7A995B60E8EA",
+    "items": [
+      {
+        "widgetId": "rex.platform.patched",
+        "count": 19,
+        "htmlTemplate": "badge-makka-168.html",
+        "title": "国漫 ALL IN ONE",
+        "id": "32367554-38B7-4EA7-8C38-53C7AE2A1B14",
+        "style": "fullWidthPoster",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "subtitle": "",
+        "name": "平台剧场（角标补丁版）",
+        "widgetBundleId": "rex.platform.patched",
+        "functionId": "806b20eab5fca31a2c5af0a94dfd0621",
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "params": [
+          {
+            "key": "channel",
+            "value": "anime"
+          },
+          {
+            "key": "tag",
+            "value": "all"
+          },
+          {
+            "key": "sort",
+            "value": "updated"
+          }
+        ],
+        "iconUrl": ""
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "巴哈姆特月榜",
+    "id": "99FA3166-C4DC-403D-ACB7-20FF175D2652",
+    "items": [
+      {
+        "widgetId": "rex.platform.patched",
+        "count": 19,
+        "htmlTemplate": "template-7.html",
+        "title": "動畫瘋人氣榜-月",
+        "htmlTemplateSource": {
+          "version": 1,
+          "id": "makka01"
+        },
+        "id": "FEA44D3C-4CFC-462D-A43E-6B3F43A34C5B",
+        "style": "fullWidthPoster",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "subtitle": "",
+        "name": "平台剧场（角标补丁版）",
+        "widgetBundleId": "rex.platform.patched",
+        "functionId": "f25d5b3796b26d260dc8448ed42cb5ab",
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "params": [
+          {
+            "value": "monthly",
+            "key": "sort"
+          }
+        ],
+        "iconUrl": ""
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "二次元近期趋势",
+    "id": "CBD44828-6032-40A3-8812-912F434EE7C9",
+    "items": [
+      {
+        "widgetId": "rex.bangumi",
+        "count": 19,
+        "title": "近期注目",
+        "id": "2457C45C-2D0D-483F-84C6-23727CBAD8BA",
+        "style": "fullWidthBackdrop",
+        "widgetURL": "https://assets.rexnow.tv/scripts/bangumi.js",
+        "subtitle": "",
+        "name": "动漫数据",
+        "widgetBundleId": "rex.bangumi",
+        "functionId": "trending",
+        "gridSize": [
+          -1,
+          1.5
+        ],
+        "params": [],
+        "iconUrl": ""
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "偶尔看看美漫也不错",
+    "id": "D71C1D33-A70A-4F50-9B2F-89431EB558C6",
+    "items": [
+      {
+        "widgetId": "rex.platform.patched",
+        "params": [
+          {
+            "key": "channel",
+            "value": "tv_us_animation"
+          },
+          {
+            "key": "sort_type",
+            "value": "recent"
+          },
+          {
+            "key": "airing",
+            "value": "on"
+          }
+        ],
+        "subtitle": "",
+        "iconUrl": "",
+        "id": "BE61168F-7E18-4F91-BD39-5119ABFF7E6F",
+        "count": 19,
+        "functionId": "5176680f42678e10c65000e6796a5294",
+        "widgetBundleId": "rex.platform.patched",
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "title": "美漫",
+        "style": "fullWidthPoster",
+        "name": "平台剧场（角标补丁版）",
+        "htmlTemplate": "badge-makka-156.html"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "",
+    "id": "226C2F6B-9080-44A0-A7B1-44737CE37245",
+    "items": [
+      {
+        "widgetId": "rex.bangumi",
+        "params": [
+          {
+            "key": "day",
+            "value": "today"
+          }
+        ],
+        "subtitle": "",
+        "iconUrl": "",
+        "id": "0B48AC7C-13C4-4DA9-84F4-FCA780312970",
+        "count": 0,
+        "functionId": "dailySchedule",
+        "widgetBundleId": "rex.bangumi",
+        "gridSize": [
+          2,
+          1
+        ],
+        "widgetURL": "https://assets.rexnow.tv/scripts/bangumi.js",
+        "title": "每日       播出",
+        "style": "stack",
+        "name": "动漫数据"
+      },
+      {
+        "widgetId": "anime_omni_fix_pro_rex",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "4"
+          }
+        ],
+        "subtitle": "",
+        "iconUrl": "",
+        "id": "9CE18723-DEC3-44CB-836B-74CFB13F2E85",
+        "count": 0,
+        "functionId": "61c095e669ffe0fed7d4c585ed9cdfeb",
+        "widgetBundleId": "anime_omni_fix_pro_rex",
+        "gridSize": [
+          2,
+          1
+        ],
+        "widgetURL": "https://rex.778477.xyz/api/modules/f186f868-3e95-49af-ae82-49ea32852c1e/raw",
+        "title": "哔哩           国创",
+        "style": "stack",
+        "name": "二次元全境聚合"
+      },
+      {
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "functionId": "trending",
+        "params": [],
+        "widgetBundleId": "rex.bangumi",
+        "widgetId": "rex.bangumi",
+        "widgetURL": "https://assets.rexnow.tv/scripts/bangumi.js",
+        "iconUrl": "",
+        "name": "动漫数据",
+        "subtitle": "",
+        "count": 0,
+        "id": "F796D829-9AEF-4DC6-AC86-24CD84C115F9",
+        "title": "近期    注目"
+      },
+      {
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "functionId": "821e6a5b417210b04b8a5aa3a24fe297",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "new"
+          }
+        ],
+        "widgetBundleId": "anime_omni_fix_pro_rex",
+        "widgetId": "anime_omni_fix_pro_rex",
+        "widgetURL": "https://rex.778477.xyz/api/modules/f186f868-3e95-49af-ae82-49ea32852c1e/raw",
+        "iconUrl": "",
+        "name": "二次元全境聚合",
+        "subtitle": "",
+        "count": 0,
+        "id": "3A287CCE-9F7C-46E4-A73F-597BC5271343",
+        "title": "新番         来袭"
+      },
+      {
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "params": [
+          {
+            "key": "genre",
+            "value": "animation"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv"
+          },
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "region",
+            "value": "europe"
+          }
+        ],
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "widgetId": "super_ultime_media_hub_makka",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "iconUrl": "",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "subtitle": "",
+        "count": 0,
+        "id": "6F59AC23-8625-4E79-AF09-7435FDA19E11",
+        "title": "欧美        上新"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "国产综艺一网打尽",
+    "id": "17D5AB94-4D33-4007-A4D5-AE58C52D09CA",
+    "items": [
+      {
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "style": "fullWidthPoster",
+        "functionId": "806b20eab5fca31a2c5af0a94dfd0621",
+        "params": [
+          {
+            "key": "tag",
+            "value": "all"
+          },
+          {
+            "key": "sort",
+            "value": "updated"
+          },
+          {
+            "key": "channel",
+            "value": "variety"
+          }
+        ],
+        "widgetBundleId": "rex.platform.patched",
+        "htmlTemplate": "badge-makka-168.html",
+        "widgetId": "rex.platform.patched",
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "iconUrl": "",
+        "name": "平台剧场（角标补丁版）",
+        "subtitle": "",
+        "count": 19,
+        "id": "685B3E0B-1808-4A6E-BA93-8A0D19221FC0",
+        "title": "国产综艺"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "各国综艺",
+    "id": "AD21CF8E-64BD-480A-8353-753AD96AC395",
+    "items": [
+      {
+        "iconUrl": "",
+        "widgetId": "super_ultime_media_hub_makka",
+        "functionId": "e9989f6ceb6bd61c1412f8bfe169bc02",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "params": [
+          {
+            "key": "list_type",
+            "value": "hot"
+          },
+          {
+            "key": "sort_by",
+            "value": "kr"
+          }
+        ],
+        "subtitle": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "count": 0,
+        "title": "韩国",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "id": "8EE14C20-561C-467E-8C1D-B8DB6592E1A7",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"
+      },
+      {
+        "iconUrl": "",
+        "widgetId": "super_ultime_media_hub_makka",
+        "functionId": "e9989f6ceb6bd61c1412f8bfe169bc02",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "params": [
+          {
+            "key": "list_type",
+            "value": "trend"
+          },
+          {
+            "key": "sort_by",
+            "value": "cn"
+          }
+        ],
+        "subtitle": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "count": 0,
+        "title": "大陆",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "id": "A801AE35-BFFD-449A-BF82-4CFA789230D5",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"
+      },
+      {
+        "iconUrl": "",
+        "widgetId": "super_ultime_media_hub_makka",
+        "functionId": "e9989f6ceb6bd61c1412f8bfe169bc02",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "params": [
+          {
+            "key": "list_type",
+            "value": "hot"
+          },
+          {
+            "key": "sort_by",
+            "value": "jp"
+          }
+        ],
+        "subtitle": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "style": "stack",
+        "count": 0,
+        "title": "日本",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "id": "A86737E3-F1BD-475F-A601-4EEEEA795950",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"
+      },
+      {
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "functionId": "e9989f6ceb6bd61c1412f8bfe169bc02",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "title": "台湾",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "tw"
+          },
+          {
+            "key": "list_type",
+            "value": "trend"
+          }
+        ],
+        "gridSize": [
+          2,
+          1
+        ],
+        "iconUrl": "",
+        "style": "stack",
+        "subtitle": "",
+        "id": "9274DE4B-CE8A-4C46-A901-F15EC12D7F76",
+        "widgetId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "widgetBundleId": "super_ultime_media_hub_makka"
+      },
+      {
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "functionId": "e9989f6ceb6bd61c1412f8bfe169bc02",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "title": "香港",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "hk"
+          },
+          {
+            "key": "list_type",
+            "value": "hot"
+          }
+        ],
+        "gridSize": [
+          2,
+          1
+        ],
+        "iconUrl": "",
+        "style": "stack",
+        "subtitle": "",
+        "id": "860C148D-7461-4A41-9E66-A1A6C3B37AD8",
+        "widgetId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "widgetBundleId": "super_ultime_media_hub_makka"
+      },
+      {
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "functionId": "e9989f6ceb6bd61c1412f8bfe169bc02",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "title": "欧美",
+        "params": [
+          {
+            "key": "list_type",
+            "value": "trend"
+          },
+          {
+            "key": "sort_by",
+            "value": "eu_us"
+          }
+        ],
+        "gridSize": [
+          2,
+          1
+        ],
+        "iconUrl": "",
+        "style": "stack",
+        "subtitle": "",
+        "id": "1F7ACFD8-E4F9-493D-A612-DAB660DE0BF7",
+        "widgetId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "widgetBundleId": "super_ultime_media_hub_makka"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "纪录片",
+    "id": "80262042-6BB6-4290-BBF3-EEBAC0FEBAEF",
+    "items": [
+      {
+        "htmlTemplate": "template-8.html",
+        "name": "平台剧场（角标补丁版）",
+        "functionId": "d51453d3322489af6716252963dab5b4",
+        "htmlTemplateSource": {
+          "version": 2,
+          "id": "makka03"
+        },
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "title": "纪录片",
+        "params": [
+          {
+            "key": "sort_type",
+            "value": "default"
+          },
+          {
+            "key": "channel",
+            "value": "tv_documentary"
+          }
+        ],
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "iconUrl": "",
+        "style": "fullWidthPoster",
+        "subtitle": "",
+        "id": "BB31E697-43F2-4B99-B300-E7E7121DC6A6",
+        "widgetId": "rex.platform.patched",
+        "count": 19,
+        "widgetBundleId": "rex.platform.patched"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "正在热映",
+    "id": "FF4F36EB-F4AA-430A-B11C-217359DA6BFE",
+    "items": [
+      {
+        "name": "Rex TMDB",
+        "functionId": "trendingMovies",
+        "widgetURL": "https://assets.rexnow.tv/scripts/rex-tmdb.js",
+        "title": "热门电影",
+        "params": [],
+        "gridSize": [
+          -1,
+          2
+        ],
+        "iconUrl": "",
+        "style": "backdropFeature",
+        "subtitle": "",
+        "id": "AE719F8F-B8BB-438B-9667-B168288044AC",
+        "widgetId": "rex.tmdb",
+        "count": 19,
+        "widgetBundleId": "rex.tmdb"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "TOP10 Shows On Apple TV",
+    "id": "B85AAE8B-D49E-4E03-BB8B-282854DB6589",
+    "items": [
+      {
+        "htmlTemplate": "template-9.html",
+        "name": "平台剧场（角标补丁版）",
+        "functionId": "be03b81177cb0eca376fa63829f6cbd5",
+        "htmlTemplateSource": {
+          "version": 1,
+          "id": "makka06"
+        },
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "title": "Apple TV TOP10",
+        "params": [
+          {
+            "key": "chart",
+            "value": "tv"
+          },
+          {
+            "key": "country",
+            "value": "taiwan"
+          },
+          {
+            "key": "platform",
+            "value": "apple-tv"
+          }
+        ],
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "iconUrl": "",
+        "style": "fullWidthPoster",
+        "subtitle": "",
+        "id": "58A9FEB4-F58B-4264-BAE2-879093722A96",
+        "widgetId": "rex.platform.patched",
+        "count": 19,
+        "widgetBundleId": "rex.platform.patched"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "TOP10 Shows On DisneyPlus",
+    "id": "2A1B28AF-AB99-487B-A73C-8556869D8E7D",
+    "items": [
+      {
+        "htmlTemplate": "template-9.html",
+        "name": "平台剧场（角标补丁版）",
+        "functionId": "be03b81177cb0eca376fa63829f6cbd5",
+        "htmlTemplateSource": {
+          "version": 1,
+          "id": "makka06"
+        },
+        "widgetURL": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform-patched.js",
+        "title": "Disney Plus",
+        "params": [
+          {
+            "key": "platform",
+            "value": "disney"
+          },
+          {
+            "key": "chart",
+            "value": "tv"
+          },
+          {
+            "key": "country",
+            "value": "taiwan"
+          }
+        ],
+        "gridSize": [
+          -1,
+          2.3
+        ],
+        "iconUrl": "",
+        "style": "fullWidthPoster",
+        "subtitle": "",
+        "id": "593257EA-558D-4D75-B9BD-B602B97080C5",
+        "widgetId": "rex.platform.patched",
+        "count": 19,
+        "widgetBundleId": "rex.platform.patched"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "电影流派探索",
+    "id": "2ACBD06A-9CE9-4070-8055-C10C3E46995C",
+    "items": [
+      {
+        "iconUrl": "",
+        "subtitle": "",
+        "widgetURL": "https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw",
+        "functionId": "d2cb77d41db37a1d61a363aea6675ee2",
+        "count": 0,
+        "style": "stack",
+        "widgetBundleId": "cinephile_hub_ultimate",
+        "widgetId": "cinephile_hub_ultimate",
+        "name": "影迷宝藏 | 系列与流派",
+        "title": "赛博                 朋克",
+        "id": "83106640-6650-4483-8144-FA08E722F2F5",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "value": "12190",
+            "key": "sort_by"
+          },
+          {
+            "value": "popularity.desc",
+            "key": "sort"
+          }
+        ]
+      },
+      {
+        "iconUrl": "",
+        "subtitle": "",
+        "widgetURL": "https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw",
+        "functionId": "d2cb77d41db37a1d61a363aea6675ee2",
+        "count": 0,
+        "style": "stack",
+        "widgetBundleId": "cinephile_hub_ultimate",
+        "widgetId": "cinephile_hub_ultimate",
+        "name": "影迷宝藏 | 系列与流派",
+        "title": "时空            循环",
+        "id": "59859111-A2C9-445E-BF7F-B38F78F164E9",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "4366|193382"
+          },
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "key": "sort",
+            "value": "popularity.desc"
+          }
+        ]
+      },
+      {
+        "iconUrl": "",
+        "subtitle": "",
+        "widgetURL": "https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw",
+        "functionId": "d2cb77d41db37a1d61a363aea6675ee2",
+        "count": 0,
+        "style": "stack",
+        "widgetBundleId": "cinephile_hub_ultimate",
+        "widgetId": "cinephile_hub_ultimate",
+        "name": "影迷宝藏 | 系列与流派",
+        "title": "丧尸            围城",
+        "id": "83A4748B-B879-4CFA-AA5C-4E289DB062E2",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "value": "movie",
+            "key": "mediaType"
+          },
+          {
+            "value": "12377",
+            "key": "sort_by"
+          },
+          {
+            "value": "popularity.desc",
+            "key": "sort"
+          }
+        ]
+      },
+      {
+        "id": "0E6AB883-E75F-4D9E-BC39-A1A520F6C7D3",
+        "widgetURL": "https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw",
+        "functionId": "d2cb77d41db37a1d61a363aea6675ee2",
+        "widgetBundleId": "cinephile_hub_ultimate",
+        "name": "影迷宝藏 | 系列与流派",
+        "params": [
+          {
+            "value": "3737",
+            "key": "sort_by"
+          },
+          {
+            "value": "movie",
+            "key": "mediaType"
+          },
+          {
+            "value": "popularity.desc",
+            "key": "sort"
+          }
+        ],
+        "style": "stack",
+        "iconUrl": "",
+        "widgetId": "cinephile_hub_ultimate",
+        "subtitle": "",
+        "title": "太空            歌剧",
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0
+      },
+      {
+        "id": "4A52DF4D-78DE-42DD-BC71-394D49929025",
+        "widgetURL": "https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw",
+        "functionId": "d2cb77d41db37a1d61a363aea6675ee2",
+        "widgetBundleId": "cinephile_hub_ultimate",
+        "name": "影迷宝藏 | 系列与流派",
+        "params": [
+          {
+            "value": "movie",
+            "key": "mediaType"
+          },
+          {
+            "value": "10565|263628",
+            "key": "sort_by"
+          },
+          {
+            "value": "popularity.desc",
+            "key": "sort"
+          }
+        ],
+        "style": "stack",
+        "iconUrl": "",
+        "widgetId": "cinephile_hub_ultimate",
+        "subtitle": "",
+        "title": "逃杀            游戏",
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0
+      },
+      {
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "functionId": "d2cb77d41db37a1d61a363aea6675ee2",
+        "style": "stack",
+        "widgetBundleId": "cinephile_hub_ultimate",
+        "iconUrl": "",
+        "name": "影迷宝藏 | 系列与流派",
+        "title": "蒸汽            朋克",
+        "id": "F5221509-C8CB-44D1-A0BA-8B1D12C0DF9A",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "11105"
+          },
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "key": "sort",
+            "value": "popularity.desc"
+          }
+        ],
+        "widgetId": "cinephile_hub_ultimate",
+        "widgetURL": "https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw",
+        "subtitle": ""
+      },
+      {
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "functionId": "d2cb77d41db37a1d61a363aea6675ee2",
+        "style": "stack",
+        "widgetBundleId": "cinephile_hub_ultimate",
+        "iconUrl": "",
+        "name": "影迷宝藏 | 系列与流派",
+        "title": "末日            废土",
+        "id": "6E23D06A-A0CA-41F6-9189-93DE383FDF14",
+        "params": [
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "key": "sort_by",
+            "value": "2853"
+          },
+          {
+            "key": "sort",
+            "value": "popularity.desc"
+          }
+        ],
+        "widgetId": "cinephile_hub_ultimate",
+        "widgetURL": "https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw",
+        "subtitle": ""
+      },
+      {
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "functionId": "d2cb77d41db37a1d61a363aea6675ee2",
+        "style": "stack",
+        "widgetBundleId": "cinephile_hub_ultimate",
+        "iconUrl": "",
+        "name": "影迷宝藏 | 系列与流派",
+        "title": "密室            推理",
+        "id": "01C63C01-2BE8-4D92-B536-8847D64BEF49",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "10714"
+          },
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "key": "sort",
+            "value": "popularity.desc"
+          }
+        ],
+        "widgetId": "cinephile_hub_ultimate",
+        "widgetURL": "https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw",
+        "subtitle": ""
+      },
+      {
+        "widgetBundleId": "cinephile_hub_ultimate",
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "style": "stack",
+        "widgetURL": "https://rex.778477.xyz/api/modules/5c133580-3860-46b9-945d-225c364e1f51/raw",
+        "id": "DC7B0F5A-4724-4A44-AEE7-DF730FFB2847",
+        "subtitle": "",
+        "iconUrl": "",
+        "functionId": "d2cb77d41db37a1d61a363aea6675ee2",
+        "name": "影迷宝藏 | 系列与流派",
+        "params": [
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "key": "sort_by",
+            "value": "3205"
+          },
+          {
+            "key": "sort",
+            "value": "popularity.desc"
+          }
+        ],
+        "title": "黑暗            奇幻",
+        "widgetId": "cinephile_hub_ultimate"
+      },
+      {
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "style": "stack",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "id": "5992BD0C-DC7B-4B49-ABB7-8BCE46F9997D",
+        "subtitle": "",
+        "iconUrl": "",
+        "functionId": "73a015b9358f820a5425d95f2fed5d3d",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "params": [
+          {
+            "key": "movie_source",
+            "value": "genre"
+          },
+          {
+            "key": "genre_sort",
+            "value": "27"
+          }
+        ],
+        "title": "恐怖         惊悚",
+        "widgetId": "super_ultime_media_hub_makka"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "最新上线电影",
+    "id": "92817FF1-F331-4BE9-855B-E80343AFA063",
+    "items": [
+      {
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "style": "stack",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "id": "55A2E014-13C4-452E-ABD8-3D5449936874",
+        "subtitle": "",
+        "iconUrl": "",
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "params": [
+          {
+            "key": "order_rule",
+            "value": "popularity"
+          },
+          {
+            "key": "region",
+            "value": "cn"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "sort_by",
+            "value": "movie"
+          }
+        ],
+        "title": "中国     大陆",
+        "widgetId": "super_ultime_media_hub_makka"
+      },
+      {
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "style": "stack",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "id": "60154273-33AE-40A6-A749-56D51B945A03",
+        "subtitle": "",
+        "iconUrl": "",
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "params": [
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "sort_by",
+            "value": "movie"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "region",
+            "value": "kr"
+          }
+        ],
+        "title": "韩国       流行",
+        "widgetId": "super_ultime_media_hub_makka"
+      },
+      {
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "style": "stack",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "id": "F0A9AAD0-F60C-4C31-A429-696E618D2265",
+        "subtitle": "",
+        "iconUrl": "",
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "movie"
+          },
+          {
+            "key": "region",
+            "value": "in"
+          },
+          {
+            "key": "order_rule",
+            "value": "popularity"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          }
+        ],
+        "title": "咖喱     风味",
+        "widgetId": "super_ultime_media_hub_makka"
+      },
+      {
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "style": "stack",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "id": "27420122-8597-4D1D-BAB9-2148CE655853",
+        "subtitle": "",
+        "iconUrl": "",
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "params": [
+          {
+            "key": "region",
+            "value": "jp"
+          },
+          {
+            "key": "sort_by",
+            "value": "movie"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "order_rule",
+            "value": "popularity"
+          }
+        ],
+        "title": "日本      趋势",
+        "widgetId": "super_ultime_media_hub_makka"
+      },
+      {
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "style": "stack",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "id": "642A2928-85C3-4FFD-93D6-7E48F3745C71",
+        "subtitle": "",
+        "iconUrl": "",
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "params": [
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "key": "sort_by",
+            "value": "movie"
+          },
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "region",
+            "value": "us"
+          }
+        ],
+        "title": "欧美     热门",
+        "widgetId": "super_ultime_media_hub_makka"
+      },
+      {
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "gridSize": [
+          2,
+          1
+        ],
+        "count": 0,
+        "style": "stack",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "id": "9320D5FE-BB4A-4263-A9D2-83880EACF91D",
+        "subtitle": "",
+        "iconUrl": "",
+        "functionId": "76f45a1d70c6c6dce32ec1d100015ceb",
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
+        "params": [
+          {
+            "key": "genre",
+            "value": "all"
+          },
+          {
+            "key": "order_rule",
+            "value": "time"
+          },
+          {
+            "value": "th",
+            "key": "region"
+          },
+          {
+            "value": "movie",
+            "key": "sort_by"
+          }
+        ],
+        "title": "泰国               上新",
+        "widgetId": "super_ultime_media_hub_makka"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "电影分类",
+    "id": "3B1D23C7-FDC8-4075-B41A-87CCB087A99F",
+    "items": [
+      {
+        "subtitle": "",
+        "name": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "key": "genre",
+            "value": "scifi"
+          },
+          {
+            "key": "sort_by",
+            "value": "popularity"
+          },
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "key": "region",
+            "value": "all"
+          }
+        ],
+        "widgetId": "global_series_makka_rex",
+        "widgetURL": "https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw",
+        "title": "",
+        "widgetBundleId": "global_series_makka_rex",
+        "count": 0,
+        "functionId": "4b66101d2458f2dd4408bad09940e9b2",
+        "style": "cover",
+        "id": "A68D6030-2493-448C-A7A2-B2097D2555E8",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Kehuan.PNG"
+      },
+      {
+        "subtitle": "",
+        "name": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "key": "genre",
+            "value": "mystery"
+          },
+          {
+            "key": "sort_by",
+            "value": "popularity"
+          },
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "key": "region",
+            "value": "all"
+          }
+        ],
+        "widgetId": "global_series_makka_rex",
+        "widgetURL": "https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw",
+        "title": "",
+        "widgetBundleId": "global_series_makka_rex",
+        "count": 0,
+        "functionId": "4b66101d2458f2dd4408bad09940e9b2",
+        "style": "cover",
+        "id": "1654363C-5A81-4EA2-ACAA-B135C24E749E",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Xuanyi.PNG"
+      },
+      {
+        "subtitle": "",
+        "name": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "key": "genre",
+            "value": "horror"
+          },
+          {
+            "key": "sort_by",
+            "value": "popularity"
+          },
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "key": "region",
+            "value": "all"
+          }
+        ],
+        "widgetId": "global_series_makka_rex",
+        "widgetURL": "https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw",
+        "title": "",
+        "widgetBundleId": "global_series_makka_rex",
+        "count": 0,
+        "functionId": "4b66101d2458f2dd4408bad09940e9b2",
+        "style": "cover",
+        "id": "334D618C-C3D0-4445-8677-F486D42EB90F",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Kongbu.PNG"
+      },
+      {
+        "subtitle": "",
+        "name": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "params": [
+          {
+            "key": "genre",
+            "value": "action"
+          },
+          {
+            "key": "sort_by",
+            "value": "popularity"
+          },
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "key": "region",
+            "value": "all"
+          }
+        ],
+        "widgetId": "global_series_makka_rex",
+        "widgetURL": "https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw",
+        "title": "",
+        "widgetBundleId": "global_series_makka_rex",
+        "count": 0,
+        "functionId": "4b66101d2458f2dd4408bad09940e9b2",
+        "style": "cover",
+        "id": "21014745-E4F4-4D7C-9E0C-9C9F049FE0D0",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Dongzuo.PNG"
+      },
+      {
+        "widgetId": "global_series_makka_rex",
+        "count": 0,
+        "functionId": "4b66101d2458f2dd4408bad09940e9b2",
+        "title": "",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Xiju.PNG",
+        "style": "cover",
+        "subtitle": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "53F95CD6-5EFA-4AA2-9809-9C85DD0B5244",
+        "widgetBundleId": "global_series_makka_rex",
+        "widgetURL": "https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw",
+        "params": [
+          {
+            "key": "genre",
+            "value": "comedy"
+          },
+          {
+            "value": "popularity",
+            "key": "sort_by"
+          },
+          {
+            "value": "movie",
+            "key": "mediaType"
+          },
+          {
+            "value": "all",
+            "key": "region"
+          }
+        ],
+        "name": ""
+      },
+      {
+        "widgetId": "global_series_makka_rex",
+        "count": 0,
+        "functionId": "4b66101d2458f2dd4408bad09940e9b2",
+        "title": "",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Aiqing.PNG",
+        "style": "cover",
+        "subtitle": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "DE815109-6D79-4444-A075-F508B130BFEC",
+        "widgetBundleId": "global_series_makka_rex",
+        "widgetURL": "https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw",
+        "params": [
+          {
+            "value": "romance",
+            "key": "genre"
+          },
+          {
+            "value": "popularity",
+            "key": "sort_by"
+          },
+          {
+            "value": "movie",
+            "key": "mediaType"
+          },
+          {
+            "value": "all",
+            "key": "region"
+          }
+        ],
+        "name": ""
+      },
+      {
+        "widgetId": "global_series_makka_rex",
+        "count": 0,
+        "functionId": "4b66101d2458f2dd4408bad09940e9b2",
+        "title": "",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Jilu.PNG",
+        "style": "cover",
+        "subtitle": "",
+        "gridSize": [
+          2,
+          1
+        ],
+        "id": "FBBA2699-A56F-4C39-9300-10BD58E6BDAB",
+        "widgetBundleId": "global_series_makka_rex",
+        "widgetURL": "https://rex.778477.xyz/api/modules/7195529c-0297-4e38-82c0-f423e04dd630/raw",
+        "params": [
+          {
+            "value": "documentary",
+            "key": "genre"
+          },
+          {
+            "key": "sort_by",
+            "value": "popularity"
+          },
+          {
+            "key": "mediaType",
+            "value": "movie"
+          },
+          {
+            "key": "region",
+            "value": "all"
+          }
+        ],
+        "name": ""
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "播出平台",
+    "id": "6CD120ED-288E-455E-A898-6682CD955631",
+    "items": [
+      {
+        "widgetId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "functionId": "22423f882c723be483fa764297efd3c8",
+        "title": "Netflix",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/NETFLIX.PNG",
+        "style": "stack",
+        "subtitle": "",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "id": "2A213653-1BEF-4EC7-B32E-22B8B0B1B497",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "params": [
+          {
+            "key": "sort",
+            "value": "first_air_date.desc"
+          },
+          {
+            "key": "platform",
+            "value": "213"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv_drama"
+          }
+        ],
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"
+      },
+      {
+        "widgetId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "functionId": "22423f882c723be483fa764297efd3c8",
+        "title": "Hbo",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/HBO%20Max.PNG",
+        "style": "stack",
+        "subtitle": "",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "id": "8BC783C9-1A5E-4D7C-80CD-51148B8B7E44",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "params": [
+          {
+            "key": "sort",
+            "value": "popularity.desc"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv_drama"
+          },
+          {
+            "key": "platform",
+            "value": "49"
+          }
+        ],
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"
+      },
+      {
+        "widgetId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "functionId": "22423f882c723be483fa764297efd3c8",
+        "title": "Disney",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Disney%2B.PNG",
+        "style": "stack",
+        "subtitle": "",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "id": "22B71932-9067-4696-B1AB-4B604DF380C7",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "params": [
+          {
+            "key": "sort",
+            "value": "first_air_date.desc"
+          },
+          {
+            "key": "sort_by",
+            "value": "tv_drama"
+          },
+          {
+            "key": "platform",
+            "value": "2739"
+          }
+        ],
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"
+      },
+      {
+        "widgetId": "super_ultime_media_hub_makka",
+        "count": 0,
+        "functionId": "22423f882c723be483fa764297efd3c8",
+        "title": "Apple Tv",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/AppleTV%2B.PNG",
+        "style": "stack",
+        "subtitle": "",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "id": "6EC58776-EE70-4CED-AC90-F1E987D7BEDF",
+        "widgetBundleId": "super_ultime_media_hub_makka",
+        "widgetURL": "https://rex.778477.xyz/api/modules/06ee943c-b6b4-4e9c-832d-96154e69c959/raw",
+        "params": [
+          {
+            "key": "platform",
+            "value": "2552"
+          },
+          {
+            "key": "sort",
+            "value": "first_air_date.desc"
+          },
+          {
+            "value": "tv_drama",
+            "key": "sort_by"
+          }
+        ],
+        "name": "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合"
+      },
+      {
+        "widgetId": "rex.tmdb",
+        "count": 0,
+        "functionId": "networks",
+        "title": "播出平台",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/HuLu.PNG",
+        "style": "stack",
+        "subtitle": "",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "id": "634D5F40-D714-4B74-9984-8E41A5E90EF2",
+        "widgetBundleId": "rex.tmdb",
+        "widgetURL": "https://assets.rexnow.tv/scripts/rex-tmdb.js",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "popularity.desc"
+          },
+          {
+            "key": "with_networks",
+            "value": "453"
+          }
+        ],
+        "name": "Rex TMDB"
+      },
+      {
+        "widgetBundleId": "rex.tmdb",
+        "style": "stack",
+        "count": 0,
+        "widgetURL": "https://assets.rexnow.tv/scripts/rex-tmdb.js",
+        "params": [
+          {
+            "value": "1024",
+            "key": "with_networks"
+          },
+          {
+            "value": "popularity.desc",
+            "key": "sort_by"
+          }
+        ],
+        "widgetId": "rex.tmdb",
+        "subtitle": "",
+        "functionId": "networks",
+        "id": "7B3CE6E9-56E2-48EC-B9F9-CADC1234FF3F",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Prime%20Video.PNG",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "title": "播出平台",
+        "name": "Rex TMDB"
+      },
+      {
+        "widgetBundleId": "rex.tmdb",
+        "style": "stack",
+        "count": 0,
+        "widgetURL": "https://assets.rexnow.tv/scripts/rex-tmdb.js",
+        "params": [
+          {
+            "key": "sort_by",
+            "value": "popularity.desc"
+          },
+          {
+            "key": "with_networks",
+            "value": "4330"
+          }
+        ],
+        "widgetId": "rex.tmdb",
+        "subtitle": "",
+        "functionId": "networks",
+        "id": "EA6FC654-4775-4DBD-8066-0E21CE776529",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Paramount%2B.PNG",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "title": "播出平台",
+        "name": "Rex TMDB"
+      }
+    ]
+  },
+  {
+    "isActive": true,
+    "title": "",
+    "id": "DF729F7D-F3FE-4B9C-8D82-3AA8E438D4BF",
+    "items": [
+      {
+        "widgetBundleId": "platform.originals.ui.fix",
+        "style": "stack",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/df79bbcd-ffbd-4531-963d-edde811221a0/raw",
+        "params": [
+          {
+            "key": "sortBy",
+            "value": "first_air_date.desc"
+          },
+          {
+            "key": "genre",
+            "value": ""
+          },
+          {
+            "key": "sort_by",
+            "value": "2007"
+          }
+        ],
+        "widgetId": "platform.originals.ui.fix",
+        "subtitle": "",
+        "functionId": "77f4e2b7a707b6657aadfd1248138c3d",
+        "id": "9FC75363-0D36-423B-A114-D37997F20B53",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/Tencent.png",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "title": "",
+        "name": "流媒体·独家原创"
+      },
+      {
+        "widgetBundleId": "platform.originals.ui.fix",
+        "style": "stack",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/df79bbcd-ffbd-4531-963d-edde811221a0/raw",
+        "params": [
+          {
+            "value": "",
+            "key": "genre"
+          },
+          {
+            "value": "1330",
+            "key": "sort_by"
+          },
+          {
+            "value": "first_air_date.desc",
+            "key": "sortBy"
+          }
+        ],
+        "widgetId": "platform.originals.ui.fix",
+        "subtitle": "",
+        "functionId": "77f4e2b7a707b6657aadfd1248138c3d",
+        "id": "5060E445-3281-48EC-B048-C0CEE697F709",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/iQIYI.png",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "title": "",
+        "name": "流媒体·独家原创"
+      },
+      {
+        "widgetBundleId": "platform.originals.ui.fix",
+        "style": "stack",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/df79bbcd-ffbd-4531-963d-edde811221a0/raw",
+        "params": [
+          {
+            "value": "first_air_date.desc",
+            "key": "sortBy"
+          },
+          {
+            "value": "",
+            "key": "genre"
+          },
+          {
+            "value": "1419",
+            "key": "sort_by"
+          }
+        ],
+        "widgetId": "platform.originals.ui.fix",
+        "subtitle": "",
+        "functionId": "77f4e2b7a707b6657aadfd1248138c3d",
+        "id": "76AD1AE0-5F4C-4998-AB1F-DE6ED057C983",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/YOUKU.png",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "title": "",
+        "name": "流媒体·独家原创"
+      },
+      {
+        "widgetBundleId": "platform.originals.ui.fix",
+        "style": "stack",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/df79bbcd-ffbd-4531-963d-edde811221a0/raw",
+        "params": [
+          {
+            "value": "",
+            "key": "genre"
+          },
+          {
+            "value": "1605",
+            "key": "sort_by"
+          },
+          {
+            "value": "first_air_date.desc",
+            "key": "sortBy"
+          }
+        ],
+        "widgetId": "platform.originals.ui.fix",
+        "subtitle": "",
+        "functionId": "77f4e2b7a707b6657aadfd1248138c3d",
+        "id": "95314B6F-22AD-4CEE-8182-7A70D98DFBFD",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/BiliBili.png",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "title": "独家原创",
+        "name": "流媒体·独家原创"
+      },
+      {
+        "widgetBundleId": "platform.originals.ui.fix",
+        "style": "stack",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/df79bbcd-ffbd-4531-963d-edde811221a0/raw",
+        "params": [
+          {
+            "value": "first_air_date.desc",
+            "key": "sortBy"
+          },
+          {
+            "value": "",
+            "key": "genre"
+          },
+          {
+            "value": "1631",
+            "key": "sort_by"
+          }
+        ],
+        "widgetId": "platform.originals.ui.fix",
+        "subtitle": "",
+        "functionId": "77f4e2b7a707b6657aadfd1248138c3d",
+        "id": "C2803200-3537-4A8A-AFBA-D0EEB76BDA62",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/MGTV.png",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "title": "",
+        "name": "流媒体·独家原创"
+      },
+      {
+        "widgetBundleId": "makka_global_networks",
+        "style": "stack",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/8cc87cf9-ac5c-4fa7-8102-34f61f6f09bc/raw",
+        "params": [
+          {
+            "value": "tv",
+            "key": "mediaType"
+          },
+          {
+            "value": "viutv",
+            "key": "sort_by"
+          },
+          {
+            "value": "hot",
+            "key": "sortBy"
+          }
+        ],
+        "widgetId": "makka_global_networks",
+        "subtitle": "",
+        "functionId": "e0965ba1fcacbeb42828ac4a9314369f",
+        "id": "95C5350A-D85A-4CA1-8C9E-44D6C538C967",
+        "iconUrl": "https://tfel-emby.pages.dev/icons/ViuTV.PNG",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "title": "全网热播发现",
+        "name": "全球影视平台ALL IN ONE"
+      },
+      {
+        "iconUrl": "https://raw.githubusercontent.com/ginibond/ginibond/main/Icons/Forward/Linetv.png",
+        "widgetId": "makka_global_networks",
+        "name": "全球影视平台ALL IN ONE",
+        "style": "stack",
+        "params": [
+          {
+            "value": "tv",
+            "key": "mediaType"
+          },
+          {
+            "value": "linetv",
+            "key": "sort_by"
+          },
+          {
+            "value": "hot",
+            "key": "sortBy"
+          }
+        ],
+        "title": "l",
+        "gridSize": [
+          3,
+          1.5
+        ],
+        "id": "ED0D82DE-82D6-4270-A4D4-CDA981659EB4",
+        "widgetBundleId": "makka_global_networks",
+        "functionId": "e0965ba1fcacbeb42828ac4a9314369f",
+        "count": 0,
+        "widgetURL": "https://rex.778477.xyz/api/modules/8cc87cf9-ac5c-4fa7-8102-34f61f6f09bc/raw",
+        "subtitle": ""
+      }
+    ]
+  }
+]

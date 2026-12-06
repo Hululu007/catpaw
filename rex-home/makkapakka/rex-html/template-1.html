@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="rex-widget" content="type=rail; height=194; item-ratio=58:97">
+<title>奈飞标签海报</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; background: transparent; }
+body { font: 12px/1.4 -apple-system, system-ui, "PingFang SC", sans-serif; }
+#frame { position: relative; width: 100%; height: 194px; }
+#poster { position: absolute; top: 16px; left: 4px; width: 108px; height: 162px; overflow: hidden; border-radius: 4px; background: rgba(120,124,132,.2); }
+#art { display: block; width: 100%; height: 100%; object-fit: cover; }
+#art:not([src]) { visibility: hidden; }
+#tag { position: absolute; bottom: 0; border-radius: 2px; background: #e50914; color: white; text-align: center; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#open { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+#open:focus { outline: 3px solid white; outline-offset: -4px; box-shadow: inset 0 0 0 5px #222; }
+#open:disabled { cursor: default; }
+#empty { position: absolute; top: 45%; width: 100%; margin: 0; color: #c9cdd3; text-align: center; }
+@media (prefers-color-scheme: light) { #empty { color: #565b62; } }
+</style>
+</head>
+<body>
+<main id="frame">
+  <div id="poster" style="display:none">
+    <img id="art" alt="">
+    <span id="tag" aria-hidden="true" style="display:none"></span>
+    <button id="open" type="button" disabled aria-label="查看详情"></button>
+  </div>
+  <p id="empty" role="status">正在载入…</p>
+</main>
+<script>
+(function () {
+  var api = window.RexWidget;
+  if (!api) return;
+  var item, busy = false, retryId = null;
+  function node(id) { return document.getElementById(id); }
+  function asset(value) { return typeof value === 'string' && value.indexOf('icon:') === 0 ? value : ''; }
+  function canOpen() { return item && typeof item.id === 'string' && item.id && api.canOpen('item', item.id); }
+  function render() {
+    var layout = api.layout || {}, page = api.content;
+    item = page && page.items && page.items[0];
+    if (!item || item.id !== retryId) retryId = null;
+    var width = layout.width > 0 ? layout.width : 116, height = layout.height > 0 ? layout.height : 194;
+    var w = Math.min(width - 8, height * 2 / 3), h = w * 1.5;
+    var poster = node('poster'), tag = node('tag'), open = node('open');
+    node('frame').style.height = height + 'px';
+    poster.style.width = w + 'px'; poster.style.height = h + 'px';
+    poster.style.left = (width - w) / 2 + 'px'; poster.style.top = (height - h) / 2 + 'px';
+    poster.style.display = item ? '' : 'none';
+    node('empty').style.display = item ? 'none' : '';
+    node('empty').textContent = page ? '暂无内容' : '正在载入…';
+    var art = item && (asset(item.posterPath) || asset(item.detailPoster) || asset(item.coverUrl));
+    if (art) node('art').setAttribute('src', art); else node('art').removeAttribute('src');
+    open.disabled = busy || !canOpen();
+    if (!item) return;
+    var genre = typeof item.genreTitle === 'string' ? item.genreTitle.split(/[\/·,，]/)[0].trim() : '';
+    var retry = retryId !== null && retryId === item.id;
+    var caption = retry ? '重试' : genre;
+    tag.textContent = caption; tag.style.display = caption ? '' : 'none';
+    var size = Math.min(18, Math.max(12, Math.round(12 * (layout.fontScale > 0 ? layout.fontScale : 1))));
+    var barH = Math.max(Math.round(h * .115), Math.ceil(size * 1.3));
+    var barW = Math.min(w * .86, Math.max(w * .32, caption.length * size + 8));
+    tag.style.fontSize = size + 'px'; tag.style.height = tag.style.lineHeight = barH + 'px';
+    tag.style.width = barW + 'px'; tag.style.left = (w - barW) / 2 + 'px';
+    open.setAttribute('aria-label', (item.title || '当前作品') + (genre ? '，' + genre : '') + (retry ? '，打开失败，请重试' : '，查看详情'));
+  }
+  node('open').addEventListener('click', function () {
+    if (busy || !canOpen()) return;
+    var id = item.id;
+    busy = true; retryId = null; node('open').disabled = true;
+    api.open('item', id).then(function () { busy = false; render(); }, function () {
+      busy = false; retryId = id; render();
+    });
+  });
+  api.onContentChanged(render); api.onLayoutChanged(render); api.onStateChanged(render);
+  render();
+})();
+</script>
+</body>
+</html>

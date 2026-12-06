@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="rex-widget" content="type=rail; height=288; item-ratio=9:8">
+<title>剧集主打</title>
+<style>
+:root {
+  --pad: 14px;
+  --poster-w: 85px;
+  --media-h: 128px;
+  --backdrop-left: 107px;
+  --media-top: 154px;
+  --rating-h: 18px;
+  --meta-h: 18px;
+  --summary-max: 57px;
+  --t1: 19px;
+  --t2: 13px;
+  --t3: 12px;
+  --ink: #14171d;
+  --muted: #5b6270;
+  --gold: #e0a52b;
+  --star-off: #c5cad3;
+  --card: #f1f2f5;
+  --holder: #dfe2e8;
+  --clear: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f2f4f7;
+    --muted: #a6adb9;
+    --gold: #f0c14b;
+    --star-off: #5d6675;
+    --card: #1c1f26;
+    --holder: #2a2f39;
+  }
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; margin: 0; }
+body { font: 13px/1.4 -apple-system, system-ui, "PingFang SC", sans-serif; color: var(--ink); background: var(--clear); }
+#frame { position: relative; width: 100%; height: 288px; overflow: hidden; background: var(--clear); }
+main { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; border-radius: 14px; background: var(--card); }
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+img:not([src]) { visibility: hidden; }
+h1, p { margin: 0; }
+.poster { position: absolute; left: var(--pad); top: var(--pad); width: var(--poster-w); height: var(--media-h); border-radius: 9px; overflow: hidden; background: var(--holder); }
+.backdrop { position: absolute; left: var(--backdrop-left); right: var(--pad); top: var(--pad); height: var(--media-h); border-radius: 9px; overflow: hidden; background: var(--holder); }
+.info { position: absolute; left: var(--pad); right: var(--pad); top: var(--media-top); }
+.title { font-size: var(--t1); line-height: 1.2; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rating { margin-top: 4px; font-size: var(--t2); line-height: 1.2; height: var(--rating-h); overflow: hidden; }
+.stars { position: relative; display: inline-block; font-size: var(--t2); line-height: 1; color: var(--star-off); vertical-align: middle; }
+.stars-base { display: block; white-space: nowrap; }
+.stars-fill { position: absolute; left: 0; top: 0; height: 100%; overflow: hidden; color: var(--gold); white-space: nowrap; }
+.stars-fill span { display: block; white-space: nowrap; }
+.score { margin-left: 7px; font-size: var(--t2); font-weight: 600; color: var(--ink); vertical-align: middle; }
+.meta { margin-top: 5px; font-size: var(--t3); line-height: 1.5; height: var(--meta-h); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.summary { margin-top: 10px; font-size: var(--t3); line-height: 1.55; color: var(--muted); height: var(--summary-max); overflow: hidden; }
+.open { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; color: transparent; cursor: pointer; }
+.open:focus { outline: 3px solid var(--ink); outline-offset: -4px; }
+.open:disabled { cursor: default; }
+.empty { position: absolute; left: var(--pad); top: var(--pad); right: var(--pad); font-size: var(--t3); color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="frame">
+<main id="card">
+  <div class="poster"><img id="poster" alt=""></div>
+  <div class="backdrop"><img id="backdrop" alt=""></div>
+  <div class="info" id="info">
+    <h1 class="title" id="title"></h1>
+    <p class="rating" id="rating"><span class="stars"><span class="stars-base">★★★★★</span><span class="stars-fill" id="starsFill"><span>★★★★★</span></span></span><span class="score" id="score"></span></p>
+    <p class="meta" id="meta"></p>
+    <p class="summary" id="summary"></p>
+  </div>
+  <button type="button" class="open" id="open" disabled aria-label="查看详情"></button>
+</main>
+<p class="empty" id="empty">正在载入…</p>
+</div>
+<script>
+(function () {
+  var api = window.RexWidget;
+  if (!api) return;
+  var item = null;
+  function node(id) { return document.getElementById(id); }
+  function poster(item) { return item.posterPath || item.detailPoster || item.coverUrl || ''; }
+  function backdrop(item) {
+    var list = item.backdropPaths || [];
+    return item.backdropPath || list[0] || poster(item);
+  }
+  function year(item) {
+    if (typeof item.releaseDate !== 'string') return '';
+    var found = item.releaseDate.match(/(?:^|\D)([12]\d{3})(?=\D|$)/g);
+    return found && found.length === 1 ? found[0].replace(/\D/g, '') : '';
+  }
+  function genre(item) {
+    var list = item.genreItems || [];
+    if (list.length && list[0].title) return list[0].title;
+    return (item.genreTitle || '').split(/\s*[·/、|]\s*/)[0] || '';
+  }
+  function crew(item, pattern) {
+    var list = item.peoples || [], names = [];
+    for (var i = 0; i < list.length; i++) {
+      if (pattern.test(list[i].role || '') && list[i].title) names.push(list[i].title);
+    }
+    return names.slice(0, 2);
+  }
+  function render() {
+    var page = api.content, layout = api.layout || {};
+    var width = layout.width > 0 ? layout.width : 324;
+    var height = layout.height > 0 ? layout.height : 288;
+    var scale = layout.fontScale > 0 ? layout.fontScale : 1;
+    item = page && page.items && page.items.length ? page.items[0] : null;
+
+    var pad = Math.max(12, Math.round(width * 0.04));
+    var bottomPad = 8;
+    var inner = width - pad * 2;
+    var t1 = Math.max(15, Math.round(19 * scale));
+    var t2 = Math.max(12, Math.round(13 * scale));
+    var t3 = Math.max(12, Math.round(12 * scale));
+    var titleHeight = Math.ceil(t1 * 1.2);
+    var ratingHeight = Math.max(18, Math.ceil(t2 * 1.2));
+    var metaHeight = Math.ceil(t3 * 1.5);
+    var ratingBlock = 4 + ratingHeight;
+    var metaBlock = 5 + metaHeight;
+    var summaryTop = 10;
+    var summaryLine = Math.ceil(t3 * 1.55);
+    var mediaBudget = height - pad - bottomPad - 12 - titleHeight - ratingBlock - metaBlock - summaryTop - summaryLine;
+    var posterWidth = Math.round(Math.min(inner * 0.27, 86));
+    posterWidth = Math.min(posterWidth, Math.max(1, Math.floor(mediaBudget / 1.5)));
+    var mediaHeight = Math.round(posterWidth * 1.5);
+    var mediaTop = pad + mediaHeight + 12;
+
+    var available = height - mediaTop - titleHeight - ratingBlock - metaBlock - summaryTop - bottomPad;
+    var summaryMax = Math.max(summaryLine, Math.min(summaryLine * 3, available));
+    summaryMax = Math.floor(summaryMax / summaryLine) * summaryLine;
+
+    var frame = node('frame');
+    frame.style.height = height + 'px';
+    frame.style.setProperty('--pad', pad + 'px');
+    frame.style.setProperty('--poster-w', posterWidth + 'px');
+    frame.style.setProperty('--media-h', mediaHeight + 'px');
+    frame.style.setProperty('--backdrop-left', (pad + posterWidth + 8) + 'px');
+    frame.style.setProperty('--media-top', mediaTop + 'px');
+    frame.style.setProperty('--rating-h', ratingHeight + 'px');
+    frame.style.setProperty('--meta-h', metaHeight + 'px');
+    frame.style.setProperty('--summary-max', summaryMax + 'px');
+    frame.style.setProperty('--t1', t1 + 'px');
+    frame.style.setProperty('--t2', t2 + 'px');
+    frame.style.setProperty('--t3', t3 + 'px');
+
+    node('card').style.display = item ? '' : 'none';
+    node('empty').style.display = item ? 'none' : '';
+    node('empty').textContent = page ? '暂无内容' : '正在载入…';
+    if (!item) { node('open').disabled = true; return; }
+
+    var cover = poster(item), wide = backdrop(item);
+    if (cover) node('poster').setAttribute('src', cover); else node('poster').removeAttribute('src');
+    if (wide) node('backdrop').setAttribute('src', wide); else node('backdrop').removeAttribute('src');
+
+    node('title').textContent = (item.title || '未提供标题') + (year(item) ? ' (' + year(item) + ')' : '');
+
+    var value = typeof item.rating === 'number' && isFinite(item.rating) ? item.rating : null;
+    node('rating').style.display = value === null ? 'none' : 'block';
+    if (value !== null) {
+      node('starsFill').style.width = Math.max(0, Math.min(100, value * 10)) + '%';
+      node('score').textContent = value.toFixed(1);
+    }
+
+    var parts = [];
+    if (year(item)) parts.push(year(item));
+    if (genre(item)) parts.push(genre(item));
+    var directors = crew(item, /导演|Director/i);
+    var cast = crew(item, /演员|主演|出演|配音|Cast/i);
+    if (directors.length) parts.push(directors.join(' '));
+    if (cast.length) parts.push(cast.join(' '));
+    node('meta').textContent = parts.join(' / ');
+    node('meta').style.display = parts.length ? 'block' : 'none';
+
+    var summary = item.description || '';
+    node('summary').textContent = summary;
+    node('summary').style.display = summary ? 'block' : 'none';
+
+    node('open').disabled = !api.canOpen('item', item.id);
+    node('open').setAttribute('aria-label', '查看 ' + (item.title || '当前剧集') + ' 的详情');
+  }
+  node('open').addEventListener('click', function () {
+    if (!item || !api.canOpen('item', item.id)) return;
+    api.open('item', item.id).catch(function () { node('meta').textContent = '暂时无法打开'; });
+  });
+  api.onContentChanged(render);
+  api.onLayoutChanged(render);
+  api.onStateChanged(render);
+  render();
+})();
+</script>
+</body>
+</html>

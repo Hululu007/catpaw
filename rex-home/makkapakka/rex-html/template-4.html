@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="rex-widget" content="type=rail; height=320; item-ratio=3:2">
+<title>聚光主打</title>
+<style>
+:root { --ink: #f5f6f9; --muted: #b6bcc7; --holder: #23262d; --chip: rgba(255,255,255,.16); --cta: #fff; --cta-ink: #16181d; --band: #1b1d22; }
+@media (prefers-color-scheme: light) {
+  :root { --ink: #16181d; --muted: #666d79; --holder: #e7e9ee; --chip: rgba(0,0,0,.07); --cta: #16181d; --cta-ink: #fff; --band: #f3f3f6; }
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; margin: 0; background: transparent; }
+body { color: var(--ink); font: 15px/1.3 -apple-system, system-ui, "PingFang SC", sans-serif; }
+/* 原生 WebView 高度跟随内容流，必须先按 layout.height 定高，否则整卡会被压扁。 */
+#frame { position: relative; width: 100%; height: 320px; overflow: hidden; }
+main { position: relative; width: 100%; height: 100%; }
+/* 卡片与原生行同宽同起点：左右不再额外内缩，避免和上下原生组件错位。 */
+.band { position: absolute; left: 0; right: 0; top: var(--band-top); bottom: 0; background: var(--band); border-radius: 0 0 var(--radius) var(--radius); }
+/* 横图满幅，只留上方圆角，交界才不会出现两侧台阶。 */
+.hero { position: absolute; left: 0; right: 0; top: 0; height: var(--hero-h); overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; background: var(--holder); transition: height 300ms cubic-bezier(.22,.61,.36,1); }
+.is-focused .hero { height: var(--hero-h-focus); }
+
+.hero img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1); transition: transform 700ms cubic-bezier(.22,.61,.36,1); }
+.is-focused .hero img { transform: scale(1.045); }
+img:not([src]) { visibility: hidden; }
+h2, p { margin: 0; }
+.poster { position: absolute; left: var(--poster-left); top: var(--poster-top); width: var(--poster-w); height: var(--poster-h); overflow: hidden; border-radius: var(--poster-radius); background: var(--holder); box-shadow: 0 2px 5px rgba(0,0,0,.18); transform-origin: left bottom; transition: transform 300ms cubic-bezier(.22,.61,.36,1), box-shadow 300ms ease-out; }
+.poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.is-focused .poster { transform: scale(var(--scale)); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.copy { position: absolute; left: var(--copy-left); right: var(--copy-right); top: var(--copy-top); height: var(--copy-h); display: flex; flex-direction: column; justify-content: flex-start; transition: left 300ms cubic-bezier(.22,.61,.36,1); }
+.is-focused .copy { left: var(--copy-left-focus); }
+.title, .tag { color: var(--ink); }
+.title { font-size: var(--title-size); line-height: var(--title-line); height: var(--title-line); font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tags { display: flex; margin-top: var(--tag-gap); height: var(--tag-h); overflow: hidden; }
+.tag { margin-right: var(--chip-gap); padding: 0 var(--tag-pad); border-radius: 999px; background: var(--chip); color: var(--ink); font-size: var(--tag-size); line-height: var(--tag-h); white-space: nowrap; }
+.cta { position: absolute; right: var(--side); top: var(--cta-top); width: var(--cta-w); height: var(--cta-h); border-radius: 999px; background: var(--cta); color: var(--cta-ink); font-size: var(--cta-size); line-height: var(--cta-h); text-align: center; font-weight: 600; }
+.open { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; color: transparent; cursor: pointer; }
+.open:focus { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: var(--radius); }
+.open:disabled { cursor: default; }
+.empty { position: absolute; left: var(--pad-inline); top: 2px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="frame">
+<main id="card">
+  <div class="hero" id="hero"><img id="backdrop" alt=""></div>
+  <div class="band" id="band" aria-hidden="true"></div>
+  <div class="poster" id="poster"><img id="art" alt=""></div>
+  <div class="copy" id="copy"><h2 class="title" id="title"></h2><div class="tags" id="tags"><span class="tag" id="tag-0"></span><span class="tag" id="tag-1"></span></div></div>
+  <span class="cta" id="cta">详情</span>
+  <button type="button" class="open" id="open" disabled aria-label="查看详情"></button>
+</main>
+<p class="empty" id="empty">正在载入…</p>
+</div>
+<script>
+(function () {
+  var api = window.RexWidget;
+  if (!api) return;
+  var item = null, busy = false;
+  function node(id) { return document.getElementById(id); }
+  function asset(value) { return typeof value === 'string' && value.indexOf('icon:') === 0 ? value : ''; }
+  function setImage(id, value) {
+    if (value) node(id).setAttribute('src', value); else node(id).removeAttribute('src');
+  }
+  function genres(value) {
+    var list = [], raw = value && value.genreItems, i;
+    if (raw && raw.length) {
+      for (i = 0; i < raw.length && list.length < 2; i++) {
+        if (raw[i] && raw[i].title) list.push(String(raw[i].title));
+      }
+    }
+    if (!list.length && value && value.genreTitle) {
+      var parts = String(value.genreTitle).split(/\s*[·/、,]\s*/);
+      for (i = 0; i < parts.length && list.length < 2; i++) if (parts[i]) list.push(parts[i]);
+    }
+    return list;
+  }
+  function clamp(low, value, high) { return Math.max(low, Math.min(high, value)); }
+
+  function render() {
+    var page = api.content, layout = api.layout || {};
+    item = page && page.items && page.items.length ? page.items[0] : null;
+    var width = layout.width > 0 ? layout.width : 372;
+    var height = layout.height > 0 ? layout.height : 248;
+    var scale = layout.fontScale > 0 ? layout.fontScale : 1;
+    var tv = layout.platform === 'tvos';
+
+    // 竖版海报保持 2:3，底边与分类、详情对齐。
+    var pad = Math.max(12, Math.round(width * 0.045));
+    var radius = Math.round(width * 0.02);
+    var heroRadius = Math.max(8, radius - 3);
+    var hair = clamp(2, Math.round(height * 0.008), 4);
+
+    var titleSize = clamp(15, Math.round(height * 0.058 * scale), 30);
+    // 类型明显小于剧名；胶囊外框也收紧一圈，既分主次又压低底部占用。
+    var tagSize = clamp(12, Math.round(titleSize * 0.6), 16);
+    var tagH = clamp(22, Math.round(tagSize * 1.42), 28);
+    var tagPad = Math.round(tagSize * 0.6);
+    var chipGap = Math.round(tagSize * 0.32);
+    var tagGap = Math.round(tagSize * 0.45);
+    var titleLine = Math.ceil(titleSize * 1.2);
+    var copyH = titleLine + tagGap + tagH;
+
+    // 沿用详情按钮的位置，以按钮下沿作为分类与海报的共同下沿。
+    var ctaH = clamp(28, Math.round(height * 0.1), 46);
+    var bottomInset = hair + Math.floor((copyH - ctaH) / 2);
+    var ctaTop = height - bottomInset - ctaH;
+    var list = genres(item);
+    var visibleCopyH = list.length ? copyH : titleLine;
+
+    var posterW = clamp(28, Math.round(width * 0.135), Math.round(width * 0.15));
+    var posterH = Math.round(posterW * 1.5);
+    // 海报必须比信息带高出一截，才能在横图上压出可见的一角。
+    var minOverlap = Math.max(8, Math.round(height * 0.045));
+    posterH = Math.min(height - bottomInset, Math.max(posterH, copyH + bottomInset + minOverlap));
+    posterW = Math.round(posterH * 2 / 3);
+    var posterBottom = height - bottomInset;
+    var posterTop = posterBottom - posterH;
+    var posterLeft = pad;
+
+    // 信息带为标题和分类上下各留一份底距。没有分类时，单行标题也居中。
+    var heroH = height - copyH - 2 * bottomInset;
+    var copyTop = heroH + (height - heroH - visibleCopyH) / 2;
+
+    var gap = Math.max(8, Math.round(width * 0.024));
+    var copyLeft = posterLeft + posterW + gap;
+    var ctaW = clamp(64, Math.round(height * 0.15), 132);
+    var ctaSize = clamp(12, Math.round(titleSize * 0.76), 20);
+    var copyRight = ctaW + pad + gap;
+
+    // 以左下角为锚点缩放，让收起后的海报从片名上沿排到详情下沿。
+    var fit = Math.min(1, (posterBottom - copyTop) / posterH);
+
+    var frame = node('frame');
+    frame.style.height = height + 'px';
+    frame.style.setProperty('--radius', radius + 'px');
+    frame.style.setProperty('--side', pad + 'px');
+    frame.style.setProperty('--pad-inline', pad + 'px');
+    frame.style.setProperty('--band-top', heroH + 'px');
+    frame.style.setProperty('--hero-h', heroH + 'px');
+    frame.style.setProperty('--hero-h-focus', heroH + 'px');
+    frame.style.setProperty('--hero-radius', heroRadius + 'px');
+    frame.style.setProperty('--poster-left', posterLeft + 'px');
+    frame.style.setProperty('--poster-top', posterTop + 'px');
+    frame.style.setProperty('--poster-w', posterW + 'px');
+    frame.style.setProperty('--poster-h', posterH + 'px');
+    frame.style.setProperty('--poster-radius', Math.max(6, radius - 4) + 'px');
+    frame.style.setProperty('--copy-left', copyLeft + 'px');
+    frame.style.setProperty('--copy-left-focus', posterLeft + Math.round(posterW * fit) + gap + 'px');
+    frame.style.setProperty('--copy-right', copyRight + 'px');
+    frame.style.setProperty('--copy-top', copyTop + 'px');
+    frame.style.setProperty('--copy-h', visibleCopyH + 'px');
+    frame.style.setProperty('--scale', fit.toFixed(4));
+    frame.style.setProperty('--title-size', titleSize + 'px');
+    frame.style.setProperty('--title-line', titleLine + 'px');
+    frame.style.setProperty('--tag-size', tagSize + 'px');
+    frame.style.setProperty('--tag-h', tagH + 'px');
+    frame.style.setProperty('--tag-pad', tagPad + 'px');
+    frame.style.setProperty('--tag-gap', tagGap + 'px');
+    frame.style.setProperty('--chip-gap', chipGap + 'px');
+    frame.style.setProperty('--cta-top', ctaTop + 'px');
+    frame.style.setProperty('--cta-w', ctaW + 'px');
+    frame.style.setProperty('--cta-h', ctaH + 'px');
+    frame.style.setProperty('--cta-size', ctaSize + 'px');
+
+    node('card').style.display = item ? '' : 'none';
+    node('empty').style.display = item ? 'none' : '';
+    node('empty').textContent = page ? '暂无内容' : '正在载入…';
+    if (!item) {
+      node('card').classList.remove('is-focused');
+      node('open').disabled = true;
+      return;
+    }
+    var poster = asset(item.posterPath) || asset(item.detailPoster) || asset(item.coverUrl);
+    var wide = asset(item.backdropPath);
+    var paths = item.backdropPaths;
+    if (!wide && paths && paths.length) wide = asset(paths[0]);
+    if (!wide) wide = poster;
+    setImage('backdrop', wide);
+    setImage('art', poster);
+    node('poster').style.display = poster ? '' : 'none';
+    var title = item.title || '未提供标题';
+    node('title').textContent = title;
+    node('tag-0').textContent = list[0] || '';
+    node('tag-0').style.display = list[0] ? '' : 'none';
+    node('tag-1').textContent = list[1] || '';
+    node('tag-1').style.display = list[1] ? '' : 'none';
+    node('tags').style.display = list.length ? '' : 'none';
+    node('open').setAttribute('aria-label', title + '，查看详情');
+    node('open').disabled = busy || !api.canOpen('item', item.id);
+  }
+
+  function focusOn() { node('card').classList.add('is-focused'); }
+  function focusOff() { node('card').classList.remove('is-focused'); }
+  node('open').addEventListener('focus', focusOn);
+  node('open').addEventListener('blur', focusOff);
+  // 电视端焦点交给 iframe 时，窗口焦点同样触发展开。
+  window.addEventListener('focus', focusOn);
+  window.addEventListener('blur', focusOff);
+  node('open').addEventListener('click', function () {
+    if (busy || !item || !api.canOpen('item', item.id)) return;
+    var id = item.id;
+    busy = true;
+    focusOff();
+    render();
+    api.open('item', id).then(function () { busy = false; render(); }, function () { busy = false; render(); });
+  });
+  api.onContentChanged(function () { focusOff(); render(); });
+  api.onLayoutChanged(render);
+  api.onStateChanged(render);
+  if (api.onArtworkChanged) api.onArtworkChanged(render);
+  render();
+})();
+</script>
+</body>
+</html>

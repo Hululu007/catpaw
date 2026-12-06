@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="rex-widget" content="type=rail; height=172; item-ratio=21:22">
+<title>top10-Netflix</title>
+<style>
+:root { --num: #f4f5f6; --ink: #f4f5f6; --muted: #c9cdd3; --red: #e50914; --clear: transparent; --focus: #f4f5f6; }
+@media (prefers-color-scheme: light) {
+  :root { --num: #41454b; --ink: #16171a; --muted: #565b62; --red: #e50914; --focus: #101114; }
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; margin: 0; background: var(--clear); }
+body { color: var(--ink); font: 13px/1.3 -apple-system, system-ui, "PingFang SC", sans-serif; }
+#frame { position: relative; width: 100%; height: 172px; overflow: hidden; }
+main { position: relative; width: 100%; height: 100%; }
+.num { position: absolute; color: var(--num); white-space: nowrap; font-weight: 700; font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif; font-variant-numeric: tabular-nums; }
+/* 常规字宽替代窄体和纵向拉伸；横向微调后仍遮住实际字面宽度的三分之一。 */
+.glyph { display: block; position: relative; left: 31.333%; transform: scaleX(.94); transform-origin: 100% 86%; }
+.prefix { display: none; }
+.num.has-prefix .prefix { display: inline-block; margin-right: -.14em; }
+/* 两位数字只紧排横向空间，字号和高度与 1–9 相同。 */
+.num.has-prefix .glyph { left: 18%; transform: scaleX(.54); }
+@supports (-webkit-text-stroke: 1px #fff) or (text-stroke: 1px #fff) {
+  .glyph { color: var(--clear); -webkit-text-stroke: var(--stroke) var(--num); text-stroke: var(--stroke) var(--num); }
+}
+.poster { position: absolute; width: var(--poster-w); height: var(--poster-h); overflow: hidden; border-radius: var(--radius); background: rgba(120,124,132,.2); }
+img.art { display: block; width: 100%; height: 100%; object-fit: cover; }
+img.art:not([src]) { visibility: hidden; }
+.tag { position: absolute; left: var(--badge-left); width: var(--badge-w); bottom: 0; height: var(--bar-h); border-radius: 2px; background: var(--red); color: #fff; font-size: var(--bar-size); line-height: var(--bar-h); font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag.off { display: none; }
+.open { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; padding: 0; background: var(--clear); color: var(--clear); font: inherit; cursor: pointer; }
+.open:focus, .open:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); border-radius: var(--radius); }
+.open:disabled { cursor: default; }
+.empty { position: absolute; left: 6px; top: 6px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="frame">
+<main id="card">
+  <span class="num" id="num" aria-hidden="true"><span class="glyph" id="glyph"><span class="prefix" id="prefix"></span><span id="suffix"></span></span></span>
+  <div class="poster" id="poster"><img class="art" id="art" alt=""><div class="tag off" id="tag" aria-hidden="true"></div></div>
+  <button type="button" class="open" id="open" disabled aria-label="查看详情"></button>
+</main>
+<p class="empty" id="empty">正在载入…</p>
+</div>
+<script>
+(function () {
+  var api = window.RexWidget;
+  if (!api) return;
+  var item = null, busy = false, rank = '';
+  function node(id) { return document.getElementById(id); }
+  function clamp(low, value, high) { return Math.max(low, Math.min(high, value)); }
+  function asset(value) { return typeof value === 'string' && value.indexOf('icon:') === 0 ? value : ''; }
+
+  // 名次只用宿主 layout.index，缺失或非法值不按顺序补位。
+  function readRank(layout) {
+    var index = typeof layout.index === 'number' ? layout.index : -1;
+    if (index < 0 || Math.floor(index) !== index || index >= 1000) return '';
+    return String(index + 1);
+  }
+
+  function measure(layout, genre) {
+    var width = layout.width > 0 ? layout.width : 172 * 21 / 22;
+    var height = layout.height > 0 ? layout.height : 172;
+    var scale = layout.fontScale > 0 ? layout.fontScale : 1;
+    var tv = layout.platform === 'tvos';
+    var s = { width: width, height: height, tv: tv };
+    s.radius = clamp(3, Math.round(width * 0.026), 6);
+    s.insetX = clamp(4, Math.round(width * 0.016), 8);
+    s.posterH = Math.round(height * 0.88);
+    s.posterW = Math.min(Math.round(s.posterH * 2 / 3), Math.round((width - s.insetX * 2) * 0.7));
+    s.posterH = Math.round(s.posterW * 1.5);
+    s.posterLeft = width - s.insetX - s.posterW - Math.round(height * 0.012);
+    s.posterTop = Math.round((height - s.posterH) / 2);
+    // 用实际字号达到七成左右字面高度，不再纵向拉伸字形。
+    s.numSize = Math.round(s.posterH * 1.01);
+    s.numLine = s.numSize;
+    s.stroke = clamp(1, Math.round(s.numSize * 0.008), 3);
+    s.numRight = width - s.posterLeft;
+    s.numTop = Math.round(s.posterTop + s.posterH - s.numSize * 0.86);
+    // 按真机底边做光学补偿：只把海报及其红条下移 1pt，贴齐数字底线。
+    s.posterTop += 1;
+    s.barSize = clamp(11, Math.round((tv ? 12 : 11) * scale), 17);
+    s.barH = Math.max(Math.ceil(s.barSize * 1.3), Math.round(s.posterH * 0.115));
+    // 类别按实际字数排成居中红条，短标签不再为四字按钮预留多余宽度。
+    s.badgeW = Math.min(Math.round(s.posterW * 0.86),
+      Math.max(Math.round(s.posterW * 0.32), Math.max(2, genre.length) * s.barSize + 8));
+    s.badgeLeft = (s.posterW - s.badgeW) / 2;
+    s.focusW = tv ? 4 : 3;
+    return s;
+  }
+
+  function apply(s) {
+    var frame = node('frame');
+    frame.style.height = s.height + 'px';
+    frame.style.setProperty('--radius', s.radius + 'px');
+    frame.style.setProperty('--poster-w', s.posterW + 'px');
+    frame.style.setProperty('--poster-h', s.posterH + 'px');
+    frame.style.setProperty('--stroke', s.stroke + 'px');
+    frame.style.setProperty('--bar-h', s.barH + 'px');
+    frame.style.setProperty('--bar-size', s.barSize + 'px');
+    frame.style.setProperty('--badge-w', s.badgeW + 'px');
+    frame.style.setProperty('--badge-left', s.badgeLeft + 'px');
+    frame.style.setProperty('--focus-w', s.focusW + 'px');
+    frame.style.setProperty('--focus-offset', -s.focusW + 'px');
+    var num = node('num');
+    num.style.fontSize = s.numSize + 'px';
+    num.style.lineHeight = s.numLine + 'px';
+    num.style.right = s.numRight + 'px';
+    num.style.top = s.numTop + 'px';
+    node('poster').style.left = s.posterLeft + 'px';
+    node('poster').style.top = s.posterTop + 'px';
+  }
+
+  function render() {
+    var page = api.content, layout = api.layout || {};
+    item = page && page.items && page.items.length ? page.items[0] : null;
+    rank = readRank(layout);
+    var genre = item && typeof item.genreTitle === 'string' ? item.genreTitle.split(/[\/·,]/)[0].trim() : '';
+    var caption = busy ? '正在打开' : genre;
+    var s = measure(layout, caption);
+    apply(s);
+    var num = node('num');
+    node('prefix').textContent = rank.length > 1 ? rank.slice(0, -1) : '';
+    node('suffix').textContent = rank.slice(-1);
+    num.className = 'num' + (rank.length > 1 ? ' has-prefix' : '');
+    // 只轻裁 1 的长撇和 10 的前导 1；2–9 留出完整的左侧轮廓。
+    var trim = rank === '1' ? Math.round(s.numSize * 0.09) : rank === '10' ? Math.round(s.numSize * 0.06) : 0;
+    node('glyph').style.transform = trim ? 'translateX(-' + trim + 'px) scaleX(' + (rank.length > 1 ? '.54' : '.94') + ')' : '';
+    num.style.display = rank ? '' : 'none';
+    node('card').style.display = item ? '' : 'none';
+    node('empty').style.display = item ? 'none' : '';
+    node('empty').textContent = page ? '暂无内容' : '正在载入…';
+    if (!item) {
+      node('open').disabled = true;
+      return;
+    }
+    var poster = asset(item.posterPath) || asset(item.detailPoster) || asset(item.coverUrl);
+    if (poster) node('art').setAttribute('src', poster); else node('art').removeAttribute('src');
+    var title = item.title || '未提供标题';
+    node('tag').textContent = caption;
+    node('tag').className = 'tag' + (caption ? '' : ' off');
+    node('open').setAttribute('aria-label', (rank ? '第 ' + rank + ' 名，' : '') + title + '，查看详情');
+    node('open').disabled = busy || !api.canOpen('item', item.id);
+  }
+
+  node('open').addEventListener('click', function () {
+    if (busy || !item || !api.canOpen('item', item.id)) return;
+    var id = item.id;
+    busy = true;
+    render();
+    api.open('item', id).then(function () { busy = false; render(); }, function () {
+      busy = false;
+      render();
+      if (item && item.id === id) {
+        node('tag').textContent = '重试';
+        node('tag').className = 'tag';
+        node('open').setAttribute('aria-label', (rank ? '第 ' + rank + ' 名，' : '') +
+          (item.title || '未提供标题') + '，打开失败，请重试');
+      }
+    });
+  });
+  api.onContentChanged(render);
+  api.onLayoutChanged(render);
+  api.onStateChanged(render);
+  render();
+})();
+</script>
+</body>
+</html>

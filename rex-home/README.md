@@ -10,6 +10,8 @@
 | `poster/` | 竖版角标首页包源码（官方海报横滑口径）：2:3 竖版海报，右上角集数数字（金色）、右下角评分分数（白色，不带星号）、左上 NEW，副标题「年份 · 更新时间」 |
 | `landscape/rex-html/dmghg-badge.html` | 横版角标模板（自研，按 makka11 定高结构） |
 | `poster/rex-html/dmghg-poster.html` | 竖版海报角标模板（自研，按官方海报横滑结构） |
+| `makkapakka/` | MakkaPakka 分享首页（33 行）+ 我们的角标：带集数/评分数据的 6 行换角标模板（集数右上金色、评分右下白色、副标题「年份 · 类型」），其余行原样；韩剧/日剧两行加了 airing=on 参数以透传集数。需已装他的平台剧场等模块。注：国产动漫/国产综艺两行集数暂不出数（他的模块投影丢弃了 episodeText，评分正常） |
+| `dmghg-home-landscape.rex` / `dmghg-home-poster.rex` / `dmghg-home-makkapakka.rex` | 三个可直接导入的首页包（与源码目录对应） |
 
 打包：进对应目录把四个文件（rex-manifest.json、rex-home.json、rex-layout.json、rex-html/）压成 zip 并改后缀为 .rex。
 

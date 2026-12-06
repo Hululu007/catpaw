@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="rex-widget" content="type=rail; height=144; item-ratio=5:2; background=glass">
+<title>台词热评卡</title>
+<style>
+:root { --ink: #f3f4f7; --muted: #9aa1ad; --holder: #262931; --line: rgba(255,255,255,.14); --badge: rgba(0,0,0,.55); }
+@media (prefers-color-scheme: light) {
+  :root { --ink: #1a1b20; --muted: #6d7480; --holder: #e4e6ec; --line: rgba(0,0,0,.10); --badge: rgba(0,0,0,.62); }
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; margin: 0; background: transparent; }
+body { color: var(--ink); font: 14px/1.3 -apple-system, system-ui, "PingFang SC", sans-serif; }
+/* 原生 WebView 高度跟随内容流，必须按 layout.height 定高。 */
+#frame { position: relative; width: 100%; height: 144px; overflow: hidden; }
+main { position: relative; width: 100%; height: 100%; }
+.card { position: absolute; inset: 0; border-radius: var(--radius); background: transparent; overflow: hidden; }
+.poster { position: absolute; left: var(--pad); top: var(--poster-top); width: var(--poster-w); height: var(--poster-h); border-radius: var(--poster-radius); overflow: hidden; background: var(--holder); }
+.poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+img:not([src]) { visibility: hidden; }
+.score { position: absolute; right: var(--score-inset); bottom: var(--score-inset); padding: 0 var(--score-pad); border-radius: 6px; background: var(--badge); color: #fff; font-size: var(--score-size); line-height: var(--score-h); font-weight: 600; }
+.quote { position: absolute; left: var(--quote-left); right: var(--pad); top: var(--quote-top); height: var(--quote-h); overflow: hidden; }
+h2, p { margin: 0; }
+.text { color: var(--ink); font-size: var(--text-size); line-height: var(--text-line); height: var(--text-h); overflow: hidden; word-break: break-word; }
+.byline { margin-top: var(--byline-gap); color: var(--muted); font-size: var(--byline-size); line-height: var(--byline-line); height: var(--byline-line); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
+.footer { position: absolute; left: var(--quote-left); right: var(--pad); top: var(--footer-top); padding-top: var(--footer-gap); border-top: 0.5px solid var(--line); color: var(--muted); font-size: var(--footer-size); line-height: var(--footer-line); height: var(--footer-block); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; font-weight: 600; letter-spacing: -.01em; }
+.open { position: absolute; inset: 0; border: 0; padding: 0; background: transparent; color: transparent; cursor: pointer; }
+.open:focus { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: var(--radius); }
+.open:disabled { cursor: default; }
+.empty { position: absolute; left: var(--pad); top: var(--pad); color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="frame">
+<main id="content"><div class="card" id="card">
+  <div class="poster" id="poster"><img id="art" alt=""><span class="score" id="score"></span></div>
+  <div class="quote" id="quote"><p class="text" id="text"></p><p class="byline" id="byline"></p></div>
+  <p class="footer" id="footer"></p>
+  <button type="button" class="open" id="open" disabled aria-label="查看详情"></button>
+</div></main>
+<p class="empty" id="empty">正在载入…</p>
+</div>
+<script>
+(function () {
+  var api = window.RexWidget;
+  if (!api) return;
+  var item = null, busy = false;
+  function node(id) { return document.getElementById(id); }
+  function asset(value) { return typeof value === 'string' && value.indexOf('icon:') === 0 ? value : ''; }
+  function clamp(low, value, high) { return Math.max(low, Math.min(high, value)); }
+
+  function render() {
+    var page = api.content, layout = api.layout || {};
+    item = page && page.items && page.items.length ? page.items[0] : null;
+    var width = layout.width > 0 ? layout.width : 372;
+    var height = layout.height > 0 ? layout.height : 144;
+    var scale = layout.fontScale > 0 ? layout.fontScale : 1;
+    var tv = layout.platform === 'tvos';
+
+    var pad = clamp(9, Math.round(width * 0.032), 18);
+    // 上下留白单独收小：海报与热评块在更紧的范围内垂直居中。
+    var padV = clamp(6, Math.round(height * 0.026), 12);
+    var radius = clamp(10, Math.round(width * 0.038), 18);
+    var gap = clamp(9, Math.round(width * 0.026), 16);
+    var textSize = clamp(13, Math.round((tv ? 17 : 15) * scale), 19);
+    var textLine = Math.ceil(textSize * 1.45);
+    // 片名比评语小一号，只作辅助信息。
+    var footerSize = clamp(12, Math.round(textSize * 0.86), 18);
+    var footerLine = Math.ceil(footerSize * 1.4);
+    var footerGap = Math.round(footerSize * 0.55);
+    // 分隔线与署名之间留独立间距，避免看起来像下划线。
+    var dividerGap = clamp(7, Math.round(textSize * 0.6), 14);
+    var footerH = footerLine + footerGap + 1;
+    var scoreSize = clamp(11, Math.round((tv ? 13 : 12) * scale), 15);
+
+    // 右侧一列：引号 + 热评 + 作者 + 分隔线 + 剧名；整列按内容高度在卡片内垂直居中。
+    var areaH = Math.max(40, height - padV * 2);
+    var bylineSize = clamp(11, Math.round(textSize * 0.8), 14);
+    var bylineLine = Math.ceil(bylineSize * 1.35);
+    var bylineGap = Math.round(bylineSize * 0.35);
+    var bylineBlock = bylineGap + bylineLine;
+    // 文字区顶部加一点内边距，避免正文顶着卡片上沿。
+    var quoteInset = clamp(3, Math.round(textSize * 0.32), 8);
+    var textH = Math.min(textLine * 3, Math.max(textLine, areaH - quoteInset - bylineBlock - dividerGap - footerH));
+    textH = Math.max(textLine, Math.floor(textH / textLine) * textLine);
+    // 卡片特别矮时逐行减少正文，保证整列不越界。
+    while (textH + bylineBlock + dividerGap + footerH > areaH && textH > textLine) textH -= textLine;
+    var quoteH = textH + bylineBlock;
+    var contentH = Math.min(areaH, quoteH + dividerGap + footerH);
+    // 内容比卡片矮时（电视大字卡）整列居中，同时保证顶部有内边距。
+    var colTop = padV + Math.max(quoteInset, Math.round((areaH - contentH) / 2));
+    var footerTop = colTop + quoteH + dividerGap;
+
+    // 海报与右列等高，在同一区域居中，上下留白一致。
+    var posterH = Math.min(contentH, Math.round(width * 0.30 * 1.5));
+    var posterW = Math.round(posterH * 2 / 3);
+    var posterTop = padV + Math.round((areaH - posterH) / 2);
+    var quoteLeft = pad + posterW + gap;
+
+    var frame = node('frame');
+    frame.style.height = height + 'px';
+    frame.style.setProperty('--radius', radius + 'px');
+    frame.style.setProperty('--pad', pad + 'px');
+    frame.style.setProperty('--pad-v', padV + 'px');
+    frame.style.setProperty('--poster-top', posterTop + 'px');
+    frame.style.setProperty('--poster-w', posterW + 'px');
+    frame.style.setProperty('--poster-h', posterH + 'px');
+    frame.style.setProperty('--poster-radius', Math.max(6, radius - 4) + 'px');
+    frame.style.setProperty('--quote-left', quoteLeft + 'px');
+    frame.style.setProperty('--quote-top', colTop + 'px');
+    frame.style.setProperty('--quote-h', quoteH + 'px');
+    frame.style.setProperty('--footer-top', footerTop + 'px');
+    frame.style.setProperty('--divider-gap', dividerGap + 'px');
+    frame.style.setProperty('--byline-size', bylineSize + 'px');
+    frame.style.setProperty('--byline-line', bylineLine + 'px');
+    frame.style.setProperty('--byline-gap', bylineGap + 'px');
+    frame.style.setProperty('--text-size', textSize + 'px');
+    frame.style.setProperty('--text-line', textLine + 'px');
+    frame.style.setProperty('--text-h', textH + 'px');
+    frame.style.setProperty('--footer-size', footerSize + 'px');
+    frame.style.setProperty('--footer-line', footerLine + 'px');
+    frame.style.setProperty('--footer-gap', footerGap + 'px');
+    frame.style.setProperty('--footer-block', footerH + 'px');
+    frame.style.setProperty('--score-size', scoreSize + 'px');
+    frame.style.setProperty('--score-h', Math.ceil(scoreSize * 1.7) + 'px');
+    frame.style.setProperty('--score-pad', Math.round(scoreSize * 0.45) + 'px');
+    frame.style.setProperty('--score-inset', Math.max(4, Math.round(posterW * 0.05)) + 'px');
+
+    node('content').style.display = item ? '' : 'none';
+    node('empty').style.display = item ? 'none' : '';
+    node('empty').textContent = page ? '暂无内容' : '正在载入…';
+    if (!item) {
+      node('open').disabled = true;
+      return;
+    }
+
+    var art = asset(item.posterPath) || asset(item.detailPoster) || asset(item.coverUrl);
+    if (art) node('art').setAttribute('src', art); else node('art').removeAttribute('src');
+    node('poster').style.display = art ? '' : 'none';
+    if (!art) {
+      frame.style.setProperty('--quote-left', pad + 'px');
+      node('quote').style.left = pad + 'px';
+    } else {
+      node('quote').style.left = quoteLeft + 'px';
+    }
+
+    var score = typeof item.rating === 'number' && isFinite(item.rating) ? item.rating.toFixed(1) : '';
+    node('score').textContent = score;
+    node('score').style.display = score ? 'block' : 'none';
+
+    // 热评来自 description，格式为“正文 —— 作者”；缺失时退回剧名，避免空白卡。
+    var title = item.title || '未提供标题';
+    var raw = typeof item.description === 'string' ? item.description.trim() : '';
+    var split = raw.lastIndexOf(' —— ');
+    var quote = split > 0 ? raw.slice(0, split).trim() : raw;
+    var author = split > 0 ? raw.slice(split + 4).trim() : '';
+    node('text').textContent = quote || title;
+    node('byline').textContent = author ? '—— ' + author : '';
+    // 底部只放有数据的内容：剧名。
+    node('footer').textContent = title;
+    node('open').setAttribute('aria-label', title + '，查看详情');
+    node('open').disabled = busy || !api.canOpen('item', item.id);
+  }
+
+  node('open').addEventListener('click', function () {
+    if (busy || !item || !api.canOpen('item', item.id)) return;
+    var id = item.id;
+    busy = true;
+    render();
+    api.open('item', id).then(function () { busy = false; render(); }, function () { busy = false; render(); });
+  });
+  api.onContentChanged(render);
+  api.onLayoutChanged(render);
+  api.onStateChanged(render);
+  if (api.onArtworkChanged) api.onArtworkChanged(render);
+  render();
+})();
+</script>
+</body>
+</html>

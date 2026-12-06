@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="rex-widget" content="type=rail; height=190; item-ratio=11:20">
+<title>流媒体 Top10</title>
+<style>
+:root { --ink: #16181d; --muted: #6a7280; --holder: #e6e9ef; --clear: transparent; --focus: #16181d; }
+@media (prefers-color-scheme: dark) { :root { --ink: #f3f5f8; --muted: #a7afbc; --holder: #232833; --focus: #ffffff; } }
+* { box-sizing: border-box; }
+html, body { width: 100%; margin: 0; background: var(--clear); }
+body { color: var(--ink); font: 14px/1.3 -apple-system, system-ui, "PingFang SC", sans-serif; }
+#frame { position: relative; width: 100%; height: 190px; overflow: hidden; }
+main { position: relative; width: 100%; height: 100%; }
+.poster { position: absolute; left: var(--poster-left); top: var(--inset); width: var(--poster-w); height: var(--poster-h); overflow: hidden; border-radius: var(--radius); background: var(--holder); }
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+img:not([src]) { visibility: hidden; }
+.shade { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: linear-gradient(0deg, rgba(0,0,0,.52), rgba(0,0,0,0)); }
+.rank { position: absolute; left: var(--rank-inset); bottom: 2px; color: #fff; font-size: var(--rank-size); font-weight: 900; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.rank.first { color: #ffd66b; }
+.rank.second { color: #dce5ef; }
+.rank.third { color: #eab18b; }
+/* 渐变只在支持 background-clip:text 时启用；不支持时保留上面的纯色。 */
+.rank.shine { color: transparent; -webkit-background-clip: text; background-clip: text; }
+.rank.shine.first { background-image: linear-gradient(180deg, #fff8d6 0%, #ffd66b 34%, rgba(255,214,107,.52) 70%, rgba(255,214,107,0) 100%); }
+.rank.shine.second { background-image: linear-gradient(180deg, #ffffff 0%, #dce5ef 34%, rgba(220,229,239,.52) 70%, rgba(220,229,239,0) 100%); }
+.rank.shine.third { background-image: linear-gradient(180deg, #ffeedb 0%, #eab18b 34%, rgba(234,177,139,.52) 70%, rgba(234,177,139,0) 100%); }
+.rank.shine:not(.first):not(.second):not(.third) { background-image: linear-gradient(180deg, #ffffff 0%, #e4ecf8 34%, rgba(228,236,248,.52) 70%, rgba(228,236,248,0) 100%); }
+h2, p { margin: 0; }
+.title { position: absolute; left: 0; right: 0; top: calc(var(--inset) + var(--copy-top)); color: var(--ink); font-size: var(--title-size); line-height: var(--title-line); font-weight: 400; height: var(--title-line); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.open { position: absolute; inset: 0; border: 0; padding: 0; background: var(--clear); color: var(--clear); font: inherit; cursor: pointer; }
+.open:focus, .open:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: var(--radius); }
+.open:disabled { cursor: default; }
+.empty { position: absolute; left: 4px; top: 4px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="frame">
+<main id="card">
+  <div class="poster" id="poster"><img id="art" alt=""><div class="shade" aria-hidden="true"></div><span class="rank first" id="rank" aria-hidden="true"></span></div>
+  <h2 class="title" id="title"></h2>
+  <button type="button" class="open" id="open" disabled aria-label="查看详情"></button>
+</main>
+<p class="empty" id="empty">正在载入…</p>
+</div>
+<script>
+(function () {
+  var api = window.RexWidget;
+  if (!api) return;
+  var item = null, position = -1, busy = false;
+  function node(id) { return document.getElementById(id); }
+  function clamp(low, value, high) { return Math.max(low, Math.min(high, value)); }
+  function asset(value) { return typeof value === 'string' && value.indexOf('icon:') === 0 ? value : ''; }
+  function supportsClip() {
+    if (typeof CSS === 'undefined' || !CSS.supports) return false;
+    return CSS.supports('background-clip', 'text') || CSS.supports('-webkit-background-clip', 'text');
+  }
+  var shine = supportsClip();
+
+  function render() {
+    var page = api.content, layout = api.layout || {};
+    item = page && page.items && page.items.length ? page.items[0] : null;
+    var width = layout.width > 0 ? layout.width : 104;
+    var height = layout.height > 0 ? layout.height : 190;
+    var scale = layout.fontScale > 0 ? layout.fontScale : 1;
+    var tv = layout.platform === 'tvos';
+    var titleSize = clamp(12, Math.round((tv ? 17 : 13) * scale), 18);
+    var titleLine = Math.ceil(titleSize * 1.3);
+    var gap = clamp(5, Math.round(height * 0.03), 8);
+    var inset = clamp(4, Math.round(width * 0.05), 8);
+    var topInset = clamp(8, Math.round(height * 0.05), 12);
+    var posterW = Math.min(92, width - inset * 2);
+    var posterH = Math.min(posterW * 1.5, height - topInset - gap - titleLine);
+    posterW = Math.min(posterW, posterH * 2 / 3);
+    var rankSize = clamp(24, Math.round(posterW * 0.37), 40);
+    var rankInset = clamp(3, Math.round(posterW * 0.05), 6);
+    // 小海报上 8pt 圆角会显得过大，按宽度收成 3–5pt。
+    var radius = clamp(3, Math.round(posterW * 0.045), 5);
+    var frame = node('frame');
+    frame.style.height = height + 'px';
+    frame.style.setProperty('--radius', radius + 'px');
+    frame.style.setProperty('--inset', topInset + 'px');
+    frame.style.setProperty('--poster-w', posterW + 'px');
+    frame.style.setProperty('--poster-h', posterH + 'px');
+    frame.style.setProperty('--poster-left', Math.round((width - posterW) / 2) + 'px');
+    frame.style.setProperty('--copy-top', (posterH + gap) + 'px');
+    frame.style.setProperty('--title-size', titleSize + 'px');
+    frame.style.setProperty('--title-line', titleLine + 'px');
+    frame.style.setProperty('--rank-size', rankSize + 'px');
+    frame.style.setProperty('--rank-inset', rankInset + 'px');
+    node('card').style.display = item ? '' : 'none';
+    node('empty').style.display = item ? 'none' : '';
+    node('empty').textContent = page ? '暂无内容' : '正在载入…';
+    if (!item) {
+      node('open').disabled = true;
+      return;
+    }
+
+    var art = asset(item.posterPath) || asset(item.detailPoster) || asset(item.coverUrl);
+    if (art) node('art').setAttribute('src', art); else node('art').removeAttribute('src');
+
+    // 名次直接取宿主的 layout.index，不需要模块额外字段；缺失时不显示。
+    var index = typeof layout.index === 'number' ? layout.index : -1;
+    position = index >= 0 && Math.floor(index) === index && index < 1000 ? index : -1;
+    var rankNode = node('rank');
+    rankNode.textContent = position < 0 ? '' : String(position + 1);
+    rankNode.className = 'rank' + (position === 0 ? ' first' : position === 1 ? ' second' : position === 2 ? ' third' : '') + (shine ? ' shine' : '');
+    rankNode.style.display = position < 0 ? 'none' : '';
+
+    var title = item.title || '未提供标题';
+    node('title').textContent = title;
+    node('open').setAttribute('aria-label', (position < 0 ? '' : '第 ' + (position + 1) + ' 名，') + title + '，查看详情');
+    node('open').disabled = busy || !api.canOpen('item', item.id);
+  }
+
+  node('open').addEventListener('click', function () {
+    if (busy || !item || !api.canOpen('item', item.id)) return;
+    var id = item.id;
+    busy = true;
+    render();
+    api.open('item', id).then(function () { busy = false; render(); }, function () { busy = false; render(); });
+  });
+  api.onContentChanged(render);
+  api.onLayoutChanged(render);
+  api.onStateChanged(render);
+  render();
+})();
+</script>
+</body>
+</html>

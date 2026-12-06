@@ -12,8 +12,9 @@ main { position: relative; margin: 0 auto; padding-top: 6px;}
 .picture { position: relative; overflow: hidden; border-radius: 12px; background: #e7e6e4;}
 img { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: cover;}
 img:not([src]) { visibility: hidden;}
-.epnum { position: absolute; top: 6px; right: 6px; padding: 2px 7px; border-radius: 16px; white-space: nowrap; text-align: center; color: #ffd60a; line-height: 1.3; font-weight: 600; background: rgba(0,0,0,.68);}
+.epnum { position: absolute; top: 6px; right: 6px; padding: 2px 7px; border-radius: 16px; white-space: nowrap; text-align: center; color: white; line-height: 1.3; font-weight: 600; background: rgba(0,0,0,.68);}
 .rating { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 16px; white-space: nowrap; text-align: center; color: white; line-height: 1.3; font-weight: 600; background: rgba(0,0,0,.68);}
+.rating svg { width: 1.6em; height: .98em; vertical-align: -.16em; margin-right: 3px;}
 .new { position: absolute; top: 6px; left: 6px; padding: 1.5px 5px; border-radius: 4px; text-align: center; color: white; background: #cb3025; font-size:.875em; font-weight: 700; line-height: 1.3; letter-spacing:.4px;}
 h2, p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 h2,.meta { padding: 0 1px;}
@@ -42,19 +43,50 @@ var names = (Array.isArray(it.genreItems)? it.genreItems: []).map(function (g) {
 return names.length? names: splitTags(it);
 }
 function pad2(n) { return ("0" + n).slice(-2);}
-function episodeLabel(value) {
+function episodeInfo(value) {
 var s = String(value || "").trim();
 if (!s) return null;
 var m = s.match(/^S(\d{1,2})E(\d{1,4})$/i);
-if (m) return { label: "S" + pad2(m[1]) + "E" + pad2(m[2]), kind: "更新至"};
-s = s.replace(/^(\d+)\s*(集|期)全$/, "全$1$2");
-m = /^(?:S(0*[1-9]\d*)\s*)?(更新至|更至|全|共)\s*(?:第\s*)?(0*[1-9]\d*)\s*(集|期)$/.exec(s);
-if (!m) return null;
-var kind = m[2] === "更至"? "更新至": m[2];
-var num = String(parseInt(m[3], 10));
-if (m[1] && kind === "更新至" && m[4] === "集") return { label: "S" + pad2(m[1]) + "E" + pad2(num), kind: kind};
-if (kind === "更新至") return { label: m[4] === "期"? num + "期": num, kind: kind};
-return { label: "全" + num + (m[4] === "期"? "期": ""), kind: kind};
+if (m) return { se: "S" + pad2(m[1]) + "E" + pad2(m[2]) };
+m = s.match(/^S(\d{1,2})\s*(?:更新至|更至)\s*(?:第\s*)?(\d+)\s*集$/i);
+if (m) return { se: "S" + pad2(m[1]) + "E" + pad2(m[2]) };
+m = s.match(/^(\d+)\s*(集|期)全$/);
+if (m) return { cur: +m[1], total: +m[1], ended: true, unit: m[2] };
+m = s.match(/^全\s*(?:第\s*)?(\d+)\s*(集|期)$/);
+if (m) return { cur: +m[1], total: +m[1], ended: true, unit: m[2] };
+m = s.match(/^(?:更新至|更至)\s*(?:第\s*)?(\d+)\s*(集|期)$/);
+if (m) return { cur: +m[1], unit: m[2] };
+m = s.match(/^共\s*(?:第\s*)?(\d+)\s*(集|期)$/);
+if (m) return { total: +m[1], unit: m[2] };
+return null;
+}
+function totalEpisodesOf(it, cands) {
+var tags = splitTags(it);
+for (var i = 0; i < tags.length; i++) { var m = tags[i].match(/^总\s*(\d+)\s*(?:集|期)$/); if (m) return +m[1]; }
+var fields = [it.totalEpisodes, it.episodeCount, it.numberOfEpisodes, it.totalEpisodeCount];
+for (var j = 0; j < fields.length; j++) { var n = Math.floor(Number(fields[j])); if (n > 0) return n; }
+for (var k = 0; k < cands.length; k++) { if (cands[k].total > 0) return cands[k].total; }
+return 0;
+}
+function episodeText(it) {
+var suffix = titleEpisode(it);
+var lines = String(it.description || "").split("\n");
+var cands = [suffix? suffix.info: null, episodeInfo(it.durationText), episodeInfo(lines[0])];
+var tags = splitTags(it);
+for (var i = 0; i < tags.length; i++) cands.push(episodeInfo(tags[i]));
+cands = cands.filter(Boolean);
+if (!cands.length) return "";
+for (var a = 0; a < cands.length; a++) if (cands[a].se) return cands[a].se;
+var cur = 0, unit = "集", ended = false;
+for (var j = 0; j < cands.length; j++) {
+if (cands[j].ended) ended = true;
+if (!cur && cands[j].cur > 0) { cur = cands[j].cur; unit = cands[j].unit || "集"; }
+}
+if (!cur) return "";
+var total = totalEpisodesOf(it, cands);
+if (ended || (total > 0 && cur >= total)) { var t = total > 0? total: cur; return "全" + t + (t > 100? "": unit); }
+if (total > 0) return cur + "/" + total + (total > 100? "": unit);
+return cur + (cur > 100? "": unit);
 }
 function titleEpisode(it) {
     var name = String(it.title || "");
@@ -64,36 +96,27 @@ function titleEpisode(it) {
     if (!openChar) return null;
     var idx = name.lastIndexOf(openChar);
     if (idx < 0) return null;
-    var info = episodeLabel(name.slice(idx + 1, -1));
+    var info = episodeInfo(name.slice(idx + 1, -1));
     if (!info) return null;
     return { info: info, cleanTitle: name.slice(0, idx).trim() };
   }
-  function episodeText(it) {
-var suffix = titleEpisode(it);
-var lines = String(it.description || "").split("\n");
-var candidates = [suffix? suffix.info: null, episodeLabel(it.durationText), episodeLabel(lines[0])];
-var tags = splitTags(it);
-for (var i = 0; i < tags.length; i++) candidates.push(episodeLabel(tags[i]));
-candidates = candidates.filter(Boolean);
-if (!candidates.length) return "";
-for (var j = 0; j < candidates.length; j++) {
-if (candidates[j].kind!== "共") return candidates[j].label;
-}
-return candidates[0].label;
-}
-function ratingText(it) {
+  function ratingValue(it) {
 var tags = splitTags(it);
 for (var i = 0; i < tags.length; i++) {
 var m = tags[i].match(/★\s*(\d+(?:\.\d+)?)/);
-if (m) return "★" + parseFloat(m[1]).toFixed(1);
+if (m) return parseFloat(m[1]);
 }
 for (var j = 0; j < tags.length; j++) {
 var m2 = tags[j].match(/^(?:豆瓣|TMDB|IMDb)\s*[:：]?\s*(\d+(?:\.\d+)?)/i);
-if (m2) return "★" + parseFloat(m2[1]).toFixed(1);
+if (m2) return parseFloat(m2[1]);
 }
 var r = Number(it.rating);
-if (r > 0) return "★" + r.toFixed(1);
-return "";
+return r > 0? r: 0;
+}
+var TMDB_ICON = '<svg viewBox="0 0 36 22" aria-hidden="true"><defs><linearGradient id="tmdbg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#90cea1"/><stop offset="1" stop-color="#01b4e4"/></linearGradient></defs><rect x="1" y="3" width="19" height="16" rx="4.5" fill="url(#tmdbg)" opacity="0.75"/><rect x="16" y="3" width="19" height="16" rx="4.5" fill="url(#tmdbg)"/></svg>';
+function ratingHtml(it) {
+var v = ratingValue(it);
+return v > 0? TMDB_ICON + v.toFixed(1): "";
 }
 function isRatingTag(tag) {
 return /★/.test(tag) || /^(?:豆瓣|TMDB|IMDb)\s*[:：]?\s*\d/i.test(tag);
@@ -129,7 +152,8 @@ var tags = typeTags(it);
 var types = [];
 for (var i = 0; i < tags.length && types.length < 2; i++) {
 var tag = tags[i];
-if (episodeLabel(tag)) continue;
+if (episodeInfo(tag)) continue;
+if (/^总\d+(集|期)$/.test(tag)) continue;
 if (isRatingTag(tag)) continue;
 if (isScheduleTag(tag)) continue;
 if (/更新$|独播|待播|预约|上新|暂无评分/.test(tag)) continue;
@@ -158,7 +182,7 @@ var bottom = Math.max(10, (l.cornerRadius || 20) - 10);
 var w = Math.max(1, Math.min((l.width || 224) - 1, (height - bottom - copy) * 16 / 9));
 el('meta').style.fontSize = metaPx + 'px';
 card.style.height = height + 'px'; card.style.width = w + 'px'; card.style.fontSize = sub + 'px'; el('title').style.fontSize = titlePx + 'px'; el('picture').style.height = w * 9 / 16 + 'px';
-var ep = episodeText(item), rt = ratingText(item);
+var ep = episodeText(item), rt = ratingValue(item), rtHtml = ratingHtml(item);
 var suffix = titleEpisode(item);
 var title = suffix && suffix.cleanTitle? suffix.cleanTitle: (item.title || '未提供标题');
 var pillPx = Math.max(10, Math.round(11 * scale));
@@ -168,9 +192,9 @@ var retry = failed === item.id;
 text('title', title);
 text('meta', meta);
 text('epnum', retry? '点按重试': ep);
-text('rating', rt);
+var rtEl = el('rating'); rtEl.innerHTML = rtHtml; rtEl.style.display = rtHtml? '': 'none';
 text('new', isNew(item, Date.now())? 'NEW': '');
-button.setAttribute('aria-label', [title, ep? '更新至' + ep + '集': '', rt, meta, retry? '暂时无法打开，点按重试': '查看详情'].filter(Boolean).join('，'));
+button.setAttribute('aria-label', [title, ep, rt? '评分' + rt.toFixed(1): '', meta, retry? '暂时无法打开，点按重试': '查看详情'].filter(Boolean).join('，'));
 }
 el('open').addEventListener('click', function () {
 if (!item || busy ||!api.canOpen('item', item.id)) return;

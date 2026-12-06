@@ -16,11 +16,11 @@
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.12",
+    version: "2.2.13",
     requiredVersion: "0.0.7",
     contentType: "video",
     detailCacheDuration: 600,
-    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.12：封面回归 Rex 官方口径直接用 TMDB 主海报，绑定只走一次搜索请求并提高并行度，加载更快；默认横版+播出角标，副标题集数·更新时间·评分）",
+    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.13：绑定补 TMDB 总集数供角标「当前/总集数」显示，genreTitle 末尾带总N集 tag；封面 TMDB 主海报、默认横版+播出角标、副标题集数·更新时间·评分）",
     author: "dmghg",
     modules: [
         {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
@@ -982,10 +982,44 @@ function pickTmdbMatch(results, strippedNorm, yearHint) {
     });
     return best ? best.r : null;
 }
+// v2.2.13 总集数: 胜者确定后补一次 TMDB detail (tv/{id}) 取总集数与完结状态, 供角标
+// 「当前/总集数」显示 (genreTitle 末尾「总N集」tag)。总集数优先 number_of_episodes,
+// 缺失时按 seasons 集数求和 (季 0 特别篇不计); 完结标志取 status Ended/Canceled。
+// detail 失败不丢绑定: totalEpisodes=0/finished=false, 调用方以旧绑定总集数回退。
+function tmdbTotalEpisodes(info) {
+    var n = Math.floor(Number(info && info.number_of_episodes));
+    if (n > 0) return n;
+    var sum = 0;
+    (Array.isArray(info && info.seasons) ? info.seasons : []).forEach(function (s) {
+        var sn = Math.floor(Number(s && s.season_number));
+        var c = Math.floor(Number(s && s.episode_count));
+        if (sn >= 1 && c > 0) sum += c;
+    });
+    return sum;
+}
+function tmdbFinishedFlag(info) {
+    return /^(Ended|Canceled|Cancelled)$/i.test(String((info && info.status) || ""));
+}
+async function enrichTmdbMatch(r) {
+    if (!r || !(Number(r.id) > 0)) return r;
+    var m = {};
+    for (var k in r) m[k] = r[k];
+    m.totalEpisodes = 0; m.finished = false; m._detailOk = false;
+    try {
+        var info = await Widget.tmdb.get("tv/" + r.id, {params: {language: "zh-CN"}});
+        if (info && Number(info.id) > 0) {
+            m.totalEpisodes = tmdbTotalEpisodes(info);
+            m.finished = tmdbFinishedFlag(info);
+            m._detailOk = true;
+        }
+    } catch (e) {}
+    return m;
+}
 // 解析一个查询词的 TMDB 条目 (网络解析, 不带缓存): 名称与替代标题统一打分取最高
 // (替代标题如海贼王之于航海王、东京复仇者之于 Tokyo Revengers)。失败返回 null。
 // 名称已有精确命中时别名不可能反超 (90<100), 跳过别名请求省流量;
 // 否则并行查前 5 个候选的替代标题 (TMDB 搜索按相关性排序, 别名精确命中者必在前列)。
+// 胜者确定后 enrichTmdbMatch 补一次 detail 总集数 (v2.2.13)。
 async function resolveTmdbQuery(query, yearHint) {
     if (!tmdbAvailable() || !query) return null;
     var strippedNorm = normTitle(query);
@@ -1000,7 +1034,7 @@ async function resolveTmdbQuery(query, yearHint) {
         var cand = {r: r, score: s.score, len: s.len, yearHit: tmdbYearHit(r, yearHint), genreHit: tmdbGenreHit(r), idx: idx};
         if (!best || tmdbBetter(cand, best)) best = cand;
     });
-    if (best && best.score >= 100) return best.r;
+    if (best && best.score >= 100) return enrichTmdbMatch(best.r);
     var cands = results.filter(function (r) { return r && Number(r.id) > 0; }).slice(0, 5);
     await Promise.all(cands.map(function (r, idx) {
         return Widget.tmdb.get("tv/" + r.id + "/alternative_titles", {params: {}}).then(function (alt) {
@@ -1016,7 +1050,7 @@ async function resolveTmdbQuery(query, yearHint) {
             }
         }).catch(function () {});
     }));
-    return best ? best.r : null;
+    return best ? enrichTmdbMatch(best.r) : null;
 }
 function buildTmdbItem(base, m, airing) {
     var tmdbId = Number(m.id);
@@ -1063,13 +1097,18 @@ function buildTmdbItem(base, m, airing) {
     //   continu 为空则无副标题, 「正片」类原文照常显示)
     var rating = (typeof m.vote_average === "number" && m.vote_average > 0) ? Math.round(m.vote_average * 10) / 10 : 0;
     if (rating > 0) item.rating = rating;
+    // v2.2.13 总集数与完结判定: 完结 = continu 完结判定 OR TMDB status 完结
+    // OR 当前集数>=总集数 (总集数>0 时)。完结后排期段去掉 (副标题/description/tag 同步)。
+    var totalEps = Math.floor(Number(m.totalEpisodes) || 0);
     var badge = null, epText = "";
     if (airing) {
         // 播出角标: 集数写 durationText (Rex 渲染为海报右下药丸), 排期进副标题;
         // 解析不出集数不写 durationText (剧场/电影), 排期取 continu 原文兜底
         badge = parseContinuBadge(base.subtitle);
         if (badge && badge.episode >= 1) {
-            epText = badge.ended ? ("全" + badge.episode + "集") : ("更新至" + badge.episode + "集");
+            var effEnded = !!badge.ended || !!m.finished || (totalEps > 0 && badge.episode >= totalEps);
+            badge = {episode: badge.episode, ended: effEnded, schedule: effEnded ? "" : badge.schedule};
+            epText = effEnded ? ("全" + badge.episode + "集") : ("更新至" + badge.episode + "集");
             item.durationText = epText;
         }
         var sub = airingSubtitle(badge, rating);
@@ -1104,10 +1143,13 @@ function buildTmdbItem(base, m, airing) {
             t = t.trim();
             if (t && gtParts.indexOf(t) < 0) gtParts.push(t);
         });
+        // v2.2.13 总集数 tag 放末尾: 不占 makka11 meta 前三, 供角标模板拼「当前/总集数」
+        if (totalEps > 0) gtParts.push("总" + totalEps + "集");
         if (gtParts.length) item.genreTitle = gtParts.join(",");
     } else {
         if (desc) item.description = desc.length > 300 ? desc.slice(0, 300) : desc;
         if (base.genreTitle) item.genreTitle = base.genreTitle;
+        if (totalEps > 0) item.genreTitle = (item.genreTitle ? item.genreTitle + "," : "") + "总" + totalEps + "集";
     }
     return item;
 }
@@ -1117,7 +1159,8 @@ function withTimeoutMs(p, ms) {
 }
 // ===== 共享 TMDB 解析器 (v2.2.1): 列表/搜索共用 =====
 // Widget.storage 缓存: 键 tmdbtitle:{归一化去后缀标题} -> {v, id, ts, posterPath, backdropPath,
-// firstAirDate, rating, overview}; id>0 命中直接用 (TMDB id 稳定, 不过期); id=0 为无匹配, 7 天内不重查。
+// firstAirDate, rating, overview, totalEpisodes, finished}; id>0 命中直接用 (TMDB id 稳定, 不过期); id=0 为无匹配, 7 天内不重查。
+// v2.2.13 起 v=4: 绑定补一次 detail 取 totalEpisodes/finished (角标「当前/总集数」), 旧 v2/v3 缓存失效重绑。
 // backdropPath 为 v2.2.7 新增字段 (v2.2.8 起供详情页横版图与角标条目使用): 更早的正缓存无此
 // 字段, 读时视为需刷新补齐 (见 resolveTmdb); 刷新失败回退旧绑定并重写 backdropPath="" 节流, 不丢绑定。
 // v 为匹配器版本 (v2.2.2 起): 读时版本不符视为未缓存并重查覆盖——旧版匹配器写下的
@@ -1133,7 +1176,7 @@ var TMDB_RATING_ZERO_REFRESH_MS = 7 * 24 * 3600 * 1000;
 var TMDB_META_REFRESH_MS = 30 * 24 * 3600 * 1000;
 var TMDB_RESOLVE_BUDGET_MS = 2500;
 var TMDB_RESOLVE_BATCH = 24;
-var TMDB_MATCH_VERSION = 2;
+var TMDB_MATCH_VERSION = 4;
 function tmdbCacheRead(key) {
     if (!storageAvailable()) return null;
     var v = null;
@@ -1155,7 +1198,9 @@ function tmdbCacheWrite(key, m) {
                 backdropPath: String(m.backdrop_path || ""),
                 firstAirDate: String(m.first_air_date || ""),
                 rating: typeof m.vote_average === "number" ? m.vote_average : 0,
-                overview: String(m.overview || "").slice(0, 300)
+                overview: String(m.overview || "").slice(0, 300),
+                totalEpisodes: Math.floor(Number(m.totalEpisodes) || 0),
+                finished: !!m.finished
             });
         } else {
             Widget.storage.set("tmdbtitle:" + key, {v: TMDB_MATCH_VERSION, id: 0, ts: Date.now()});
@@ -1163,7 +1208,7 @@ function tmdbCacheWrite(key, m) {
     } catch (e) {}
 }
 function cachedToMatch(c) {
-    return {id: c.id, poster_path: c.posterPath || "", backdrop_path: c.backdropPath || "", first_air_date: c.firstAirDate || "", vote_average: c.rating || 0, overview: c.overview || ""};
+    return {id: c.id, poster_path: c.posterPath || "", backdrop_path: c.backdropPath || "", first_air_date: c.firstAirDate || "", vote_average: c.rating || 0, overview: c.overview || "", totalEpisodes: Math.floor(Number(c.totalEpisodes) || 0), finished: !!c.finished};
 }
 // 输入 mapItem 产出的 url 型条目数组, 返回同序数组 (命中换 TMDB 绑定条目, 未命中原样;
 // airing=true 时绑定条目为角标 url 形态、未命中条目同样补 durationText 角标)。
@@ -1188,6 +1233,10 @@ async function resolveTmdb(items, budgetMs, airing) {
                 // TMDB 确无 backdrop, 不触发) → 视为需刷新补齐横版图。刷新失败走下方回退:
                 // 旧绑定保留、重写 ts 并落 backdropPath="" 节流, 下个元数据刷新周期再补。
                 if (typeof c.backdropPath !== "string") needRefresh = true;
+                // v2.2.13: 总集数缺字段 (旧结构) 立即刷新补齐; 总集数为 0 (detail 曾失败
+                // 或 TMDB 暂无) 按 7 天周期重试, 不等 30 天元数据周期
+                if (typeof c.totalEpisodes !== "number") needRefresh = true;
+                else if (!(Number(c.totalEpisodes) > 0) && age >= TMDB_RATING_ZERO_REFRESH_MS) needRefresh = true;
                 if (!needRefresh) { p.match = cachedToMatch(c); p.resolved = true; return; }
                 // 元数据过期: 重查刷新, 旧绑定作回退 (重查失败不丢绑定)
                 p.fallback = cachedToMatch(c);
@@ -1221,6 +1270,11 @@ async function resolveTmdb(items, budgetMs, airing) {
             if (r && r.done) {
                 p.resolved = true;
                 p.match = r.m;
+                // v2.2.13 detail 失败 (无总集数) 时以旧绑定总集数/完结标志回退, 不丢数据
+                if (p.match && !p.match._detailOk && p.fallback && Number(p.fallback.totalEpisodes) > 0) {
+                    p.match.totalEpisodes = p.fallback.totalEpisodes;
+                    p.match.finished = !!p.fallback.finished;
+                }
                 // 请求抛错不写负缓存 (瞬时故障不应让该标题 7 天内都降级 url 型)
                 if (!r.err) tmdbCacheWrite(p.key, r.m);
             }
@@ -1467,6 +1521,18 @@ async function loadAiringDetail(mediaType, tmdbId, upstreamId) {
                 if (isFinite(n) && n >= 0 && isFinite(c) && c >= 0) counts[n] = c;
             });
             if (counts.length) tmdbSeasonsCacheWrite(tmdbId, counts);
+        }
+        // v2.2.13: 详情已拉到 TMDB detail, 顺带把总集数/完结标志写回绑定缓存
+        // (零额外请求; 缓存不存在或 id 不符时跳过, 不新建绑定)
+        if ((mediaType || "tv") !== "movie") {
+            var ck = normTitle(stripTitleSuffix(item.title));
+            var cc = tmdbCacheRead(ck);
+            if (cc && cc.id === Number(tmdbId)) {
+                var mm = cachedToMatch(cc);
+                mm.totalEpisodes = tmdbTotalEpisodes(info);
+                mm.finished = tmdbFinishedFlag(info);
+                tmdbCacheWrite(ck, mm);
+            }
         }
     } else {
         var s = await apiGetRetry("/pc/video/detail", {id: upstreamId}, 10).catch(function () { return null; });

@@ -6,10 +6,10 @@
 WidgetMetadata = {
   id: "rex.platform.patched",
   title: "平台剧场（角标补丁版）",
-  description: "骨朵、平台剧场、流媒体 TOP 10、爱优腾芒哔看点与动画疯人气榜（角标补丁版：补 TMDB 总集数/评分/当前集数，含英/西语/台/欧美动画派生频道）",
+  description: "骨朵、平台剧场、流媒体 TOP 10、爱优腾芒哔看点与动画疯人气榜（角标补丁版：补 TMDB 总集数/评分，当前集数三源取大——豆瓣/TMDB 播出日期/动漫共和国，含英/西语/台/欧美动画派生频道）",
   author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
   site: "https://t.me/MakkaPakkaOvO",
-  version: "2.2.4",
+  version: "2.2.5",
   requiredVersion: "0.0.1",
 
   modules: [
@@ -574,15 +574,571 @@ function parseEpisodeCur(value) {
   return st && st.cur > 0 && !st.ended ? st.cur : 0;
 }
 
+// ---- 动漫共和国集数源（动画第三源）：AES 认证头 + RSA/AES 响应解密，移植自 dmghg.rex.js 最小必要代码 ----
+var DMG_BASE = "http://bkbfdm.cenmo.fun";
+var DMG_AUTH_KEY = "ziISjqkXPsGUMRNGyWigxDGtJbfTdcGv";
+var DMG_AUTH_IV = "WonrnVkxeIxDcFbv";
+var DMG_RSA_N_HEX = "bdb1e04c2ec2e43729b1cec63c366d0f967da905e884e6f9743bf2b760319059cc3454ac4c5aefb30ff98e405010da311651c936e0ff9bcb22b4d593f1e08612db4eab0223aa14df2cbd3c692790787c0eb63d61e33b7839a1a9933279552d8c478c016c06ec77dfa2996181be1778b67c641294af31d166f05bb4a2458b52cb36f3a1aca6c5cf4394f4bbec321332fb71f7bda9f1364e5b008d988055ac958828f89ee543d224c4418b873a2abe39f3f56f822ce77aefc91140c8dee0bdfb7133d38c6a2a31a9d588cb570640e6c1ac5eac2566d85be351933ce97b8cf91498b29cff8bace433dfabb99834b1e8b4ab63052ea093d1f63f166f012bcab2791d";
+var DMG_RSA_D_HEX = "11b2607c7af84f961ddbaab0afb95c1f5228d2f5ec2549ef07baf7ffc7879831e86d116129966a3a48493dce1e2a1450f40619417768213ea8343aa09cb6178bf6cdb602731550f12919566370ff775e0b7950ecaae847650901eaeb908a33bf9c852134d4c886be644aeedfcdbe1ed2d773f68fcc70575ac51da912626e8700a8e68844ff3d4ea3e3c2d8e1a25d1b95a019b819672405d3e2d57c8aff99c83667049173750340e72f3aa548c052caa156cf792541c2972bd285a038cb2f49216b552acb3e58bf9603fed19e0bb8c366b2e67d2ac93973855da1d95d7879c9f90bada851933e625c43f43ea815a6ee0b1ad55142d9df6c590b90d332c630c279";
+// ===== UTF-8 =====
+function dmgUtf8Encode(str) {
+    var bytes = [];
+    str = String(str);
+    for (var i = 0; i < str.length; i++) {
+        var c = str.charCodeAt(i);
+        if (c < 0x80) {
+            bytes.push(c);
+        } else if (c < 0x800) {
+            bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+        } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+            var c2 = str.charCodeAt(i + 1);
+            if (c2 >= 0xdc00 && c2 <= 0xdfff) {
+                var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+                bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+                i++;
+            } else {
+                bytes.push(0xef, 0xbf, 0xbd);
+            }
+        } else {
+            bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+        }
+    }
+    return bytes;
+}
+function dmgUtf8Decode(bytes) {
+    var out = "";
+    var i = 0;
+    while (i < bytes.length) {
+        var b = bytes[i] & 0xff;
+        var cp;
+        if (b < 0x80) { cp = b; i += 1; }
+        else if ((b & 0xe0) === 0xc0) { cp = ((b & 0x1f) << 6) | (bytes[i + 1] & 0x3f); i += 2; }
+        else if ((b & 0xf0) === 0xe0) { cp = ((b & 0x0f) << 12) | ((bytes[i + 1] & 0x3f) << 6) | (bytes[i + 2] & 0x3f); i += 3; }
+        else if ((b & 0xf8) === 0xf0) { cp = ((b & 0x07) << 18) | ((bytes[i + 1] & 0x3f) << 12) | ((bytes[i + 2] & 0x3f) << 6) | (bytes[i + 3] & 0x3f); i += 4; }
+        else { cp = 0xfffd; i += 1; }
+        if (cp < 0x10000) out += String.fromCharCode(cp);
+        else { cp -= 0x10000; out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff)); }
+    }
+    return out;
+}
+
+// ===== Base64 =====
+var DMG_B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+var DMG_B64_VAL = {};
+for (var b64i = 0; b64i < DMG_B64_CHARS.length; b64i++) DMG_B64_VAL[DMG_B64_CHARS[b64i]] = b64i;
+function dmgB64Encode(bytes) {
+    var out = "";
+    for (var i = 0; i < bytes.length; i += 3) {
+        var b0 = bytes[i] & 0xff;
+        var has1 = i + 1 < bytes.length, has2 = i + 2 < bytes.length;
+        var b1 = has1 ? bytes[i + 1] & 0xff : 0;
+        var b2 = has2 ? bytes[i + 2] & 0xff : 0;
+        out += DMG_B64_CHARS[b0 >> 2];
+        out += DMG_B64_CHARS[((b0 & 0x03) << 4) | (b1 >> 4)];
+        out += has1 ? DMG_B64_CHARS[((b1 & 0x0f) << 2) | (b2 >> 6)] : "=";
+        out += has2 ? DMG_B64_CHARS[b2 & 0x3f] : "=";
+    }
+    return out;
+}
+function dmgB64Decode(str) {
+    var s = String(str).replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/=]/g, "");
+    var bytes = [];
+    var buf = 0, bits = 0;
+    for (var i = 0; i < s.length; i++) {
+        var ch = s[i];
+        if (ch === "=") break;
+        var v = DMG_B64_VAL[ch];
+        if (v === undefined) continue;
+        buf = (buf << 6) | v;
+        bits += 6;
+        if (bits >= 8) { bits -= 8; bytes.push((buf >> bits) & 0xff); }
+    }
+    return bytes;
+}
+function dmgB64UrlEncodeUtf8(str) {
+    return dmgB64Encode(dmgUtf8Encode(str)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function dmgB64UrlDecodeToUtf8(b64url) {
+    return dmgUtf8Decode(dmgB64Decode(b64url));
+}
+
+// ===== AES (CBC, PKCS7) =====
+var DMG_AES_SBOX = [
+    0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+    0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+    0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+    0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+    0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+    0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+    0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+    0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+    0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+    0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+    0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+    0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+    0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+    0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+    0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+    0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
+];
+var DMG_AES_INV_SBOX = [
+    0x52,0x09,0x6a,0xd5,0x30,0x36,0xa5,0x38,0xbf,0x40,0xa3,0x9e,0x81,0xf3,0xd7,0xfb,
+    0x7c,0xe3,0x39,0x82,0x9b,0x2f,0xff,0x87,0x34,0x8e,0x43,0x44,0xc4,0xde,0xe9,0xcb,
+    0x54,0x7b,0x94,0x32,0xa6,0xc2,0x23,0x3d,0xee,0x4c,0x95,0x0b,0x42,0xfa,0xc3,0x4e,
+    0x08,0x2e,0xa1,0x66,0x28,0xd9,0x24,0xb2,0x76,0x5b,0xa2,0x49,0x6d,0x8b,0xd1,0x25,
+    0x72,0xf8,0xf6,0x64,0x86,0x68,0x98,0x16,0xd4,0xa4,0x5c,0xcc,0x5d,0x65,0xb6,0x92,
+    0x6c,0x70,0x48,0x50,0xfd,0xed,0xb9,0xda,0x5e,0x15,0x46,0x57,0xa7,0x8d,0x9d,0x84,
+    0x90,0xd8,0xab,0x00,0x8c,0xbc,0xd3,0x0a,0xf7,0xe4,0x58,0x05,0xb8,0xb3,0x45,0x06,
+    0xd0,0x2c,0x1e,0x8f,0xca,0x3f,0x0f,0x02,0xc1,0xaf,0xbd,0x03,0x01,0x13,0x8a,0x6b,
+    0x3a,0x91,0x11,0x41,0x4f,0x67,0xdc,0xea,0x97,0xf2,0xcf,0xce,0xf0,0xb4,0xe6,0x73,
+    0x96,0xac,0x74,0x22,0xe7,0xad,0x35,0x85,0xe2,0xf9,0x37,0xe8,0x1c,0x75,0xdf,0x6e,
+    0x47,0xf1,0x1a,0x71,0x1d,0x29,0xc5,0x89,0x6f,0xb7,0x62,0x0e,0xaa,0x18,0xbe,0x1b,
+    0xfc,0x56,0x3e,0x4b,0xc6,0xd2,0x79,0x20,0x9a,0xdb,0xc0,0xfe,0x78,0xcd,0x5a,0xf4,
+    0x1f,0xdd,0xa8,0x33,0x88,0x07,0xc7,0x31,0xb1,0x12,0x10,0x59,0x27,0x80,0xec,0x5f,
+    0x60,0x51,0x7f,0xa9,0x19,0xb5,0x4a,0x0d,0x2d,0xe5,0x7a,0x9f,0x93,0xc9,0x9c,0xef,
+    0xa0,0xe0,0x3b,0x4d,0xae,0x2a,0xf5,0xb0,0xc8,0xeb,0xbb,0x3c,0x83,0x53,0x99,0x61,
+    0x17,0x2b,0x04,0x7e,0xba,0x77,0xd6,0x26,0xe1,0x69,0x14,0x63,0x55,0x21,0x0c,0x7d
+];
+var DMG_AES_RCON = [0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36,0x6c,0xd8,0xab,0x4d];
+function dmgAesExpandKey(key) {
+    var Nk = key.length / 4;
+    var Nr = Nk + 6;
+    var w = [];
+    var i;
+    for (i = 0; i < Nk * 4; i++) w[i] = key[i] & 0xff;
+    for (i = Nk; i < 4 * (Nr + 1); i++) {
+        var t0 = w[(i - 1) * 4], t1 = w[(i - 1) * 4 + 1], t2 = w[(i - 1) * 4 + 2], t3 = w[(i - 1) * 4 + 3];
+        if (i % Nk === 0) {
+            var r = t0;
+            t0 = DMG_AES_SBOX[t1] ^ DMG_AES_RCON[i / Nk - 1];
+            t1 = DMG_AES_SBOX[t2];
+            t2 = DMG_AES_SBOX[t3];
+            t3 = DMG_AES_SBOX[r];
+        } else if (Nk > 6 && i % Nk === 4) {
+            t0 = DMG_AES_SBOX[t0]; t1 = DMG_AES_SBOX[t1]; t2 = DMG_AES_SBOX[t2]; t3 = DMG_AES_SBOX[t3];
+        }
+        w[i * 4] = w[(i - Nk) * 4] ^ t0;
+        w[i * 4 + 1] = w[(i - Nk) * 4 + 1] ^ t1;
+        w[i * 4 + 2] = w[(i - Nk) * 4 + 2] ^ t2;
+        w[i * 4 + 3] = w[(i - Nk) * 4 + 3] ^ t3;
+    }
+    return {w: w, Nr: Nr};
+}
+function dmgAesXtime(x) { return ((x << 1) ^ ((x & 0x80) ? 0x1b : 0)) & 0xff; }
+function dmgAesMul(a, b) {
+    var r = 0;
+    while (b) { if (b & 1) r ^= a; a = dmgAesXtime(a); b >>= 1; }
+    return r & 0xff;
+}
+// MixColumns 乘法查表 (2/3/9/11/13/14), 避免逐位乘法
+var DMG_AES_MUL = {};
+[2, 3, 9, 11, 13, 14].forEach(function (c) {
+    var t = [];
+    for (var x = 0; x < 256; x++) t[x] = dmgAesMul(x, c);
+    DMG_AES_MUL[c] = t;
+});
+function dmgAesAddRoundKey(s, w, round) {
+    for (var i = 0; i < 16; i++) s[i] ^= w[round * 16 + i];
+}
+function dmgAesEncryptBlock(block, ek) {
+    var s = block.slice(0, 16);
+    var Nr = ek.Nr, w = ek.w;
+    dmgAesAddRoundKey(s, w, 0);
+    for (var round = 1; round < Nr; round++) {
+        var i;
+        for (i = 0; i < 16; i++) s[i] = DMG_AES_SBOX[s[i]];
+        var t = s.slice();
+        for (i = 0; i < 4; i++) for (var r2 = 0; r2 < 4; r2++) s[r2 + i * 4] = t[r2 + ((i + r2) % 4) * 4];
+        for (i = 0; i < 4; i++) {
+            var a0 = s[i * 4], a1 = s[i * 4 + 1], a2 = s[i * 4 + 2], a3 = s[i * 4 + 3];
+            s[i * 4] = DMG_AES_MUL[2][a0] ^ DMG_AES_MUL[3][a1] ^ a2 ^ a3;
+            s[i * 4 + 1] = a0 ^ DMG_AES_MUL[2][a1] ^ DMG_AES_MUL[3][a2] ^ a3;
+            s[i * 4 + 2] = a0 ^ a1 ^ DMG_AES_MUL[2][a2] ^ DMG_AES_MUL[3][a3];
+            s[i * 4 + 3] = DMG_AES_MUL[3][a0] ^ a1 ^ a2 ^ DMG_AES_MUL[2][a3];
+        }
+        dmgAesAddRoundKey(s, w, round);
+    }
+    for (var j = 0; j < 16; j++) s[j] = DMG_AES_SBOX[s[j]];
+    var t2 = s.slice();
+    for (var c = 0; c < 4; c++) for (var r3 = 0; r3 < 4; r3++) s[r3 + c * 4] = t2[r3 + ((c + r3) % 4) * 4];
+    dmgAesAddRoundKey(s, w, Nr);
+    return s;
+}
+function dmgAesDecryptBlock(block, ek) {
+    var s = block.slice(0, 16);
+    var Nr = ek.Nr, w = ek.w;
+    dmgAesAddRoundKey(s, w, Nr);
+    for (var round = Nr - 1; round >= 1; round--) {
+        var t = s.slice();
+        for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) s[r + c * 4] = t[r + ((c - r + 4) % 4) * 4];
+        for (var i = 0; i < 16; i++) s[i] = DMG_AES_INV_SBOX[s[i]];
+        dmgAesAddRoundKey(s, w, round);
+        for (var col = 0; col < 4; col++) {
+            var a0 = s[col * 4], a1 = s[col * 4 + 1], a2 = s[col * 4 + 2], a3 = s[col * 4 + 3];
+            s[col * 4] = DMG_AES_MUL[14][a0] ^ DMG_AES_MUL[11][a1] ^ DMG_AES_MUL[13][a2] ^ DMG_AES_MUL[9][a3];
+            s[col * 4 + 1] = DMG_AES_MUL[9][a0] ^ DMG_AES_MUL[14][a1] ^ DMG_AES_MUL[11][a2] ^ DMG_AES_MUL[13][a3];
+            s[col * 4 + 2] = DMG_AES_MUL[13][a0] ^ DMG_AES_MUL[9][a1] ^ DMG_AES_MUL[14][a2] ^ DMG_AES_MUL[11][a3];
+            s[col * 4 + 3] = DMG_AES_MUL[11][a0] ^ DMG_AES_MUL[13][a1] ^ DMG_AES_MUL[9][a2] ^ DMG_AES_MUL[14][a3];
+        }
+    }
+    var t2 = s.slice();
+    for (var c2 = 0; c2 < 4; c2++) for (var r2 = 0; r2 < 4; r2++) s[r2 + c2 * 4] = t2[r2 + ((c2 - r2 + 4) % 4) * 4];
+    for (var j = 0; j < 16; j++) s[j] = DMG_AES_INV_SBOX[s[j]];
+    dmgAesAddRoundKey(s, w, 0);
+    return s;
+}
+function dmgAesCbcEncrypt(plainBytes, keyBytes, ivBytes) {
+    var ek = dmgAesExpandKey(keyBytes);
+    var pad = 16 - (plainBytes.length % 16);
+    var data = plainBytes.slice();
+    for (var i = 0; i < pad; i++) data.push(pad);
+    var out = [];
+    var prev = ivBytes.slice(0, 16);
+    for (var off = 0; off < data.length; off += 16) {
+        var block = [];
+        for (var j = 0; j < 16; j++) block.push(data[off + j] ^ prev[j]);
+        var enc = dmgAesEncryptBlock(block, ek);
+        for (var k = 0; k < 16; k++) out.push(enc[k]);
+        prev = enc;
+    }
+    return out;
+}
+function dmgAesCbcDecrypt(cipherBytes, keyBytes, ivBytes) {
+    var ek = dmgAesExpandKey(keyBytes);
+    var out = [];
+    var prev = ivBytes.slice(0, 16);
+    for (var off = 0; off + 16 <= cipherBytes.length; off += 16) {
+        var block = cipherBytes.slice(off, off + 16);
+        var dec = dmgAesDecryptBlock(block, ek);
+        for (var j = 0; j < 16; j++) out.push(dec[j] ^ prev[j]);
+        prev = block;
+    }
+    if (out.length) {
+        var pad = out[out.length - 1];
+        if (pad >= 1 && pad <= 16 && pad <= out.length) {
+            var ok = true;
+            for (var k = out.length - pad; k < out.length; k++) if (out[k] !== pad) ok = false;
+            if (ok) out = out.slice(0, out.length - pad);
+        }
+    }
+    return out;
+}
+function dmgAesEncryptB64(plain, keyStr, ivStr) {
+    return dmgB64Encode(dmgAesCbcEncrypt(dmgUtf8Encode(plain), dmgUtf8Encode(keyStr), dmgUtf8Encode(ivStr)));
+}
+function dmgAesDecryptB64ToUtf8(b64, keyBytes, ivBytes) {
+    return dmgUtf8Decode(dmgAesCbcDecrypt(dmgB64Decode(b64), keyBytes, ivBytes));
+}
+
+// ===== RSA (BigInt 窗口法 dmgModexp, PKCS#1 v1.5) =====
+var DMG_RSA_N_BIG = BigInt("0x" + DMG_RSA_N_HEX);
+var DMG_RSA_D_BIG = BigInt("0x" + DMG_RSA_D_HEX);
+// 固定窗口 w=5: 预计算 b^0..b^31, 指数按 5 位窗口从高位处理。
+// 2048 位指数下乘法次数由约 1024 降至约 440, 结果与逐位平方乘一致。
+function dmgModexp(b, e, m) {
+    if (m === 1n) return 0n;
+    b = b % m;
+    if (e === 0n) return 1n;
+    var W = 5, WSIZE = 32;
+    var table = [1n];
+    for (var i = 1; i < WSIZE; i++) table.push((table[i - 1] * b) % m);
+    var bits = e.toString(2);
+    var r = 1n;
+    var pos = 0;
+    var firstLen = bits.length % W;
+    if (firstLen) {
+        r = table[parseInt(bits.slice(0, firstLen), 2)];
+        pos = firstLen;
+    }
+    while (pos < bits.length) {
+        for (var s = 0; s < W; s++) r = (r * r) % m;
+        var wv = parseInt(bits.slice(pos, pos + W), 2);
+        if (wv) r = (r * table[wv]) % m;
+        pos += W;
+    }
+    return r;
+}
+function dmgHexToBytes(hex) {
+    var a = [];
+    for (var i = 0; i < hex.length; i += 2) a.push(parseInt(hex.substr(i, 2), 16));
+    return a;
+}
+// RSA CRT 加速 (v2.2.3): 每个上游响应都要做一次 1024 位私钥模幂, 实测约 28ms/次
+// (本机 VM; 手机 JS 引擎更慢), 多响应串行解密是冷开慢的重要成分。
+// 由 (e=65537, d, N) 可分解出 p、q (ed-1 的平方根因子法), 验证 p*q=N 后用 CRT 做
+// 两次 512 位模幂, 约快 3 倍。参数派生一次后存 Widget.storage 复用; 派生或校验失败
+// 一律回退原窗口法, 结果与原实现逐字节一致 (测试含等价断言)。
+function dmgGcdBig(a, b) { while (b !== 0n) { var t = a % b; a = b; b = t; } return a; }
+function dmgModInvBig(a, m) {
+    var b0 = m, x0 = 0n, x1 = 1n, aa = ((a % m) + m) % m;
+    if (m === 1n) return 0n;
+    while (aa > 1n) {
+        var q = aa / b0;
+        var t = b0; b0 = aa % b0; aa = t;
+        t = x0; x0 = x1 - q * x0; x1 = t;
+    }
+    if (x1 < 0n) x1 += m;
+    return x1;
+}
+function dmgRsaCrtDerive() {
+    var e = 65537n, d = DMG_RSA_D_BIG, n = DMG_RSA_N_BIG;
+    var k = e * d - 1n;
+    if (k <= 0n) return null;
+    var r = k, t = 0;
+    while ((r & 1n) === 0n) { r >>= 1n; t++; }
+    var bases = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n, 43n, 47n, 53n];
+    for (var bi = 0; bi < bases.length; bi++) {
+        var x = dmgModexp(bases[bi], r, n);
+        if (x === 1n || x === n - 1n) continue;
+        for (var i = 0; i < t; i++) {
+            var y = (x * x) % n;
+            if (y === 1n) {
+                var p = dmgGcdBig(x - 1n, n);
+                if (p > 1n && p < n) {
+                    var q = n / p;
+                    if (p * q === n) {
+                        if (p < q) { var tmp = p; p = q; q = tmp; }
+                        var crt = {p: p, q: q, dp: d % (p - 1n), dq: d % (q - 1n), qinv: dmgModInvBig(q, p)};
+                        // 自检: CRT 解密 e 加密的探针值须还原
+                        if (dmgRsaCrtApply(dmgModexp(42n, e, n), crt) === 42n) return crt;
+                        return null;
+                    }
+                }
+                break;
+            }
+            if (y === n - 1n) break;
+            x = y;
+        }
+    }
+    return null;
+}
+function dmgRsaCrtApply(c, crt) {
+    var m1 = dmgModexp(c % crt.p, crt.dp, crt.p);
+    var m2 = dmgModexp(c % crt.q, crt.dq, crt.q);
+    var h = (crt.qinv * (m1 - m2)) % crt.p;
+    if (h < 0n) h += crt.p;
+    return m2 + h * crt.q;
+}
+var DMG_RSA_CRT = undefined; // undefined=未解析, false=派生失败走原法, 对象=CRT 参数
+var DMG_RSA_DECRYPTS = 0;
+function dmgRsaCrtFromStorage() {
+    if (!dmgStorageAvailable()) return null;
+    var v = null;
+    try { v = Widget.storage.get("pp-rsacrt:v1"); } catch (e) { return null; }
+    if (v == null) return null;
+    if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return null; } }
+    if (!v || !v.p || !v.q || !v.dp || !v.dq || !v.qinv) return null;
+    try {
+        var crt = {p: BigInt("0x" + v.p), q: BigInt("0x" + v.q), dp: BigInt("0x" + v.dp), dq: BigInt("0x" + v.dq), qinv: BigInt("0x" + v.qinv)};
+        if (crt.p * crt.q !== DMG_RSA_N_BIG) return null;
+        if (dmgRsaCrtApply(dmgModexp(42n, 65537n, DMG_RSA_N_BIG), crt) !== 42n) return null;
+        return crt;
+    } catch (e) { return null; }
+}
+function dmgRsaCrtToStorage(crt) {
+    if (!dmgStorageAvailable()) return;
+    try {
+        Widget.storage.set("pp-rsacrt:v1", {p: crt.p.toString(16), q: crt.q.toString(16), dp: crt.dp.toString(16), dq: crt.dq.toString(16), qinv: crt.qinv.toString(16)});
+    } catch (e) {}
+}
+function dmgRsaDecryptBig(c) {
+    if (DMG_RSA_CRT === undefined) DMG_RSA_CRT = dmgRsaCrtFromStorage();
+    if (!DMG_RSA_CRT && DMG_RSA_CRT !== false) {
+        // 首次派生约需数次模幂, 单请求调用不值得: 本次运行第 3 次解密起才派生
+        DMG_RSA_DECRYPTS++;
+        if (DMG_RSA_DECRYPTS >= 3) {
+            var der = null;
+            try { der = dmgRsaCrtDerive(); } catch (e) { der = null; }
+            if (der) { DMG_RSA_CRT = der; dmgRsaCrtToStorage(der); }
+            else DMG_RSA_CRT = false;
+        }
+    }
+    if (DMG_RSA_CRT) {
+        // storage 被清空 (用户清模块数据) 时回写参数, 免下次运行重新派生
+        if (dmgStorageAvailable()) {
+            var has = false;
+            try { has = Widget.storage.get("pp-rsacrt:v1") != null; } catch (e) {}
+            if (!has) dmgRsaCrtToStorage(DMG_RSA_CRT);
+        }
+        return dmgRsaCrtApply(c, DMG_RSA_CRT);
+    }
+    return dmgModexp(c, DMG_RSA_D_BIG, DMG_RSA_N_BIG);
+}
+function dmgRsaDecryptKeyBytes(b64) {
+    var bytes = dmgB64Decode(b64);
+    var c = 0n;
+    for (var i = 0; i < bytes.length; i++) c = (c << 8n) | BigInt(bytes[i]);
+    var m = dmgRsaDecryptBig(c);
+    var mhex = m.toString(16).padStart(512, "0");
+    var mb = dmgHexToBytes(mhex);
+    var j = 2;
+    while (j < mb.length && mb[j] !== 0) j++;
+    return mb.slice(j + 1);
+}
+
+// ===== 上游接口 =====
+function dmgApiDecrypt(body) {
+    var txt = String(body == null ? "" : body).trim();
+    try { return JSON.parse(txt); } catch (e) {}
+    var parts = txt.split(".");
+    if (parts.length !== 2) throw new Error("接口响应解密失败");
+    var keyBytes = dmgRsaDecryptKeyBytes(parts[0]);
+    var ivBytes = keyBytes.slice().reverse();
+    return JSON.parse(dmgAesDecryptB64ToUtf8(parts[1], keyBytes, ivBytes));
+}
+// 在途请求去重 (v2.2.3): 同一入口内相同 path+params 的并发请求合并为一次
+// (认证头含时间戳, 但同参响应等价)。仅合并在途请求, 完成即清除, 不做结果缓存。
+var DMG_API_INFLIGHT = {};
+async function dmgApiGet(path, params, timeoutSec) {
+    var key = path + "|" + JSON.stringify(params || {});
+    if (DMG_API_INFLIGHT[key]) return DMG_API_INFLIGHT[key];
+    var p = dmgApiGetOnce(path, params, timeoutSec);
+    DMG_API_INFLIGHT[key] = p;
+    try { return await p; } finally { if (DMG_API_INFLIGHT[key] === p) delete DMG_API_INFLIGHT[key]; }
+}
+// 失败重试一次 (上游单请求 p90 约 1.9 秒且偶有瞬时失败; 重试只在失败路径付出代价)
+async function dmgApiGetRetry(path, params, timeoutSec) {
+    try { return await dmgApiGet(path, params, timeoutSec); }
+    catch (e) { return await dmgApiGet(path, params, timeoutSec); }
+}
+async function dmgApiGetOnce(path, params, timeoutSec) {
+    var ts = String(Date.now());
+    var plainB64 = dmgB64Encode(dmgUtf8Encode("0.1.0-" + ts + "-3-1.0.0-win32"));
+    var auth = dmgAesEncryptB64(plainB64, DMG_AUTH_KEY, DMG_AUTH_IV);
+    var url = DMG_BASE + path;
+    var qs = [];
+    for (var k in params) {
+        var v = params[k];
+        if (v !== null && v !== undefined && v !== "") qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(String(v)));
+    }
+    if (qs.length) url += "?" + qs.join("&");
+    var res = await Widget.http.request({
+        url: url,
+        method: "GET",
+        headers: {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "x-version": "2024-09-24",
+            "appid": "4150439554430627",
+            "system": "3",
+            "requrl": DMG_BASE,
+            "ts": ts,
+            "authentication": auth
+        },
+        timeout: timeoutSec || 15,
+        decodable: false
+    });
+    var obj = dmgApiDecrypt(res.data);
+    if (Number(obj && obj.code) !== 20000) throw new Error("接口请求未成功(code " + (obj && obj.code) + ")");
+    return obj.data;
+}
+
+function dmgParseContinu(continu) {
+    var s = String(continu == null ? "" : continu).trim();
+    if (!s) return null;
+    var n = 0, m;
+    if ((m = s.match(/^\s*(\d+)\s*[|#]/))) n = Number(m[1]);
+    else if ((m = s.match(/更新至\s*(\d+)\s*集/))) n = Number(m[1]);
+    else if ((m = s.match(/全\s*(\d+)\s*集/))) n = Number(m[1]);
+    else if ((m = s.match(/(\d+)\s*集全/))) n = Number(m[1]);
+    else if ((m = s.match(/^\s*(\d+)\s*全/))) n = Number(m[1]);
+    else if ((m = s.match(/^\s*第\s*(\d+)\s*集/))) n = Number(m[1]);
+    else if ((m = s.match(/^\s*(\d+)\s*集/))) n = Number(m[1]);
+    else if ((m = s.match(/^\s*(\d+)\s*$/))) n = Number(m[1]);
+    if (!(n >= 1) || n > 100000) {
+        var sch0 = s.replace(/更$/, "").trim();
+        return sch0 ? {episode: 0, ended: false, schedule: sch0} : null;
+    }
+    // 完结判定: 含完结/全集字样, 或集数后无排期信号 (更/连载/休播/更新/播出);
+    // 「1180#休播中」为休播非完结, 仍出更新至N集
+    var ended = /完结|完結|全集|集全/.test(s) || /全\s*\d+\s*集/.test(s) || /^\s*\d+\s*全/.test(s) || !/更|连载|休播|更新|播出/.test(s);
+    var schedule = "";
+    if (!ended) {
+        var sep = Math.max(s.indexOf("|"), s.indexOf("#"));
+        var rest = sep >= 0 ? s.slice(sep + 1)
+            : s.replace(/更新至\s*\d+\s*集/, "").replace(/^\s*第\s*\d+\s*集/, "").replace(/^\s*\d+\s*(集全|集|全)?/, "");
+        schedule = rest.replace(/更新$/, "").replace(/更$/, "").trim();
+    }
+    return {episode: n, ended: ended, schedule: schedule};
+}
+function dmgStripSeason(title) {
+    var t = String(title || "").trim();
+    for (var i = 0; i < 3; i++) {
+        var nt = t.replace(/第[0-9一二三四五六七八九十百零]+[季部]/g, "")
+                  .replace(/\s*第[0-9一二三四五六七八九十百零]+[篇章]\s*$/, "")
+                  .replace(/\s*(年番|剧场版|特别篇|总集篇|最终季|OVA|SP)\s*$/i, "")
+                  .trim();
+        if (nt === t) break;
+        t = nt;
+    }
+    var q = t.replace(/\s+/g, "");
+    return q || String(title || "").replace(/\s+/g, "");
+}
+function dmgStorageAvailable() {
+    return typeof Widget !== "undefined" && Widget && Widget.storage && typeof Widget.storage.get === "function" && typeof Widget.storage.set === "function";
+}
+function dmgNormTitle(s) {
+    return String(s == null ? "" : s).replace(/[\s·：:（）()【】\[\]《》「」『』・\-—_~～!！?？,，.。/、|｜"'’‘“”]/g, "").toLowerCase();
+}
+
+// 动漫共和国当前集数（动画第三源）：标题强匹配（精确/去季号后缀精确）才采信 continu 集数
+const DmghgCur = {
+  inflight: {},
+  key(id, title) { return "dmgcur:" + (Number(id) > 0 ? Number(id) : dmgNormTitle(title)); },
+  read(id, title) {
+    try {
+      const v = Widget.storage.get(this.key(id, title));
+      if (v && typeof v === "object" && typeof v.cur === "number") {
+        const age = Date.now() - (Number(v.ts) || 0);
+        if (age >= 0 && age < 12 * 3600000) return v.cur;
+      }
+    } catch (e) {}
+    return null;
+  },
+  write(id, title, cur) {
+    try { Widget.storage.set(this.key(id, title), { cur, ts: Date.now() }); } catch (e) {}
+  },
+  async fetch(title, id) {
+    const t = String(title || "").trim();
+    if (!t) return 0;
+    const hit = this.read(id, t);
+    if (hit !== null) return hit;
+    const k = this.key(id, t);
+    if (this.inflight[k]) return this.inflight[k];
+    const p = (async () => {
+      let data;
+      // 单次请求不重试：上游对高频搜索返回 429209 限流，重试只会加重；失败不写负缓存，下次加载再试
+      try { data = await dmgApiGet("/pc/video/search", { key: t, page: 1, limit: 40 }, 10); }
+      catch (e) { return 0; }
+      const items = (data && Array.isArray(data.items)) ? data.items : [];
+      const qn = dmgNormTitle(t), qs = dmgNormTitle(dmgStripSeason(t));
+      let cur = 0;
+      for (const o of items) {
+        if (!o || !o.name) continue;
+        const b = dmgParseContinu(o.continu);
+        if (!b || !(b.episode > 0)) continue;
+        const cn = dmgNormTitle(o.name);
+        const cs = dmgNormTitle(dmgStripSeason(o.name));
+        if (cn === qn || (cs && qs && cs === qs)) cur = Math.max(cur, b.episode);
+      }
+      this.write(id, t, cur);
+      return cur;
+    })();
+    this.inflight[k] = p;
+    try { return await p; } finally { if (this.inflight[k] === p) delete this.inflight[k]; }
+  }
+};
+
 const TmdbInfo = {
-  empty() { return { total: 0, ended: false, vote: 0, cur: 0, origin: [], lang: "", seasons: [] }; },
+  empty() { return { total: 0, ended: false, vote: 0, cur: 0, airCur: -1, genres: [], origin: [], lang: "", seasons: [] }; },
   key(id) { return "tmdbinfo:" + id; },
   read(id) {
     try {
       const v = Widget.storage.get(this.key(id));
       if (!v || typeof v !== "object" || !Array.isArray(v.seasons)) return null;
+      if (!v.ended && typeof v.airCur !== "number") return null; // v2.2.5 前缓存无分集日期累计，强制重取一次
       const age = Date.now() - (Number(v.ts) || 0);
-      const ttl = Number(v.total) > 0 ? 30 * 86400000 : 7 * 86400000;
+      const ttl = v.ended ? 30 * 86400000 : (Number(v.total) > 0 ? 12 * 3600000 : 7 * 86400000);
       return age >= 0 && age < ttl ? v : null;
     } catch (e) { return null; }
   },
@@ -595,6 +1151,44 @@ const TmdbInfo = {
       if (pair[0] > 0 && pair[0] < season) sum += pair[1];
     }
     return sum + (Number(episode) || 0);
+  },
+  todayStr() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  },
+  // TMDB 分集播出日期累计（与 Rex 原生播出日历同口径：air_date ≤ 设备本地今天）；
+  // last_episode_to_air 不含当天播出的集，天然慢一天，故连载剧补一次最新季分集请求。
+  // 返回 -1 表示日期不可用（请求失败/日期全缺失），调用方退回其他源。
+  async fetchAir(id, info) {
+    const seasons = (info.seasons || []).filter(pair => pair[0] > 0);
+    if (!seasons.length) return -1;
+    const latest = Math.max(...seasons.map(pair => pair[0]));
+    const prior = seasons.filter(pair => pair[0] < latest).reduce((sum, pair) => sum + pair[1], 0);
+    const key = "tmdbair:" + id + ":" + latest;
+    let dates = null;
+    try {
+      const v = Widget.storage.get(key);
+      if (v && Array.isArray(v.dates)) {
+        const age = Date.now() - (Number(v.ts) || 0);
+        if (age >= 0 && age < 12 * 3600000) dates = v.dates;
+      }
+    } catch (e) {}
+    if (!dates) {
+      try {
+        const s = await Widget.tmdb.get("tv/" + id + "/season/" + latest, { params: { language: "zh-CN" } });
+        const eps = (s && Array.isArray(s.episodes)) ? s.episodes : [];
+        dates = eps.slice()
+          .sort((a, b) => (Number(a && a.episode_number) || 0) - (Number(b && b.episode_number) || 0))
+          .map(e => String((e && e.air_date) || ""));
+        try { Widget.storage.set(key, { dates, ts: Date.now() }); } catch (e) {}
+      } catch (e) { return -1; }
+    }
+    if (!dates.some(d => /^\d{4}-\d{2}-\d{2}$/.test(d))) return -1;
+    const today = this.todayStr();
+    let n = 0;
+    for (const d of dates) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today) n++;
+    return prior + n;
   },
   async fetchOne(id) {
     const hit = this.read(id);
@@ -616,6 +1210,10 @@ const TmdbInfo = {
       }
       info.origin = (Array.isArray(d.origin_country) ? d.origin_country : []).map(c => String(c || "").toUpperCase()).filter(Boolean);
       info.lang = String(d.original_language || "").toLowerCase();
+      info.genres = (Array.isArray(d.genres) ? d.genres : []).map(g => Math.floor(Number(g && g.id)) || 0).filter(x => x > 0);
+      if (!info.ended) {
+        try { info.airCur = await this.fetchAir(id, info); } catch (e) { info.airCur = -1; }
+      }
     } catch (e) {
       return info;
     }
@@ -636,24 +1234,33 @@ const TmdbInfo = {
       if (!it || it.mediaType !== "tv") continue;
       const m = /^(?:douban-airing|tmdb):tv:(\d+)$/.exec(String(it.link || it.id || ""));
       if (!m) continue;
-      jobs.push(this.fetchOne(Number(m[1])).then(info => {
+      jobs.push(this.fetchOne(Number(m[1])).then(async info => {
         // 评分回填：条目评分 > TMDB vote_average > 豆瓣评分
         let rating = Number(it.rating) > 0 ? Number(it.rating) : 0;
         if (!rating && info.vote > 0) rating = info.vote;
         if (!rating) { const dr = parseFloat(it.doubanRating); if (dr > 0) rating = dr; }
         if (rating > 0) it.rating = Math.round(rating * 10) / 10;
-        // 当前集数：episodeText 解析 > SxxEyy 按季累计 > last_episode_to_air 累计
+        // 当前集数三源取大：豆瓣 episodeText / TMDB 分集播出日期累计 / 动漫共和国 continu（动画）
         const firstLine = typeof it.description === "string" ? it.description.split("\n")[0] : "";
         const st = parseEpisodeState(it.durationText) || parseEpisodeState(firstLine) || {};
-        let cur = st.cur || 0;
-        const unit = st.unit || "集";
-        if (st.se) cur = this.cumulative(info.seasons, st.seSeason, st.seEpisode);
-        if (!cur && !st.ended && info.cur > 0) cur = info.cur;
         const total = info.total > 0 ? info.total : (st.total || 0);
+        let baseCur = st.cur || 0;
+        if (st.se) baseCur = this.cumulative(info.seasons, st.seSeason, st.seEpisode);
+        let tmdbCur = (typeof info.airCur === "number" && info.airCur > 0) ? info.airCur : 0;
+        // 护栏：TMDB 分集日期被批量填错会虚高到全集——tmdbCur 已达总集数但豆瓣明确连载未完结时不采信
+        if (tmdbCur > 0 && total > 0 && tmdbCur >= total && baseCur > 0 && !st.ended && !info.ended) tmdbCur = 0;
+        let dmgCur = 0;
+        const isAnime = (Array.isArray(info.genres) && info.genres.includes(16)) || /动画/.test(String(it.genreTitle || ""));
+        if (isAnime && !info.ended && !st.ended) {
+          try { dmgCur = await DmghgCur.fetch(it.title, Number(m[1])); } catch (e) { dmgCur = 0; }
+        }
+        let cur = Math.max(baseCur, tmdbCur, dmgCur, (!st.ended && info.cur > 0) ? info.cur : 0);
+        if (total > 0 && cur > total) cur = total;
+        const unit = st.unit || "集";
         const ended = info.ended || !!st.ended || (total > 0 && cur > 0 && cur >= total);
         let dur = "";
         if (ended) { const t = total > 0 ? total : cur; if (t > 0) dur = "全" + t + unit; }
-        else if (st.se && it.durationText) dur = it.durationText;
+        else if (st.se && it.durationText && cur === baseCur) dur = it.durationText;
         else if (cur > 0 && st.cur === cur && it.durationText) dur = it.durationText;
         else if (cur > 0) dur = "更新至" + cur + unit;
         else if (total > 0) dur = "共" + total + unit;

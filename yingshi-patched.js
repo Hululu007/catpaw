@@ -10,7 +10,7 @@ WidgetMetadata = {
   description: "聚合豆瓣、TMDB、IMDB和Bangumi的影视动画榜单（修复版：IMDb 榜单改用官方数据集+TMDB匹配，副标题统一为年份·类型·评分，剧集补 TMDB 集数角标）",
   author: "阿米诺斯",
   site: "https://widgets-xd.vercel.app",
-  version: "1.3.10",
+  version: "1.3.11",
   requiredVersion: "0.0.2",
   detailCacheDuration: 3600,
   modules: [
@@ -1432,7 +1432,7 @@ async function loadTmdbTrendingData() {
     }
 }
 
-async function loadTodayHotTV(params) {
+async function __ysOrig_loadTodayHotTV(params) {
   const page = parseInt(params.page) || 1;
   const region = params.sort_by || '';
   
@@ -1524,7 +1524,7 @@ async function loadTodayHotTV(params) {
   return filterBlockedItems(items);
 }
 
-async function loadTodayHotMovies(params) {
+async function __ysOrig_loadTodayHotMovies(params) {
   const page = parseInt(params.page) || 1;
   const region = params.sort_by || '';
   
@@ -1616,13 +1616,13 @@ async function loadTodayHotMovies(params) {
   return filterBlockedItems(items);
 }
 
-async function tmdbTopRated(params) {
+async function __ysOrig_tmdbTopRated(params) {
     const type = params.type || 'movie';
     const api = type === 'movie' ? `movie/top_rated` : `tv/top_rated`;
     return await fetchTmdbData(api, params);
 }
 
-async function tmdbUpcomingMovies(params) {
+async function __ysOrig_tmdbUpcomingMovies(params) {
     const api = "discover/movie";
     const beijingDate = getBeijingDate();
     const discoverParams = {
@@ -1652,7 +1652,7 @@ async function tmdbUpcomingMovies(params) {
     return await fetchTmdbData(api, discoverParams);
 }
 
-async function tmdbDiscoverByNetwork(params = {}) {
+async function __ysOrig_tmdbDiscoverByNetwork(params = {}) {
     const api = "discover/tv";
     const beijingDate = getBeijingDate();
     const discoverParams = {
@@ -1675,7 +1675,7 @@ async function tmdbDiscoverByNetwork(params = {}) {
     return await fetchTmdbData(api, discoverParams);
 }
 
-async function tmdbCompanies(params = {}) {
+async function __ysOrig_tmdbCompanies(params = {}) {
     const api = "discover/movie";
     const beijingDate = getBeijingDate();
     const withCompanies = String(params.with_companies || '').trim();
@@ -2398,7 +2398,7 @@ async function loadDetail(link) {
 }
 
 // ===============豆瓣功能函数===============
-async function loadDoubanItemsFromApi(params = {}) {
+async function __ysOrig_loadDoubanItemsFromApi(params = {}) {
   const { start, limit } = calculatePagination(params);
   const url = params.url;
   const apiUrl = `${url}?start=${start}&count=${limit}&updated_at&items_only=1&for_mobile=1`;
@@ -2693,7 +2693,7 @@ function detectAndAssignTypePreferences(items) {
   return itemsWithPreferences;
 }
 
-async function loadDoubanHotListWithTmdb(params = {}) {
+async function __ysOrig_loadDoubanHotListWithTmdb(params = {}) {
   const url = params.url;
   
   const uriMatch = url.match(/uri=([^&]+)/);
@@ -2754,11 +2754,11 @@ async function loadDoubanHotListWithTmdb(params = {}) {
   return imdbItems;
 }
 
-async function loadDoubanRecommendMovies(params = {}) {
+async function __ysOrig_loadDoubanRecommendMovies(params = {}) {
   return await loadDoubanRecommendItems(params, "movie");
 }
 
-async function loadDoubanRecommendShows(params = {}) {
+async function __ysOrig_loadDoubanRecommendShows(params = {}) {
   return await loadDoubanRecommendItems(params, "tv");
 }
 
@@ -3229,7 +3229,7 @@ async function fetchImdbItemsForDouban(scItems) {
     return allItems;
 }
 
-async function loadEnhancedDoubanList(params = {}) {
+async function __ysOrig_loadEnhancedDoubanList(params = {}) {
     const url = params.url;
     
     if (url.includes("douban.com/doulist/")) {
@@ -3244,7 +3244,7 @@ async function loadEnhancedDoubanList(params = {}) {
     }
     else if (url.includes("douban.com/doubanapp/dispatch")) {
         const parsedUrl = parseDoubanAppDispatchUrl(url);
-        return loadEnhancedDoubanList({ ...params, url: parsedUrl });
+        return __ysOrig_loadEnhancedDoubanList({ ...params, url: parsedUrl });
     }
     
     return [];
@@ -3946,7 +3946,7 @@ async function imdbBuildItems(rows, startRank) {
   return out.filter(Boolean);
 }
 
-async function loadImdbCardItems(params = {}) {
+async function __ysOrig_loadImdbCardItems(params = {}) {
   const url = params.url || "";
   const { start, limit } = calculatePagination(params);
   // Top250 电影 / 剧集：内嵌官方数据集名单
@@ -5363,7 +5363,7 @@ async function processBangumiPage_bg(url, categoryHint, currentPageString, ranki
     return results;
 }
 
-async function fetchRecentHot_bg(params = {}) { 
+async function __ysOrig_fetchRecentHot_bg(params = {}) { 
     const page = params.page || "1";
     const category = CONSTANTS_bg.MEDIA_TYPES.ANIME; 
     const url = `${WidgetConfig_bg.BGM_BASE_URL}/${category}/browser/?sort=trends&page=${page}`;
@@ -5372,7 +5372,7 @@ async function fetchRecentHot_bg(params = {}) {
     catch (error) { console.error(`${CONSTANTS_bg.LOG_PREFIX_GENERAL} [模式] fetchRecentHot_bg(页码:${page}) 发生顶层错误:`, error.message); return []; }
 }
 
-async function fetchAirtimeRanking_bg(params = {}) { 
+async function __ysOrig_fetchAirtimeRanking_bg(params = {}) { 
     const category = CONSTANTS_bg.MEDIA_TYPES.ANIME; 
     
     const page = params.page || "1";
@@ -5533,7 +5533,7 @@ async function enhanceCalendarItemInBackground_bg(apiItemData, initialVideoItem)
     }
 }
 
-async function fetchDailyCalendarApi_bg(params = {}) { 
+async function __ysOrig_fetchDailyCalendarApi_bg(params = {}) { 
     const filterType = params.filterType || "today";
     const specificWeekdayParam = (filterType === "specific_day") ? params.specificWeekday : null;
     const sortOrder = params.dailySortOrder || "popularity_rat_bgm";
@@ -5690,7 +5690,7 @@ async function fetchDailyCalendarApi_bg(params = {}) {
     }
 }
 
-async function fetchBangumiTagPage_bg(params = {}) {
+async function __ysOrig_fetchBangumiTagPage_bg(params = {}) {
     const category = CONSTANTS_bg.MEDIA_TYPES.ANIME; 
     const tagKeyword = params.tag_keyword || "";
     const sort = params.sort || "rank"; 
@@ -5901,8 +5901,11 @@ const __ysEpisodeInfo = {
     }
     let gt = String(item.genreTitle || "");
     gt = gt.replace(/(^|[•·,，、\s]+)总\d+集(?=$|[•·,，、\s])/g, "$1").replace(/[•·,，、\s]+$/, "").trim();
-    const sep = gt.indexOf("•") >= 0 ? "•" : (gt.indexOf(",") >= 0 || gt.indexOf("，") >= 0 ? "," : (/\s/.test(gt) ? " " : "•"));
+    // 与已验证链路（动漫共和国/平台剧场）同形：genreTitle 用逗号分隔，评分一位小数
+    gt = gt.replace(/[•·]/g, ",");
+    const sep = /[,，]/.test(gt) ? "," : (/\s/.test(gt) ? " " : ",");
     const rating = Number(item.rating);
+    if (isFinite(rating) && rating > 0) item.rating = Math.round(rating * 10) / 10;
     if (isFinite(rating) && rating > 0 && gt.indexOf("★") < 0) gt = gt ? gt + sep + "★" + rating.toFixed(1) : "★" + rating.toFixed(1);
     if (displayTotal > 0) gt = gt ? gt + sep + "总" + displayTotal + "集" : "总" + displayTotal + "集";
     if (gt) item.genreTitle = gt;
@@ -5916,9 +5919,10 @@ const __ysEpisodeInfo = {
       item.id = link;
       item.type = "url";
       item.link = link;
-      delete item.tmdbId;
-      delete item.tmdb_id;
-      for (const k of Object.keys(item)) { if (k.indexOf("tmdb_") === 0) delete item[k]; }
+      // 字段白名单修剪：只保留已验证链路同形字段，其余（tmdb 身份、genreItems、
+      // backdropPaths、peoples 等）全部剥离，避免宿主按 TMDB 身份重建或字段表过滤丢弃
+      const keep = { id: 1, link: 1, type: 1, title: 1, mediaType: 1, description: 1, genreTitle: 1, releaseDate: 1, posterPath: 1, backdropPath: 1, coverUrl: 1, detailPoster: 1, rating: 1, durationText: 1, subtitle: 1, bgm_id: 1 };
+      for (const k of Object.keys(item)) { if (!keep[k]) delete item[k]; }
     }
   },
   async apply(items) {
@@ -5971,17 +5975,24 @@ function __ysApplySubtitle(items) {
     return item;
   });
 }
-(function __ysWrapListEntries() {
-  const names = ["loadTodayHotTV","loadTodayHotMovies","tmdbTopRated","tmdbUpcomingMovies","tmdbDiscoverByNetwork","tmdbCompanies","loadEnhancedDoubanList","loadDoubanHotListWithTmdb","loadDoubanItemsFromApi","loadDoubanRecommendMovies","loadDoubanRecommendShows","loadImdbCardItems","fetchRecentHot_bg","fetchAirtimeRanking_bg","fetchDailyCalendarApi_bg","fetchBangumiTagPage_bg"];
-  for (let i = 0; i < names.length; i++) {
-    const n = names[i];
-    try {
-      const orig = eval(n);
-      if (typeof orig === "function") {
-        const wrapped = async function (params) { return __ysApplySubtitle(await __ysEpisodeInfo.apply(await orig(params))); };
-        eval(n + " = wrapped");
-      }
-    } catch (e) {}
-  }
-})();
+// 入口包装（v1.3.11）：显式函数声明包装，替代 eval 重绑。
+// eval 按字符串找函数名在加密/混淆运行时可能静默失败（try/catch 吞掉），
+// 导致集数/副标题 apply 在真机上从未执行；显式声明与入口同名，宿主按名调用即命中。
+async function __ysWrapEntry(orig, params) { return __ysApplySubtitle(await __ysEpisodeInfo.apply(await orig(params))); }
+async function loadTodayHotTV(params) { return __ysWrapEntry(__ysOrig_loadTodayHotTV, params || {}); }
+async function loadTodayHotMovies(params) { return __ysWrapEntry(__ysOrig_loadTodayHotMovies, params || {}); }
+async function tmdbTopRated(params) { return __ysWrapEntry(__ysOrig_tmdbTopRated, params || {}); }
+async function tmdbUpcomingMovies(params) { return __ysWrapEntry(__ysOrig_tmdbUpcomingMovies, params || {}); }
+async function tmdbDiscoverByNetwork(params) { return __ysWrapEntry(__ysOrig_tmdbDiscoverByNetwork, params || {}); }
+async function tmdbCompanies(params) { return __ysWrapEntry(__ysOrig_tmdbCompanies, params || {}); }
+async function loadEnhancedDoubanList(params) { return __ysWrapEntry(__ysOrig_loadEnhancedDoubanList, params || {}); }
+async function loadDoubanHotListWithTmdb(params) { return __ysWrapEntry(__ysOrig_loadDoubanHotListWithTmdb, params || {}); }
+async function loadDoubanItemsFromApi(params) { return __ysWrapEntry(__ysOrig_loadDoubanItemsFromApi, params || {}); }
+async function loadDoubanRecommendMovies(params) { return __ysWrapEntry(__ysOrig_loadDoubanRecommendMovies, params || {}); }
+async function loadDoubanRecommendShows(params) { return __ysWrapEntry(__ysOrig_loadDoubanRecommendShows, params || {}); }
+async function loadImdbCardItems(params) { return __ysWrapEntry(__ysOrig_loadImdbCardItems, params || {}); }
+async function fetchRecentHot_bg(params) { return __ysWrapEntry(__ysOrig_fetchRecentHot_bg, params || {}); }
+async function fetchAirtimeRanking_bg(params) { return __ysWrapEntry(__ysOrig_fetchAirtimeRanking_bg, params || {}); }
+async function fetchDailyCalendarApi_bg(params) { return __ysWrapEntry(__ysOrig_fetchDailyCalendarApi_bg, params || {}); }
+async function fetchBangumiTagPage_bg(params) { return __ysWrapEntry(__ysOrig_fetchBangumiTagPage_bg, params || {}); }
 

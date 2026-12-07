@@ -10,7 +10,7 @@ WidgetMetadata = {
   description: "聚合豆瓣、TMDB、IMDB和Bangumi的影视动画榜单（修复版：IMDb 榜单改用官方数据集+TMDB匹配，副标题统一为年份·类型·评分，剧集补 TMDB 集数角标）",
   author: "阿米诺斯",
   site: "https://widgets-xd.vercel.app",
-  version: "1.3.8",
+  version: "1.3.9",
   requiredVersion: "0.0.2",
   detailCacheDuration: 3600,
   modules: [
@@ -2297,8 +2297,34 @@ async function manageBlockedItems(params) {
   return resultItems;
 }
 
+async function __ysLoadAiringDetail(tmdbId) {
+  const item = { id: Number(tmdbId), type: "tmdb", mediaType: "tv" };
+  try {
+    const response = await Widget.tmdb.get("tv/" + tmdbId, { params: { language: "zh-CN" } });
+    const info = response && response.data ? response.data : response;
+    if (info && (info.name || info.title)) {
+      item.title = String(info.name || info.title || "");
+      if (info.poster_path) item.posterPath = String(info.poster_path);
+      if (info.backdrop_path) item.backdropPath = String(info.backdrop_path);
+      const air = String(info.first_air_date || info.release_date || "");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(air)) item.releaseDate = air;
+      const rating = Number(info.vote_average);
+      if (isFinite(rating) && rating > 0) item.rating = Math.round(rating * 10) / 10;
+      if (info.overview) item.description = String(info.overview);
+      if (Array.isArray(info.genres) && info.genres.length) {
+        const gt = info.genres.map(function (g) { return String((g && g.name) || ""); }).filter(Boolean).join("•");
+        if (gt) item.genreTitle = gt;
+      }
+    }
+  } catch (e) {}
+  return item;
+}
+
 async function loadDetail(link) {
   try {
+    const airM = String(link || "").match(/^yingshi-air:tv:(\d+)$/);
+    if (airM) return await __ysLoadAiringDetail(airM[1]);
+
     if (link.startsWith("block://")) {
       const parts = link.replace("block://", "").split("/");
       const [id, mediaType, encodedTitle] = parts;
@@ -5855,6 +5881,7 @@ const __ysEpisodeInfo = {
   },
   applyToItem(item, info) {
     if (!info || info.failed) return;
+    const tmdbId = this.tvIdOf(item);
     const total = Math.floor(Number(info.total)) || 0;
     let cur = Math.floor(Number(info.cur)) || 0;
     if (total > 0 && cur > total) cur = total;
@@ -5865,7 +5892,13 @@ const __ysEpisodeInfo = {
     if (ended) { const t = displayTotal > 0 ? displayTotal : cur; if (t > 0) dur = "全" + t + "集"; }
     else if (cur > 0) dur = "更新至" + cur + "集";
     else if (displayTotal > 0) dur = "共" + displayTotal + "集";
-    if (dur) item.durationText = dur;
+    if (dur) {
+      item.durationText = dur;
+      // description 首行再放一份集数：模板可从 durationText 或首行任一通道解析。
+      const desc = String(item.description || "");
+      const firstLine = desc.split("\n")[0].trim();
+      if (firstLine !== dur) item.description = desc ? dur + "\n" + desc : dur;
+    }
     let gt = String(item.genreTitle || "");
     gt = gt.replace(/(^|[•·,，、\s]+)总\d+集(?=$|[•·,，、\s])/g, "$1").replace(/[•·,，、\s]+$/, "").trim();
     const sep = gt.indexOf("•") >= 0 ? "•" : (gt.indexOf(",") >= 0 || gt.indexOf("，") >= 0 ? "," : (/\s/.test(gt) ? " " : "•"));
@@ -5873,6 +5906,16 @@ const __ysEpisodeInfo = {
     if (isFinite(rating) && rating > 0 && gt.indexOf("★") < 0) gt = gt ? gt + sep + "★" + rating.toFixed(1) : "★" + rating.toFixed(1);
     if (displayTotal > 0) gt = gt ? gt + sep + "总" + displayTotal + "集" : "总" + displayTotal + "集";
     if (gt) item.genreTitle = gt;
+    // Rex 宿主会以 TMDB 元数据覆盖 tmdb 型条目的自定义字段，durationText/总集数 tag
+    // 到不了首页模板；转 url 型自带字段，loadDetail 再还原 tmdb 条目进原生详情页。
+    if (dur && tmdbId > 0 && item.type === "tmdb") {
+      const link = "yingshi-air:tv:" + tmdbId;
+      item.tmdbId = tmdbId;
+      item.tmdb_id = String(tmdbId);
+      item.id = link;
+      item.type = "url";
+      item.link = link;
+    }
   },
   async apply(items) {
     if (!Array.isArray(items)) return items;

@@ -10,7 +10,7 @@ WidgetMetadata = {
   description: "聚合豆瓣、TMDB、IMDB和Bangumi的影视动画榜单（修复版：IMDb 榜单改用官方数据集+TMDB匹配，副标题统一为年份·类型·评分，剧集补 TMDB 集数角标）",
   author: "阿米诺斯",
   site: "https://widgets-xd.vercel.app",
-  version: "1.3.9",
+  version: "1.3.10",
   requiredVersion: "0.0.2",
   detailCacheDuration: 3600,
   modules: [
@@ -5908,13 +5908,17 @@ const __ysEpisodeInfo = {
     if (gt) item.genreTitle = gt;
     // Rex 宿主会以 TMDB 元数据覆盖 tmdb 型条目的自定义字段，durationText/总集数 tag
     // 到不了首页模板；转 url 型自带字段，loadDetail 再还原 tmdb 条目进原生详情页。
+    // 注意：条目只要还带 tmdbId/tmdb_id 等 TMDB 身份字段，宿主仍会按 TMDB 身份
+    // 覆盖 description/genreTitle 并丢弃 durationText（v1.3.9 真机无药丸根因）；
+    // 身份只编码进 link，与动漫共和国/平台剧场补丁版已验证形态一致。
     if (dur && tmdbId > 0 && item.type === "tmdb") {
       const link = "yingshi-air:tv:" + tmdbId;
-      item.tmdbId = tmdbId;
-      item.tmdb_id = String(tmdbId);
       item.id = link;
       item.type = "url";
       item.link = link;
+      delete item.tmdbId;
+      delete item.tmdb_id;
+      for (const k of Object.keys(item)) { if (k.indexOf("tmdb_") === 0) delete item[k]; }
     }
   },
   async apply(items) {

@@ -16,11 +16,11 @@
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.13",
+    version: "2.2.14",
     requiredVersion: "0.0.7",
     contentType: "video",
     detailCacheDuration: 600,
-    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.13：绑定补 TMDB 总集数供角标「当前/总集数」显示，genreTitle 末尾带总N集 tag；封面 TMDB 主海报、默认横版+播出角标、副标题集数·更新时间·评分）",
+    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.14：修长寿国漫假完结——总集数取 TMDB 多口径最大值、完结判定收紧、总数缓存 24 小时刷新与自愈；封面 TMDB 主海报、默认横版+播出角标、副标题集数·更新时间·评分）",
     author: "dmghg",
     modules: [
         {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
@@ -983,19 +983,36 @@ function pickTmdbMatch(results, strippedNorm, yearHint) {
     return best ? best.r : null;
 }
 // v2.2.13 总集数: 胜者确定后补一次 TMDB detail (tv/{id}) 取总集数与完结状态, 供角标
-// 「当前/总集数」显示 (genreTitle 末尾「总N集」tag)。总集数优先 number_of_episodes,
-// 缺失时按 seasons 集数求和 (季 0 特别篇不计); 完结标志取 status Ended/Canceled。
+// 「当前/总集数」显示 (genreTitle 末尾「总N集」tag)。完结标志取 status Ended/Canceled。
 // detail 失败不丢绑定: totalEpisodes=0/finished=false, 调用方以旧绑定总集数回退。
+// v2.2.14 总集数口径修正: TMDB 的 number_of_episodes 对长寿国漫会滞后于 seasons
+// 集数与 last_episode_to_air (实测武神主宰 number=702、seasons 求和=720、last=715,
+// 旧口径优先 number 致 715>=702 假完结)。总集数取三口径最大值: number_of_episodes、
+// seasons 求和 (季 0 特别篇不计)、last_episode_to_air 按季累计集号。
 function tmdbTotalEpisodes(info) {
-    var n = Math.floor(Number(info && info.number_of_episodes));
-    if (n > 0) return n;
+    var n = Math.floor(Number(info && info.number_of_episodes)) || 0;
+    var seasons = Array.isArray(info && info.seasons) ? info.seasons : [];
     var sum = 0;
-    (Array.isArray(info && info.seasons) ? info.seasons : []).forEach(function (s) {
+    seasons.forEach(function (s) {
         var sn = Math.floor(Number(s && s.season_number));
         var c = Math.floor(Number(s && s.episode_count));
         if (sn >= 1 && c > 0) sum += c;
     });
-    return sum;
+    var lastCum = 0;
+    var last = info && info.last_episode_to_air;
+    if (last) {
+        var ls = Math.floor(Number(last.season_number));
+        var le = Math.floor(Number(last.episode_number));
+        if (ls >= 1 && le >= 1) {
+            lastCum = le;
+            seasons.forEach(function (s) {
+                var sn = Math.floor(Number(s && s.season_number));
+                var c = Math.floor(Number(s && s.episode_count));
+                if (sn >= 1 && sn < ls && c > 0) lastCum += c;
+            });
+        }
+    }
+    return Math.max(n, sum, lastCum);
 }
 function tmdbFinishedFlag(info) {
     return /^(Ended|Canceled|Cancelled)$/i.test(String((info && info.status) || ""));
@@ -1004,16 +1021,43 @@ async function enrichTmdbMatch(r) {
     if (!r || !(Number(r.id) > 0)) return r;
     var m = {};
     for (var k in r) m[k] = r[k];
-    m.totalEpisodes = 0; m.finished = false; m._detailOk = false;
+    m.totalEpisodes = 0; m.finished = false; m.hasNext = false; m.hasNextKnown = false;
+    m._detailOk = false; m._attemptedDetail = true; m._detailFresh = false;
     try {
         var info = await Widget.tmdb.get("tv/" + r.id, {params: {language: "zh-CN"}});
         if (info && Number(info.id) > 0) {
             m.totalEpisodes = tmdbTotalEpisodes(info);
             m.finished = tmdbFinishedFlag(info);
+            m.hasNext = !!(info.next_episode_to_air);
+            m.hasNextKnown = true;
             m._detailOk = true;
+            m._detailFresh = true;
         }
     } catch (e) {}
     return m;
+}
+// v2.2.14 已绑定条目的 detail-only 刷新: 只调一次 tv/{id} 更新总集数/完结/排期与
+// 评分封面 (detail 含 vote_average/poster_path 等), 不重跑 search+别名 (省请求、
+// 不动绑定 id)。失败返回 null, 调用方回退旧绑定。
+async function refreshTmdbDetailOnly(fb) {
+    if (!fb || !(Number(fb.id) > 0) || !tmdbAvailable()) return null;
+    try {
+        var info = await Widget.tmdb.get("tv/" + fb.id, {params: {language: "zh-CN"}});
+        if (!info || !(Number(info.id) > 0)) return null;
+        var m = {};
+        for (var k in fb) m[k] = fb[k];
+        if (info.poster_path) m.poster_path = String(info.poster_path);
+        if (info.backdrop_path) m.backdrop_path = String(info.backdrop_path);
+        if (info.first_air_date) m.first_air_date = String(info.first_air_date);
+        if (typeof info.vote_average === "number") m.vote_average = info.vote_average;
+        if (info.overview) m.overview = String(info.overview);
+        m.totalEpisodes = tmdbTotalEpisodes(info);
+        m.finished = tmdbFinishedFlag(info);
+        m.hasNext = !!(info.next_episode_to_air);
+        m.hasNextKnown = true;
+        m._detailOk = true; m._attemptedDetail = true; m._detailFresh = true;
+        return m;
+    } catch (e) { return null; }
 }
 // 解析一个查询词的 TMDB 条目 (网络解析, 不带缓存): 名称与替代标题统一打分取最高
 // (替代标题如海贼王之于航海王、东京复仇者之于 Tokyo Revengers)。失败返回 null。
@@ -1097,16 +1141,25 @@ function buildTmdbItem(base, m, airing) {
     //   continu 为空则无副标题, 「正片」类原文照常显示)
     var rating = (typeof m.vote_average === "number" && m.vote_average > 0) ? Math.round(m.vote_average * 10) / 10 : 0;
     if (rating > 0) item.rating = rating;
-    // v2.2.13 总集数与完结判定: 完结 = continu 完结判定 OR TMDB status 完结
-    // OR 当前集数>=总集数 (总集数>0 时)。完结后排期段去掉 (副标题/description/tag 同步)。
+    // v2.2.14 总集数与完结判定 (收紧, 修长寿国漫假完结): 完结 = continu 完结判定
+    // OR TMDB status Ended/Canceled OR (当前>=总集数 且 detail 新鲜验证 且 TMDB
+    // 无下一集排期 且 continu 无排期信号)。cur>=total 单独不再判完结——TMDB 总数
+    // 随播出上调、缓存/口径滞后时旧总数会把连载剧误判完结 (武神主宰 715>=702)。
+    // 总集数 tag 发射护栏: 总数<当前 (已失效) 不发; 总数==当前但未完结不发
+    // (模板侧 cur>=total 会拼「全N集」); 完结时排期段去掉 (副标题/description/tag 同步)。
     var totalEps = Math.floor(Number(m.totalEpisodes) || 0);
+    var badge0 = parseContinuBadge(base.subtitle);
+    var epN = (badge0 && badge0.episode >= 1) ? badge0.episode : 0;
+    var detailFresh = !!(m._detailOk || m._detailFresh);
+    var cappedEnded = totalEps > 0 && epN >= totalEps && detailFresh && !!m.hasNextKnown && !m.hasNext && !(badge0 && badge0.schedule);
+    var effEnded = !!(badge0 && badge0.ended) || !!m.finished || cappedEnded;
+    var emitTotal = totalEps > 0 && !(epN >= 1 && totalEps < epN) && !(epN >= 1 && totalEps === epN && !effEnded);
     var badge = null, epText = "";
     if (airing) {
         // 播出角标: 集数写 durationText (Rex 渲染为海报右下药丸), 排期进副标题;
         // 解析不出集数不写 durationText (剧场/电影), 排期取 continu 原文兜底
-        badge = parseContinuBadge(base.subtitle);
+        badge = badge0;
         if (badge && badge.episode >= 1) {
-            var effEnded = !!badge.ended || !!m.finished || (totalEps > 0 && badge.episode >= totalEps);
             badge = {episode: badge.episode, ended: effEnded, schedule: effEnded ? "" : badge.schedule};
             epText = effEnded ? ("全" + badge.episode + "集") : ("更新至" + badge.episode + "集");
             item.durationText = epText;
@@ -1144,12 +1197,13 @@ function buildTmdbItem(base, m, airing) {
             if (t && gtParts.indexOf(t) < 0) gtParts.push(t);
         });
         // v2.2.13 总集数 tag 放末尾: 不占 makka11 meta 前三, 供角标模板拼「当前/总集数」
-        if (totalEps > 0) gtParts.push("总" + totalEps + "集");
+        // v2.2.14 发射护栏见上 (失效总数不发, 防模板拼出假「全N集」)
+        if (emitTotal) gtParts.push("总" + totalEps + "集");
         if (gtParts.length) item.genreTitle = gtParts.join(",");
     } else {
         if (desc) item.description = desc.length > 300 ? desc.slice(0, 300) : desc;
         if (base.genreTitle) item.genreTitle = base.genreTitle;
-        if (totalEps > 0) item.genreTitle = (item.genreTitle ? item.genreTitle + "," : "") + "总" + totalEps + "集";
+        if (emitTotal) item.genreTitle = (item.genreTitle ? item.genreTitle + "," : "") + "总" + totalEps + "集";
     }
     return item;
 }
@@ -1159,8 +1213,11 @@ function withTimeoutMs(p, ms) {
 }
 // ===== 共享 TMDB 解析器 (v2.2.1): 列表/搜索共用 =====
 // Widget.storage 缓存: 键 tmdbtitle:{归一化去后缀标题} -> {v, id, ts, posterPath, backdropPath,
-// firstAirDate, rating, overview, totalEpisodes, finished}; id>0 命中直接用 (TMDB id 稳定, 不过期); id=0 为无匹配, 7 天内不重查。
+// firstAirDate, rating, overview, totalEpisodes, finished, hasNext, detailTs, detailTryTs};
+// id>0 命中直接用 (TMDB id 稳定, 不过期); id=0 为无匹配, 7 天内不重查。
 // v2.2.13 起 v=4: 绑定补一次 detail 取 totalEpisodes/finished (角标「当前/总集数」), 旧 v2/v3 缓存失效重绑。
+// v2.2.14: v 仍为 4, 新增 hasNext/detailTs/detailTryTs 字段 (旧 v4 缓存缺字段时 detailTs 以 ts 代、
+// hasNext 视为未知, 按 24 小时新鲜度/自愈规则自然刷新补齐, 不强制全量重绑)。
 // backdropPath 为 v2.2.7 新增字段 (v2.2.8 起供详情页横版图与角标条目使用): 更早的正缓存无此
 // 字段, 读时视为需刷新补齐 (见 resolveTmdb); 刷新失败回退旧绑定并重写 backdropPath="" 节流, 不丢绑定。
 // v 为匹配器版本 (v2.2.2 起): 读时版本不符视为未缓存并重查覆盖——旧版匹配器写下的
@@ -1174,6 +1231,12 @@ var TMDB_NEG_TTL_MS = 7 * 24 * 3600 * 1000;
 // 重查补评分, rating>0 的正缓存 30 天后刷新; 重查失败回退旧缓存绑定 (只更新 ts 节流)。
 var TMDB_RATING_ZERO_REFRESH_MS = 7 * 24 * 3600 * 1000;
 var TMDB_META_REFRESH_MS = 30 * 24 * 3600 * 1000;
+// v2.2.14 总集数刷新: 未完结剧的 total 随播出上调, detail 数据 24 小时即视为陈旧
+// 需刷新 (detailTs 记最近一次 detail 成功时刻; 旧 v4 缓存无 detailTs 时以 ts 代);
+// 当前集数达到/超过缓存 total 且未完结时强制自愈重取 (不等 24 小时); detail 尝试
+// 失败后 1 小时内不重试 (detailTryTs 节流, 防 TMDB 故障时每开列表都重试)。
+var TMDB_TOTAL_REFRESH_MS = 24 * 3600 * 1000;
+var TMDB_DETAIL_RETRY_MS = 3600 * 1000;
 var TMDB_RESOLVE_BUDGET_MS = 2500;
 var TMDB_RESOLVE_BATCH = 24;
 var TMDB_MATCH_VERSION = 4;
@@ -1200,7 +1263,10 @@ function tmdbCacheWrite(key, m) {
                 rating: typeof m.vote_average === "number" ? m.vote_average : 0,
                 overview: String(m.overview || "").slice(0, 300),
                 totalEpisodes: Math.floor(Number(m.totalEpisodes) || 0),
-                finished: !!m.finished
+                finished: !!m.finished,
+                hasNext: !!m.hasNext,
+                detailTs: m._detailOk ? Date.now() : (Number(m.detailTs) || 0),
+                detailTryTs: m._attemptedDetail ? Date.now() : (Number(m.detailTryTs) || 0)
             });
         } else {
             Widget.storage.set("tmdbtitle:" + key, {v: TMDB_MATCH_VERSION, id: 0, ts: Date.now()});
@@ -1208,7 +1274,8 @@ function tmdbCacheWrite(key, m) {
     } catch (e) {}
 }
 function cachedToMatch(c) {
-    return {id: c.id, poster_path: c.posterPath || "", backdrop_path: c.backdropPath || "", first_air_date: c.firstAirDate || "", vote_average: c.rating || 0, overview: c.overview || "", totalEpisodes: Math.floor(Number(c.totalEpisodes) || 0), finished: !!c.finished};
+    var detailTs = Number(c.detailTs) || Number(c.ts) || 0;
+    return {id: c.id, poster_path: c.posterPath || "", backdrop_path: c.backdropPath || "", first_air_date: c.firstAirDate || "", vote_average: c.rating || 0, overview: c.overview || "", totalEpisodes: Math.floor(Number(c.totalEpisodes) || 0), finished: !!c.finished, hasNext: c.hasNext === true, hasNextKnown: typeof c.hasNext === "boolean", detailTs: detailTs, detailTryTs: Number(c.detailTryTs) || 0, _detailFresh: detailTs > 0 && (Date.now() - detailTs) < TMDB_TOTAL_REFRESH_MS};
 }
 // 输入 mapItem 产出的 url 型条目数组, 返回同序数组 (命中换 TMDB 绑定条目, 未命中原样;
 // airing=true 时绑定条目为角标 url 形态、未命中条目同样补 durationText 角标)。
@@ -1237,13 +1304,29 @@ async function resolveTmdb(items, budgetMs, airing) {
                 // 或 TMDB 暂无) 按 7 天周期重试, 不等 30 天元数据周期
                 if (typeof c.totalEpisodes !== "number") needRefresh = true;
                 else if (!(Number(c.totalEpisodes) > 0) && age >= TMDB_RATING_ZERO_REFRESH_MS) needRefresh = true;
+                // v2.2.14 总集数新鲜度: 未完结剧 detail 超 24 小时刷新总数 (总数随播出
+                // 上调); 当前集数已达到/超过缓存总数且 continu 未完结时强制自愈重取
+                // (旧总数冻结致假完结的修复路径)。detail 尝试失败 1 小时内节流不重试
+                // (元数据周期到期触发的刷新不受此节流影响)。
+                var cTotal = Math.floor(Number(c.totalEpisodes) || 0);
+                var detailTs0 = Number(c.detailTs) || Number(c.ts) || 0;
+                var badgeC = parseContinuBadge(p.item && p.item.subtitle);
+                var selfHeal = cTotal > 0 && badgeC && badgeC.episode >= cTotal && !c.finished && !badgeC.ended;
+                var detailStale = !c.finished && cTotal > 0 && (Date.now() - detailTs0) >= TMDB_TOTAL_REFRESH_MS;
+                if ((selfHeal || detailStale) && !needRefresh) {
+                    var tryAge = Date.now() - (Number(c.detailTryTs) || 0);
+                    if (!(Number(c.detailTryTs) > 0) || tryAge >= TMDB_DETAIL_RETRY_MS) needRefresh = true;
+                }
                 if (!needRefresh) { p.match = cachedToMatch(c); p.resolved = true; return; }
                 // 元数据过期: 重查刷新, 旧绑定作回退 (重查失败不丢绑定)
                 p.fallback = cachedToMatch(c);
             } else if (Date.now() - (Number(c.ts) || 0) < TMDB_NEG_TTL_MS) { p.resolved = true; return; }
         }
-        if (!toQuery[p.key]) toQuery[p.key] = {q: p.q, yearHint: p.yearHint};
-        else if (!toQuery[p.key].yearHint && p.yearHint) toQuery[p.key].yearHint = p.yearHint;
+        if (!toQuery[p.key]) toQuery[p.key] = {q: p.q, yearHint: p.yearHint, fallback: p.fallback || null};
+        else {
+            if (!toQuery[p.key].yearHint && p.yearHint) toQuery[p.key].yearHint = p.yearHint;
+            if (!toQuery[p.key].fallback && p.fallback) toQuery[p.key].fallback = p.fallback;
+        }
     });
     var queryKeys = Object.keys(toQuery);
     // 注意: Rex 脚本环境不保证有 setTimeout (官方 runner 的 vm 只有桥接函数, 无定时器),
@@ -1256,7 +1339,12 @@ async function resolveTmdb(items, budgetMs, airing) {
             await Promise.all(batch.map(function (key) {
                 var remain = deadline - Date.now();
                 if (remain <= 50) { results[key] = {done: false}; return null; }
-                var p = resolveTmdbQuery(toQuery[key].q, toQuery[key].yearHint).then(function (m) { return {done: true, m: m}; }).catch(function () { return {done: true, m: null, err: true}; });
+                // v2.2.14: 已有绑定需刷新时走 detail-only (1 次请求更新总数/评分/封面,
+                // 不重跑 search+别名); 无绑定才走完整解析。detail-only 失败记 err,
+                // 下方回退旧绑定并以 detailTryTs 节流。
+                var p = (toQuery[key].fallback
+                    ? refreshTmdbDetailOnly(toQuery[key].fallback).then(function (m) { return {done: true, m: m, err: !m}; })
+                    : resolveTmdbQuery(toQuery[key].q, toQuery[key].yearHint).then(function (m) { return {done: true, m: m}; }).catch(function () { return {done: true, m: null, err: true}; }));
                 if (typeof setTimeout === "function") {
                     return withTimeoutMs(p, remain).then(function (r) { results[key] = r || {done: false}; });
                 }
@@ -1271,18 +1359,28 @@ async function resolveTmdb(items, budgetMs, airing) {
                 p.resolved = true;
                 p.match = r.m;
                 // v2.2.13 detail 失败 (无总集数) 时以旧绑定总集数/完结标志回退, 不丢数据
-                if (p.match && !p.match._detailOk && p.fallback && Number(p.fallback.totalEpisodes) > 0) {
-                    p.match.totalEpisodes = p.fallback.totalEpisodes;
-                    p.match.finished = !!p.fallback.finished;
+                // v2.2.14 同步回退排期信息 (hasNext/detailTs), 完结判定口径不回退
+                if (p.match && !p.match._detailOk && p.fallback) {
+                    if (Number(p.fallback.totalEpisodes) > 0) {
+                        p.match.totalEpisodes = p.fallback.totalEpisodes;
+                        p.match.finished = !!p.fallback.finished;
+                    }
+                    p.match.hasNext = !!p.fallback.hasNext;
+                    p.match.hasNextKnown = !!p.fallback.hasNextKnown;
+                    p.match.detailTs = Number(p.fallback.detailTs) || 0;
+                    p.match._detailFresh = !!p.fallback._detailFresh;
                 }
                 // 请求抛错不写负缓存 (瞬时故障不应让该标题 7 天内都降级 url 型)
                 if (!r.err) tmdbCacheWrite(p.key, r.m);
             }
             // 元数据刷新重查未成功 (抛错/预算耗尽/无匹配): 回退旧绑定, 并以旧元数据
-            // 重写 ts 节流 (下个刷新周期再试), 不丢绑定、不写负缓存
+            // 重写 ts 节流 (下个刷新周期再试), 不丢绑定、不写负缓存。
+            // v2.2.14: 回退重写带 _attemptedDetail, detailTryTs 更新使自愈重试节流 1 小时,
+            // detailTs 保持旧值 (新鲜度判定不被失败刷新冒充)。
             if (!p.match && p.fallback) {
                 p.match = p.fallback;
                 p.resolved = true;
+                p.fallback._attemptedDetail = true;
                 tmdbCacheWrite(p.key, p.fallback);
             }
         });
@@ -1524,6 +1622,7 @@ async function loadAiringDetail(mediaType, tmdbId, upstreamId) {
         }
         // v2.2.13: 详情已拉到 TMDB detail, 顺带把总集数/完结标志写回绑定缓存
         // (零额外请求; 缓存不存在或 id 不符时跳过, 不新建绑定)
+        // v2.2.14: 同步写回排期信息并刷新 detailTs (完结判定新鲜度)
         if ((mediaType || "tv") !== "movie") {
             var ck = normTitle(stripTitleSuffix(item.title));
             var cc = tmdbCacheRead(ck);
@@ -1531,6 +1630,10 @@ async function loadAiringDetail(mediaType, tmdbId, upstreamId) {
                 var mm = cachedToMatch(cc);
                 mm.totalEpisodes = tmdbTotalEpisodes(info);
                 mm.finished = tmdbFinishedFlag(info);
+                mm.hasNext = !!(info.next_episode_to_air);
+                mm.hasNextKnown = true;
+                mm._detailOk = true;
+                mm._attemptedDetail = true;
                 tmdbCacheWrite(ck, mm);
             }
         }

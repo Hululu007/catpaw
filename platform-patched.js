@@ -9,7 +9,7 @@ WidgetMetadata = {
   description: "骨朵、平台剧场、流媒体 TOP 10、爱优腾芒哔看点与动画疯人气榜（角标补丁版：补 TMDB 总集数/评分，当前集数三源取大——豆瓣/TMDB 播出日期/动漫共和国，含英/西语/台/欧美动画派生频道）",
   author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
   site: "https://t.me/MakkaPakkaOvO",
-  version: "2.2.5",
+  version: "2.2.6",
   requiredVersion: "0.0.1",
 
   modules: [
@@ -1084,7 +1084,7 @@ function dmgNormTitle(s) {
 // 动漫共和国当前集数（动画第三源）：标题强匹配（精确/去季号后缀精确）才采信 continu 集数
 const DmghgCur = {
   inflight: {},
-  key(id, title) { return "dmgcur:" + (Number(id) > 0 ? Number(id) : dmgNormTitle(title)); },
+  key(id, title) { return "dmgcur:v2:" + (Number(id) > 0 ? Number(id) : dmgNormTitle(title)); },
   read(id, title) {
     try {
       const v = Widget.storage.get(this.key(id, title));
@@ -1131,12 +1131,37 @@ const DmghgCur = {
 
 const TmdbInfo = {
   empty() { return { total: 0, ended: false, vote: 0, cur: 0, airCur: -1, genres: [], origin: [], lang: "", seasons: [] }; },
-  key(id) { return "tmdbinfo:" + id; },
+  // v2.2.6：缓存键升 v2，刷掉 v2.2.5 可能写入的失败缓存（airCur=-1 曾被当有效值缓存 12 小时，
+  // 导致同一部剧在不同频道集数不一致且自愈不了）
+  key(id) { return "tmdbinfo:v2:" + id; },
+  // TMDB 请求并发上限 + 失败重试一次：首页多行并发调用时无上限爆发会触发限流，
+  // season 请求失败曾使 airCur=-1 并被缓存，频道间集数就此分叉
+  _sem: 0,
+  _queue: [],
+  _inflight: {},
+  async _acquire() {
+    if (this._sem < 6) { this._sem++; return; }
+    await new Promise(res => this._queue.push(res));
+    this._sem++;
+  },
+  _release() {
+    this._sem--;
+    const next = this._queue.shift();
+    if (next) next();
+  },
+  async tmdbGet(api, params) {
+    await this._acquire();
+    try {
+      try { return await Widget.tmdb.get(api, { params }); }
+      catch (e) { return await Widget.tmdb.get(api, { params }); }
+    } finally { this._release(); }
+  },
   read(id) {
     try {
       const v = Widget.storage.get(this.key(id));
       if (!v || typeof v !== "object" || !Array.isArray(v.seasons)) return null;
       if (!v.ended && typeof v.airCur !== "number") return null; // v2.2.5 前缓存无分集日期累计，强制重取一次
+      if (!v.ended && v.airCur < -1) return null; // 请求失败标记不算有效缓存，下次重试
       const age = Date.now() - (Number(v.ts) || 0);
       const ttl = v.ended ? 30 * 86400000 : (Number(v.total) > 0 ? 12 * 3600000 : 7 * 86400000);
       return age >= 0 && age < ttl ? v : null;
@@ -1159,13 +1184,13 @@ const TmdbInfo = {
   },
   // TMDB 分集播出日期累计（与 Rex 原生播出日历同口径：air_date ≤ 设备本地今天）；
   // last_episode_to_air 不含当天播出的集，天然慢一天，故连载剧补一次最新季分集请求。
-  // 返回 -1 表示日期不可用（请求失败/日期全缺失），调用方退回其他源。
+  // 返回 -1 表示日期不可用（日期全缺失，可缓存）；-2 表示请求失败（不缓存，下次重试）。
   async fetchAir(id, info) {
     const seasons = (info.seasons || []).filter(pair => pair[0] > 0);
     if (!seasons.length) return -1;
     const latest = Math.max(...seasons.map(pair => pair[0]));
     const prior = seasons.filter(pair => pair[0] < latest).reduce((sum, pair) => sum + pair[1], 0);
-    const key = "tmdbair:" + id + ":" + latest;
+    const key = "tmdbair:v2:" + id + ":" + latest;
     let dates = null;
     try {
       const v = Widget.storage.get(key);
@@ -1176,13 +1201,13 @@ const TmdbInfo = {
     } catch (e) {}
     if (!dates) {
       try {
-        const s = await Widget.tmdb.get("tv/" + id + "/season/" + latest, { params: { language: "zh-CN" } });
+        const s = await this.tmdbGet("tv/" + id + "/season/" + latest, { language: "zh-CN" });
         const eps = (s && Array.isArray(s.episodes)) ? s.episodes : [];
         dates = eps.slice()
           .sort((a, b) => (Number(a && a.episode_number) || 0) - (Number(b && b.episode_number) || 0))
           .map(e => String((e && e.air_date) || ""));
         try { Widget.storage.set(key, { dates, ts: Date.now() }); } catch (e) {}
-      } catch (e) { return -1; }
+      } catch (e) { return -2; }
     }
     if (!dates.some(d => /^\d{4}-\d{2}-\d{2}$/.test(d))) return -1;
     const today = this.todayStr();
@@ -1190,12 +1215,20 @@ const TmdbInfo = {
     for (const d of dates) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today) n++;
     return prior + n;
   },
-  async fetchOne(id) {
+  // 同 id 并发去重：首页多行/多频道同时富集同一部剧时只发一次请求、共享同一结果，
+  // 避免一成一败写出互相矛盾的集数
+  fetchOne(id) {
     const hit = this.read(id);
-    if (hit) return hit;
+    if (hit) return Promise.resolve(hit);
+    if (this._inflight[id]) return this._inflight[id];
+    const p = this._fetchOne(id).then(info => { delete this._inflight[id]; return info; }, e => { delete this._inflight[id]; throw e; });
+    this._inflight[id] = p;
+    return p;
+  },
+  async _fetchOne(id) {
     let info = this.empty();
     try {
-      const d = await Widget.tmdb.get("tv/" + id, { params: { language: "zh-CN" } });
+      const d = await this.tmdbGet("tv/" + id, { language: "zh-CN" });
       if (!d || typeof d !== "object") return info;
       info.seasons = (Array.isArray(d.seasons) ? d.seasons : [])
         .map(x => [Math.floor(Number(x && x.season_number)) || 0, Math.floor(Number(x && x.episode_count)) || 0])
@@ -1212,12 +1245,13 @@ const TmdbInfo = {
       info.lang = String(d.original_language || "").toLowerCase();
       info.genres = (Array.isArray(d.genres) ? d.genres : []).map(g => Math.floor(Number(g && g.id)) || 0).filter(x => x > 0);
       if (!info.ended) {
-        try { info.airCur = await this.fetchAir(id, info); } catch (e) { info.airCur = -1; }
+        try { info.airCur = await this.fetchAir(id, info); } catch (e) { info.airCur = -2; }
       }
     } catch (e) {
       return info;
     }
-    this.write(id, info);
+    // 请求失败（airCur=-2）不写缓存：下次打开自动重试，不让一次限流把集数冻 12 小时
+    if (info.airCur !== -2) this.write(id, info);
     return info;
   },
   syncFirstLine(item, dur) {

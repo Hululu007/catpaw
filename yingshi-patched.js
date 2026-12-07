@@ -7,10 +7,10 @@
 WidgetMetadata = {
   id: "rex.yingshi.patched",
   title: "影视榜单（修复版）",
-  description: "聚合豆瓣、TMDB、IMDB和Bangumi的影视动画榜单（修复版：IMDb 榜单改用官方数据集+TMDB匹配，副标题统一为年份·类型·评分）",
+  description: "聚合豆瓣、TMDB、IMDB和Bangumi的影视动画榜单（修复版：IMDb 榜单改用官方数据集+TMDB匹配，副标题统一为年份·类型·评分，剧集补 TMDB 集数角标）",
   author: "阿米诺斯",
   site: "https://widgets-xd.vercel.app",
-  version: "1.3.7",
+  version: "1.3.8",
   requiredVersion: "0.0.2",
   detailCacheDuration: 3600,
   modules: [
@@ -5721,6 +5721,172 @@ async function fetchBangumiTagPage_bg(params = {}) {
 }
 
 
+
+//===============剧集集数（修复版 v1.3.8）：TMDB 分集日期口径===============
+const __ysEpisodeInfo = {
+  _sem: 0,
+  _queue: [],
+  _inflight: {},
+  empty() { return { total: 0, cur: 0, airCur: -1, ended: false, hasNext: false, failed: false, seasons: [] }; },
+  key(id) { return "yingshi-ep:v1:" + id; },
+  airKey(id, season) { return "yingshi-air:v1:" + id + ":" + season; },
+  async _acquire() {
+    if (this._sem < 6) { this._sem++; return; }
+    await new Promise(function (res) { __ysEpisodeInfo._queue.push(res); });
+    this._sem++;
+  },
+  _release() {
+    this._sem--;
+    const next = this._queue.shift();
+    if (next) next();
+  },
+  async tmdbGet(api, params) {
+    await this._acquire();
+    try {
+      try { return await Widget.tmdb.get(api, { params: params }); }
+      catch (e) { return await Widget.tmdb.get(api, { params: params }); }
+    } finally { this._release(); }
+  },
+  _readRaw(key) {
+    try {
+      const v = Widget.storage.get(key);
+      if (!v) return null;
+      return typeof v === "string" ? JSON.parse(v) : v;
+    } catch (e) { return null; }
+  },
+  read(id) {
+    const v = this._readRaw(this.key(id));
+    if (!v || typeof v !== "object" || !Array.isArray(v.seasons)) return null;
+    if (!v.ended && typeof v.airCur !== "number") return null;
+    if (!v.ended && v.airCur < -1) return null;
+    const age = Date.now() - (Number(v.ts) || 0);
+    const ttl = v.ended ? 30 * 86400000 : (Number(v.total) > 0 ? 12 * 3600000 : 7 * 86400000);
+    return age >= 0 && age < ttl ? v : null;
+  },
+  write(id, info) {
+    try { Widget.storage.set(this.key(id), Object.assign({}, info, { ts: Date.now() })); } catch (e) {}
+  },
+  cumulative(seasons, season, episode) {
+    let sum = 0;
+    for (const pair of seasons || []) if (pair[0] > 0 && pair[0] < season) sum += pair[1];
+    return sum + (Number(episode) || 0);
+  },
+  todayStr() {
+    const d = new Date();
+    const p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  },
+  // air_date ≤ 设备本地今天累计（与 Rex 原生播出日历同口径，含当天集）；
+  // -1=分集日期不可用（可缓存），-2=请求失败（不缓存，下次重试自愈）
+  async fetchAir(id, info) {
+    const seasons = (info.seasons || []).filter(function (pair) { return pair[0] > 0; });
+    if (!seasons.length) return -1;
+    let latest = 0;
+    for (const pair of seasons) if (pair[0] > latest) latest = pair[0];
+    let prior = 0;
+    for (const pair of seasons) if (pair[0] < latest) prior += pair[1];
+    const key = this.airKey(id, latest);
+    let dates = null;
+    const cached = this._readRaw(key);
+    if (cached && Array.isArray(cached.dates)) {
+      const age = Date.now() - (Number(cached.ts) || 0);
+      if (age >= 0 && age < 12 * 3600000) dates = cached.dates;
+    }
+    if (!dates) {
+      try {
+        const s = await this.tmdbGet("tv/" + id + "/season/" + latest, { language: "zh-CN" });
+        const eps = (s && Array.isArray(s.episodes)) ? s.episodes : [];
+        dates = eps.slice().sort(function (a, b) { return (Number(a && a.episode_number) || 0) - (Number(b && b.episode_number) || 0); }).map(function (e) { return String((e && e.air_date) || ""); });
+        try { Widget.storage.set(key, { dates: dates, ts: Date.now() }); } catch (e) {}
+      } catch (e) { return -2; }
+    }
+    if (!dates.some(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); })) return -1;
+    const today = this.todayStr();
+    let n = 0;
+    for (const d of dates) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today) n++;
+    return prior + n;
+  },
+  fetchOne(id) {
+    const hit = this.read(id);
+    if (hit) return Promise.resolve(hit);
+    if (this._inflight[id]) return this._inflight[id];
+    const p = this._fetchOne(id).then(function (info) { delete __ysEpisodeInfo._inflight[id]; return info; }, function (e) { delete __ysEpisodeInfo._inflight[id]; throw e; });
+    this._inflight[id] = p;
+    return p;
+  },
+  async _fetchOne(id) {
+    const info = this.empty();
+    let d;
+    try {
+      d = await this.tmdbGet("tv/" + id, { language: "zh-CN" });
+    } catch (e) {
+      info.failed = true;
+      return info;
+    }
+    if (!d || typeof d !== "object") { info.failed = true; return info; }
+    info.seasons = (Array.isArray(d.seasons) ? d.seasons : []).map(function (x) { return [Math.floor(Number(x && x.season_number)) || 0, Math.floor(Number(x && x.episode_count)) || 0]; }).filter(function (pair) { return pair[0] > 0; });
+    const seasonSum = info.seasons.reduce(function (sum, pair) { return sum + pair[1]; }, 0);
+    const last = d.last_episode_to_air;
+    let lastCum = 0;
+    if (last && Number(last.season_number) > 0 && Number(last.episode_number) > 0) lastCum = this.cumulative(info.seasons, Number(last.season_number), Number(last.episode_number));
+    // 总集数三口径取大：number_of_episodes 本身会滞后（武神主宰 702 vs 分季求和 720）
+    info.total = Math.max(Math.floor(Number(d.number_of_episodes)) || 0, seasonSum, lastCum);
+    info.hasNext = !!(d.next_episode_to_air && Number(d.next_episode_to_air.episode_number) > 0);
+    const statusEnded = /^(Ended|Canceled)$/i.test(String(d.status || ""));
+    if (statusEnded) {
+      info.ended = true;
+      info.airCur = info.total;
+      info.cur = info.total > 0 ? info.total : lastCum;
+    } else {
+      try { info.airCur = await this.fetchAir(id, info); } catch (e) { info.airCur = -2; }
+      info.cur = info.airCur >= 0 ? info.airCur : lastCum;
+      info.ended = info.total > 0 && info.cur >= info.total && !info.hasNext;
+    }
+    if (info.airCur !== -2 && !info.failed) this.write(id, info);
+    return info;
+  },
+  tvIdOf(item) {
+    if (!item || typeof item !== "object") return 0;
+    const mt = item.mediaType || item.media_type || "";
+    if (mt !== "tv") return 0;
+    const raw = item.tmdb_id || item.tmdbId || item.id;
+    const id = Math.floor(Number(raw));
+    return id > 0 ? id : 0;
+  },
+  applyToItem(item, info) {
+    if (!info || info.failed) return;
+    const total = Math.floor(Number(info.total)) || 0;
+    let cur = Math.floor(Number(info.cur)) || 0;
+    if (total > 0 && cur > total) cur = total;
+    const ended = !!info.ended;
+    // 有下一集排期但总数口径已追平当前集数时，总数不可靠：不发总集数 tag，避免模板误判全集
+    const displayTotal = ended ? total : (total > cur ? total : 0);
+    let dur = "";
+    if (ended) { const t = displayTotal > 0 ? displayTotal : cur; if (t > 0) dur = "全" + t + "集"; }
+    else if (cur > 0) dur = "更新至" + cur + "集";
+    else if (displayTotal > 0) dur = "共" + displayTotal + "集";
+    if (dur) item.durationText = dur;
+    let gt = String(item.genreTitle || "");
+    gt = gt.replace(/(^|[•·,，、\s]+)总\d+集(?=$|[•·,，、\s])/g, "$1").replace(/[•·,，、\s]+$/, "").trim();
+    const sep = gt.indexOf("•") >= 0 ? "•" : (gt.indexOf(",") >= 0 || gt.indexOf("，") >= 0 ? "," : (/\s/.test(gt) ? " " : "•"));
+    const rating = Number(item.rating);
+    if (isFinite(rating) && rating > 0 && gt.indexOf("★") < 0) gt = gt ? gt + sep + "★" + rating.toFixed(1) : "★" + rating.toFixed(1);
+    if (displayTotal > 0) gt = gt ? gt + sep + "总" + displayTotal + "集" : "总" + displayTotal + "集";
+    if (gt) item.genreTitle = gt;
+  },
+  async apply(items) {
+    if (!Array.isArray(items)) return items;
+    const jobs = [];
+    for (const item of items) {
+      const id = this.tvIdOf(item);
+      if (!id) continue;
+      jobs.push(this.fetchOne(id).then(function (info) { __ysEpisodeInfo.applyToItem(item, info); }).catch(function () {}));
+    }
+    await Promise.all(jobs);
+    return items;
+  }
+};
+
 //===============副标题统一（修复版 v1.3.7）：年份 · 类型 · 评分===============
 function __ysSubtitleYear(item) {
   const d = item.releaseDate || item.release_date || item.first_air_date || item.year || "";
@@ -5765,7 +5931,7 @@ function __ysApplySubtitle(items) {
     try {
       const orig = eval(n);
       if (typeof orig === "function") {
-        const wrapped = async function (params) { return __ysApplySubtitle(await orig(params)); };
+        const wrapped = async function (params) { return __ysApplySubtitle(await __ysEpisodeInfo.apply(await orig(params))); };
         eval(n + " = wrapped");
       }
     } catch (e) {}

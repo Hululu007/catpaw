@@ -10,7 +10,7 @@ WidgetMetadata = {
   description: "聚合豆瓣、TMDB、IMDB和Bangumi的影视动画榜单（修复版：IMDb 榜单改用官方数据集+TMDB匹配，副标题统一为年份·类型·评分，剧集补 TMDB 集数角标）",
   author: "阿米诺斯",
   site: "https://widgets-xd.vercel.app",
-  version: "1.3.11",
+  version: "1.3.12",
   requiredVersion: "0.0.2",
   detailCacheDuration: 3600,
   modules: [
@@ -5960,7 +5960,7 @@ function __ysSubtitleGenres(item) {
   const uniq = [];
   for (let i = 0; i < parts.length; i++) { if (uniq.indexOf(parts[i]) < 0) uniq.push(parts[i]); }
   if (uniq.length === 0 && item.bgm_id) return "动画";
-  return uniq.slice(0, 2).join("/");
+  return uniq[0] || "";
 }
 function __ysApplySubtitle(items) {
   if (!Array.isArray(items)) return items;

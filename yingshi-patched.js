@@ -10,7 +10,7 @@ WidgetMetadata = {
   description: "聚合豆瓣、TMDB、IMDB和Bangumi的影视动画榜单（修复版：IMDb 榜单改用官方数据集+TMDB匹配，副标题统一为年份·类型·评分，剧集补 TMDB 集数角标）",
   author: "阿米诺斯",
   site: "https://widgets-xd.vercel.app",
-  version: "1.3.12",
+  version: "1.3.13",
   requiredVersion: "0.0.2",
   detailCacheDuration: 3600,
   modules: [
@@ -38,7 +38,7 @@ WidgetMetadata = {
           value: "" 
         },
         { name: "language", title: "语言", type: "language", value: "zh-CN" },
-        { name: "page", title: "页码", type: "page" }
+        { name: "page", title: "页码", type: "page", startPage: 1 }
       ]
     },
     {
@@ -63,7 +63,7 @@ WidgetMetadata = {
           value: "" 
         },
         { name: "language", title: "语言", type: "language", value: "zh-CN" },
-        { name: "page", title: "页码", type: "page" }
+        { name: "page", title: "页码", type: "page", startPage: 1 }
       ]
     },
     // --- 常规发现模块 ---
@@ -85,7 +85,7 @@ WidgetMetadata = {
                 value: "movie" 
             },
             { name: "language", title: "语言", type: "language", value: "zh-CN" },
-            { name: "page", title: "页码", type: "page" }
+            { name: "page", title: "页码", type: "page", startPage: 1 }
         ]
     },
     // --- 平台筛选模块---
@@ -187,7 +187,7 @@ WidgetMetadata = {
                     { title: "最多投票", value: "vote_count.desc" }
                 ]
             },
-            { name: "page", title: "页码", type: "page" },
+            { name: "page", title: "页码", type: "page", startPage: 1 },
             { name: "language", title: "语言", type: "language", value: "zh-CN" }
         ]
     },
@@ -286,7 +286,7 @@ WidgetMetadata = {
             { title: "最多投票", value: "vote_count.desc" }
           ]
         },
-        { name: "page", title: "页码", type: "page" },
+        { name: "page", title: "页码", type: "page", startPage: 1 },
         { name: "language", title: "语言", type: "language", value: "zh-CN" }
       ]
     },
@@ -377,7 +377,7 @@ WidgetMetadata = {
                 value: "",
                 placeholder: "多个用逗号分隔"
             },
-            { name: "page", title: "页码", type: "page" }
+            { name: "page", title: "页码", type: "page", startPage: 1 }
         ]
     },
     // =============屏蔽管理模块=============
@@ -525,7 +525,7 @@ WidgetMetadata = {
               value: "https://www.douban.com/doubanapp/dispatch?uri=/subject_collection/tv_animation/&dt_dapp=1" }
           ]
         },
-        { name: "page", title: "页码", type: "page" }
+        { name: "page", title: "页码", type: "page", startPage: 1 }
       ]
     },
     // --- 实时热点 ---
@@ -592,7 +592,7 @@ WidgetMetadata = {
           title: "🔗 列表地址", 
           type: "constant", 
           value: "https://m.douban.com/rexxar/api/v2/subject_collection/movie_top250/items" },
-        { name: "page", title: "页码", type: "page" },
+        { name: "page", title: "页码", type: "page", startPage: 1 },
         { name: "limit", title: "🔢 每页数量", type: "constant", value: "20" }
       ]
     },
@@ -672,7 +672,7 @@ WidgetMetadata = {
             { title: "纪录片", value: "纪录片" }
           ]
         },
-        { name: "page", title: "页码", type: "page" },
+        { name: "page", title: "页码", type: "page", startPage: 1 },
         { name: "limit", title: "🔢 每页数量", type: "constant", value: "20" }
       ]
     },
@@ -698,7 +698,7 @@ WidgetMetadata = {
           ],
           value: "tv"
         },
-        { name: "page", title: "页码", type: "page" },
+        { name: "page", title: "页码", type: "page", startPage: 1 },
         { name: "limit", title: "🔢 每页数量", type: "constant", value: "20" }
       ]
     },
@@ -714,7 +714,7 @@ WidgetMetadata = {
           title: "🔗 列表地址", 
           type: "constant", 
           value: "https://www.imdb.com/chart/top/?ref_=nv_mv_250" },
-        { name: "page", title: "页码", type: "page" },
+        { name: "page", title: "页码", type: "page", startPage: 1 },
         { name: "limit", title: "🔢 每页数量", type: "constant", value: "20" }
       ]
     },
@@ -729,7 +729,7 @@ WidgetMetadata = {
           title: "🔗 列表地址", 
           type: "constant", 
           value: "https://www.imdb.com/chart/toptv/?ref_=nv_tvv_250" },
-        { name: "page", title: "页码", type: "page" },
+        { name: "page", title: "页码", type: "page", startPage: 1 },
         { name: "limit", title: "🔢 每页数量", type: "constant", value: "20" }
       ]
     },
@@ -752,7 +752,7 @@ WidgetMetadata = {
               value: "https://www.imdb.com/chart/tvmeter/?ref_=nv_tvv_mptv" }
           ]
         },
-        { name: "page", title: "页码", type: "page" },
+        { name: "page", title: "页码", type: "page", startPage: 1 },
         { name: "limit", title: "🔢 每页数量", type: "constant", value: "20" }
       ]
     },
@@ -764,7 +764,7 @@ WidgetMetadata = {
     functionName: "fetchRecentHot_bg",
     cacheDuration: 3600,
     params: [
-        { name: "page", title: "页码", type: "page" }
+        { name: "page", title: "页码", type: "page", startPage: 1 }
     ]
 },
 {
@@ -920,7 +920,7 @@ WidgetMetadata = {
                 { title: "名称", value: "title" }    
             ] 
         },
-        { name: "page", title: "页码", type: "page" }
+        { name: "page", title: "页码", type: "page", startPage: 1 }
     ]
 },
 {
@@ -1081,7 +1081,7 @@ WidgetMetadata = {
                 { title: "名称", value: "title" }    
             ]
         },
-        { name: "page", title: "页码", type: "page" }
+        { name: "page", title: "页码", type: "page", startPage: 1 }
         ]
     }
   ]
@@ -2401,17 +2401,36 @@ async function loadDetail(link) {
 async function __ysOrig_loadDoubanItemsFromApi(params = {}) {
   const { start, limit } = calculatePagination(params);
   const url = params.url;
-  const apiUrl = `${url}?start=${start}&count=${limit}&updated_at&items_only=1&for_mobile=1`;
   const listIdMatch = params.url.match(/subject_collection\/(\w+)/);
   const referer = listIdMatch ? `https://m.douban.com/subject_collection/${listIdMatch[1]}/` : 'https://m.douban.com/';
-  const response = await Widget.http.get(apiUrl, {
-    headers: {
-      Referer: referer,
-      "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1",
-    },
-  });
-  
-  const items = response.data.subject_collection_items;
+  const headers = {
+    Referer: referer,
+    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1",
+  };
+  // 豆瓣接口偶有短页（start=20&count=20 只回 19 条）：宿主以「返回数<limit」判末页时会提前停，
+  // 故按 total 补抓后续窗口凑满 limit（去重），真末页才允许短页。
+  const items = [];
+  const seenIds = new Set();
+  let total = Infinity;
+  let cursor = start;
+  while (items.length < limit && cursor < total) {
+    const need = limit - items.length;
+    const apiUrl = `${url}?start=${cursor}&count=${need}&updated_at&items_only=1&for_mobile=1`;
+    const response = await Widget.http.get(apiUrl, { headers: headers });
+    const data = response.data || {};
+    if (typeof data.total === "number") total = data.total;
+    const chunk = Array.isArray(data.subject_collection_items) ? data.subject_collection_items : [];
+    if (chunk.length === 0) break;
+    cursor += chunk.length;
+    for (const it of chunk) {
+      const key = String(it && it.id);
+      if (seenIds.has(key)) continue;
+      seenIds.add(key);
+      items.push(it);
+      if (items.length >= limit) break;
+    }
+    // cursor 按接口窗口位置推进，chunk 非空即前进，不会死循环
+  }
   const processedItems = items.map((item) => {
     let genres = item.genres;
     
@@ -2694,6 +2713,9 @@ function detectAndAssignTypePreferences(items) {
 }
 
 async function __ysOrig_loadDoubanHotListWithTmdb(params = {}) {
+  // 实时热榜为固定 10 条：第二页起返回 [] 让宿主正常判末页，
+  // 避免重复返回同一批条目被宿主去重后误判异常。
+  if ((parseInt(params.page) || 1) > 1) return [];
   const url = params.url;
   
   const uriMatch = url.match(/uri=([^&]+)/);

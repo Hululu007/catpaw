@@ -9,7 +9,7 @@ WidgetMetadata = {
   description: "骨朵、平台剧场、流媒体 TOP 10、爱优腾芒哔看点与动画疯人气榜（角标补丁版：补 TMDB 总集数/评分，当前集数三源取大——豆瓣/TMDB 播出日期/动漫共和国，含英/西语/台/欧美动画派生频道）",
   author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
   site: "https://t.me/MakkaPakkaOvO",
-  version: "2.2.6",
+  version: "2.2.7",
   requiredVersion: "0.0.1",
 
   modules: [
@@ -1130,10 +1130,10 @@ const DmghgCur = {
 };
 
 const TmdbInfo = {
-  empty() { return { total: 0, ended: false, vote: 0, cur: 0, airCur: -1, genres: [], origin: [], lang: "", seasons: [] }; },
-  // v2.2.6：缓存键升 v2，刷掉 v2.2.5 可能写入的失败缓存（airCur=-1 曾被当有效值缓存 12 小时，
-  // 导致同一部剧在不同频道集数不一致且自愈不了）
-  key(id) { return "tmdbinfo:v2:" + id; },
+  empty() { return { total: 0, maintained: 0, ended: false, vote: 0, cur: 0, airCur: -1, genres: [], origin: [], lang: "", seasons: [], hasNext: false, hasNextKnown: false }; },
+  // v2.2.7：缓存键升 v3，刷掉 v2.2.6 的旧口径缓存（total 只取 number_of_episodes、
+  // 无 hasNext 字段；新口径见 _fetchOne 三口径取大与 apply 完结判定收紧）
+  key(id) { return "tmdbinfo:v3:" + id; },
   // TMDB 请求并发上限 + 失败重试一次：首页多行并发调用时无上限爆发会触发限流，
   // season 请求失败曾使 airCur=-1 并被缓存，频道间集数就此分叉
   _sem: 0,
@@ -1233,14 +1233,21 @@ const TmdbInfo = {
       info.seasons = (Array.isArray(d.seasons) ? d.seasons : [])
         .map(x => [Math.floor(Number(x && x.season_number)) || 0, Math.floor(Number(x && x.episode_count)) || 0])
         .filter(pair => pair[0] > 0);
-      info.total = Math.floor(Number(d.number_of_episodes)) || 0;
-      if (!info.total) info.total = info.seasons.reduce((sum, pair) => sum + pair[1], 0);
       info.ended = /^(Ended|Canceled)$/i.test(String(d.status || ""));
       info.vote = Number(d.vote_average) || 0;
       const last = d.last_episode_to_air;
       if (last && Number(last.season_number) > 0 && Number(last.episode_number) > 0) {
         info.cur = this.cumulative(info.seasons, Number(last.season_number), Number(last.episode_number));
       }
+      // v2.2.7 总集数三口径取大（与动漫共和国 v2.2.14 同口径）：TMDB 的
+      // number_of_episodes 对长寿剧会滞后于 seasons 集数与 last_episode_to_air
+      // （实测武神主宰 number=702、seasons 求和=720、last=715）；旧口径优先
+      // number 时 cur 一旦追上滞后总数就被钳回并误判「全N集」完结。
+      const seasonsSum = info.seasons.reduce((sum, pair) => sum + pair[1], 0);
+      info.maintained = Math.max(Math.floor(Number(d.number_of_episodes)) || 0, seasonsSum);
+      info.total = Math.max(info.maintained, info.cur || 0);
+      info.hasNext = !!d.next_episode_to_air;
+      info.hasNextKnown = true;
       info.origin = (Array.isArray(d.origin_country) ? d.origin_country : []).map(c => String(c || "").toUpperCase()).filter(Boolean);
       info.lang = String(d.original_language || "").toLowerCase();
       info.genres = (Array.isArray(d.genres) ? d.genres : []).map(g => Math.floor(Number(g && g.id)) || 0).filter(x => x > 0);
@@ -1289,11 +1296,20 @@ const TmdbInfo = {
           try { dmgCur = await DmghgCur.fetch(it.title, Number(m[1])); } catch (e) { dmgCur = 0; }
         }
         let cur = Math.max(baseCur, tmdbCur, dmgCur, (!st.ended && info.cur > 0) ? info.cur : 0);
-        if (total > 0 && cur > total) cur = total;
         const unit = st.unit || "集";
-        const ended = info.ended || !!st.ended || (total > 0 && cur > 0 && cur >= total);
+        // v2.2.7 完结判定收紧（与动漫共和国 v2.2.14 同口径）：cur>=total 单独不再
+        // 判完结——TMDB 总数随播出上调、口径滞后时旧总数会把连载剧误判完结；
+        // 须 TMDB 确认无下一集排期（hasNextKnown && !hasNext）才成立。有排期或
+        // 总数已小于 cur 时总数视为滞后：不钳 cur、不发总集数 tag（防模板拼假「全N集」）。
+        // 审计修正：占位条目（number=1、seasons 求和远小于 cur、无排期数据）不是
+        // 「确认无下一集」——cur 须追平 TMDB 维护口径总数（max(number, 分季求和)，
+        // 不含 last_episode_to_air 撑起的部分）才判完结，否则连载剧仍显「全N集」。
+        const maintained = typeof info.maintained === "number" ? info.maintained : total;
+        const cappedEnded = total > 0 && cur >= total && cur <= maintained && info.hasNextKnown && !info.hasNext;
+        const ended = info.ended || !!st.ended || cappedEnded;
+        const emitTotal = total > 0 && !(cur >= 1 && total < cur) && !(cur >= 1 && total === cur && !ended);
         let dur = "";
-        if (ended) { const t = total > 0 ? total : cur; if (t > 0) dur = "全" + t + unit; }
+        if (ended) { const t = Math.max(total, cur); if (t > 0) dur = "全" + t + unit; }
         else if (st.se && it.durationText && cur === baseCur) dur = it.durationText;
         else if (cur > 0 && st.cur === cur && it.durationText) dur = it.durationText;
         else if (cur > 0) dur = "更新至" + cur + unit;
@@ -1303,7 +1319,7 @@ const TmdbInfo = {
         const sep = it.genreTitle && it.genreTitle.indexOf(" / ") >= 0 ? " / " : ",";
         let gt = it.genreTitle || "";
         if (rating > 0 && gt.indexOf("★") < 0) gt = gt ? gt + sep + "★" + (Math.round(rating * 10) / 10).toFixed(1) : "★" + (Math.round(rating * 10) / 10).toFixed(1);
-        if (total > 0) gt = gt ? gt + sep + "总" + total + "集" : "总" + total + "集";
+        if (emitTotal) gt = gt ? gt + sep + "总" + total + "集" : "总" + total + "集";
         if (gt) it.genreTitle = gt;
       }).catch(() => {}));
     }

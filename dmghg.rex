@@ -12,7 +12,7 @@
       "id": "rex.dmghg",
       "requiredVersion": "0.0.1",
       "title": "动漫共和国",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.dmghg.js?v=2219",
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.dmghg.2219.js",
       "version": "2.2.19"
     }
   ]

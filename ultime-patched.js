@@ -16,7 +16,7 @@ var WidgetMetadata = {
     title: "终极聚合（角标补丁版）",
     description: "动漫、影剧、综艺、流行风向与平台分流一网打尽（角标补丁版，基于上游 1.4.0：补 TMDB 总集数/当前集数/评分，列表副标题剧集年月+集数、电影年月+评分）",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
-    version: "1.4.6",
+    version: "1.4.7",
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -1327,7 +1327,7 @@ function pickTitledBackdrop(images) {
 const UltimeInfo = {
   empty() { return { total: 0, maintained: 0, ended: false, vote: 0, cur: 0, airCur: -1, genres: [], seasons: [], hasNext: false, hasNextKnown: false, poster: "", backdrop: "", firstAir: "", title: "", overview: "" }; },
   // 缓存键升 v1（本补丁首版）；连载 12 小时/完结 30 天/无总集数 7 天，与平台补丁同 TTL
-  key(mediaType, id) { return "ultimeinfo:v2:" + mediaType + ":" + id; },
+  key(mediaType, id) { return "ultimeinfo:v3:" + mediaType + ":" + id; },
   _sem: 0,
   _queue: [],
   _inflight: {},
@@ -1342,8 +1342,15 @@ const UltimeInfo = {
     if (next) next();
   },
   async detailGet(api) {
-    try { return await this.tmdbGet(api, { language: "zh-CN", append_to_response: "images", include_image_language: "zh,en,null" }); }
-    catch (e) { return await this.tmdbGet(api, { language: "zh-CN" }); }
+    let d;
+    try { d = await this.tmdbGet(api, { language: "zh-CN", append_to_response: "images", include_image_language: "zh,en,null" }); }
+    catch (e) { d = await this.tmdbGet(api, { language: "zh-CN" }); }
+    // App 内 Widget.tmdb 代理可能剥离 append_to_response（测试页代理透传、真机无艺术字实证），
+    // images 缺失时走独立 images 接口兜底（普通路径，代理必透传）；失败不影响富集主流程
+    if (d && typeof d === "object" && !d.images) {
+      try { d.images = await this.tmdbGet(api + "/images", { include_image_language: "zh,en,null" }); } catch (e) {}
+    }
+    return d;
   },
   async tmdbGet(api, params) {
     await this._acquire();

@@ -12,8 +12,8 @@
       "id": "rex.platform.patched",
       "requiredVersion": "0.0.1",
       "title": "平台剧场（角标补丁版）",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform.patched.2213.js",
-      "version": "2.2.13"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.platform.patched.2214.js",
+      "version": "2.2.14"
     },
     {
       "author": "MakkaPakka518（补丁版）",
@@ -22,8 +22,8 @@
       "id": "rex.ultime.patched",
       "requiredVersion": "0.0.1",
       "title": "终极聚合（角标补丁版）",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.ultime.patched.146.js",
-      "version": "1.4.6"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.ultime.patched.147.js",
+      "version": "1.4.7"
     },
     {
       "author": "阿米诺斯（修复版）",

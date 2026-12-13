@@ -9,7 +9,7 @@ WidgetMetadata = {
   description: "骨朵、平台剧场、流媒体 TOP 10、爱优腾芒哔看点与动画疯人气榜与新剧即将上线（角标补丁版，基于上游 2.3.3：补 TMDB 总集数/评分，当前集数三源取大——豆瓣/TMDB 播出日期/动漫共和国，含英/西语/台/欧美动画派生频道；v2.2.9 补 TOP10/骨朵/巴哈姆特首页副标题通道，芒果与排名版 TOP10 列表页副标题富集）",
   author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
   site: "https://t.me/MakkaPakkaOvO",
-  version: "2.2.13",
+  version: "2.2.14",
   requiredVersion: "0.0.1",
 
   modules: [
@@ -1308,7 +1308,7 @@ const TmdbInfo = {
   empty() { return { total: 0, maintained: 0, ended: false, vote: 0, cur: 0, airCur: -1, genres: [], origin: [], lang: "", seasons: [], hasNext: false, hasNextKnown: false, poster: "", backdrop: "", firstAir: "" }; },
   // v2.2.8：缓存键升 v4，刷掉 v3 的旧口径缓存（v3 条目无 poster/backdrop/firstAir，
   // 动画疯等无海报源回填时会读不到；新口径见 _fetchOne 回填字段）
-  key(id) { return "tmdbinfo:v5:" + id; },
+  key(id) { return "tmdbinfo:v6:" + id; },
   // TMDB 请求并发上限 + 失败重试一次：首页多行并发调用时无上限爆发会触发限流，
   // season 请求失败曾使 airCur=-1 并被缓存，频道间集数就此分叉
   _sem: 0,
@@ -1325,8 +1325,15 @@ const TmdbInfo = {
     if (next) next();
   },
   async detailGet(api) {
-    try { return await this.tmdbGet(api, { language: "zh-CN", append_to_response: "images", include_image_language: "zh,en,null" }); }
-    catch (e) { return await this.tmdbGet(api, { language: "zh-CN" }); }
+    let d;
+    try { d = await this.tmdbGet(api, { language: "zh-CN", append_to_response: "images", include_image_language: "zh,en,null" }); }
+    catch (e) { d = await this.tmdbGet(api, { language: "zh-CN" }); }
+    // App 内 Widget.tmdb 代理可能剥离 append_to_response（测试页代理透传、真机无艺术字实证），
+    // images 缺失时走独立 images 接口兜底（普通路径，代理必透传）；失败不影响富集主流程
+    if (d && typeof d === "object" && !d.images) {
+      try { d.images = await this.tmdbGet(api + "/images", { include_image_language: "zh,en,null" }); } catch (e) {}
+    }
+    return d;
   },
   async tmdbGet(api, params) {
     await this._acquire();

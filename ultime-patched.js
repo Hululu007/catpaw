@@ -16,7 +16,7 @@ var WidgetMetadata = {
     title: "终极聚合（角标补丁版）",
     description: "动漫、影剧、综艺、流行风向与平台分流一网打尽（角标补丁版，基于上游 1.4.0：补 TMDB 总集数/当前集数/评分，列表副标题剧集年月+集数、电影年月+评分）",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
-    version: "1.4.4",
+    version: "1.4.5",
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -200,6 +200,12 @@ var WidgetMetadata = {
                     enumOptions: [
                         { title: "🇨🇳 热门国产剧", value: "db_tv_cn" }, { title: "🎤 热门综艺", value: "db_variety" }, { title: "🎬 热门电影", value: "db_movie" }, { title: "🇺🇸 热门美剧", value: "db_tv_us" }
                     ]
+                },
+                {
+                    // 轮播 banner 行专用：开时只返裸 tmdb 身份，宿主原生渲染
+                    // logo 特效标题图/背景/多源评分（与原版一致）；关时走角标富集
+                    name: "native", title: "原生渲染（轮播）", type: "enumeration", value: "off",
+                    enumOptions: [ { title: "关（角标富集）", value: "off" }, { title: "开（原版轮播）", value: "on" } ]
                 },
                 { name: "page", title: "页码", type: "page", startPage: 1 }
             ]
@@ -1544,6 +1550,10 @@ function toRexTmdbIdentities(items) {
 function enrichRoute(handler) {
     return async function(params = {}) {
         const identities = toRexTmdbIdentities(await handler(params));
+        // native=on（首页轮播 banner 行）：不富集转 url 型，只返裸 tmdb 身份，
+        // 宿主按原版原生渲染 logo 特效标题图、背景图与多源评分；
+        // url 型条目宿主只会显示纯文本标题（2026-12-13 用户截图实证）
+        if (params.native === "on") return identities;
         return UltimeInfo.apply(identities);
     };
 }

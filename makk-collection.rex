@@ -22,8 +22,8 @@
       "id": "rex.ultime.patched",
       "requiredVersion": "0.0.1",
       "title": "终极聚合（角标补丁版）",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.ultime-patched.js?v=144",
-      "version": "1.4.4"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.ultime-patched.js?v=145",
+      "version": "1.4.5"
     },
     {
       "author": "阿米诺斯（修复版）",

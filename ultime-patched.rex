@@ -12,7 +12,7 @@
       "id": "rex.ultime.patched",
       "requiredVersion": "0.0.1",
       "title": "终极聚合（角标补丁版）",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.ultime-patched.js?v=146",
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/51e121c90ebdd9cb51711226b30d0cf38c0acbe0/rex.ultime-patched.js",
       "version": "1.4.6"
     }
   ]

@@ -9,7 +9,7 @@ WidgetMetadata = {
   description: "骨朵、平台剧场、流媒体 TOP 10、爱优腾芒哔看点与动画疯人气榜与新剧即将上线（角标补丁版，基于上游 2.3.3：补 TMDB 总集数/评分，当前集数三源取大——豆瓣/TMDB 播出日期/动漫共和国，含英/西语/台/欧美动画派生频道；v2.2.9 补 TOP10/骨朵/巴哈姆特首页副标题通道，芒果与排名版 TOP10 列表页副标题富集）",
   author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
   site: "https://t.me/MakkaPakkaOvO",
-  version: "2.2.12",
+  version: "2.2.13",
   requiredVersion: "0.0.1",
 
   modules: [
@@ -1285,11 +1285,30 @@ const DmghgCur = {
   }
 };
 
+
+// 带剧名 backdrop 选图（2026-12-13 用户截图：原版横图带剧名艺术字、修复版无字剧照）。
+// 根因：原版返裸 tmdb 身份，宿主原生渲染时从 TMDB images 里选带语言标记的 backdrop；
+// 富集转 url 型后 backdropPath 写死 detail 的 backdrop_path（主图多为无字 iso_639_1=null）。
+// 修法：detail 请求 append_to_response=images 同请求带回图库（不加请求数），
+// 优先 zh、其次 en、再其它带语言标记图（同语言按评分/票数/宽度取优），无带字图回退 backdrop_path。
+function pickTitledBackdrop(images) {
+  const list = (images && Array.isArray(images.backdrops)) ? images.backdrops : [];
+  const titled = list.filter(b => b && b.file_path && b.iso_639_1 &&
+    (!b.aspect_ratio || (b.aspect_ratio > 1.5 && b.aspect_ratio < 2.1)));
+  if (!titled.length) return "";
+  const rank = b => b.iso_639_1 === "zh" ? 0 : (b.iso_639_1 === "en" ? 1 : 2);
+  titled.sort((a, b) => rank(a) - rank(b) ||
+    (Number(b.vote_average) || 0) - (Number(a.vote_average) || 0) ||
+    (Number(b.vote_count) || 0) - (Number(a.vote_count) || 0) ||
+    (Number(b.width) || 0) - (Number(a.width) || 0));
+  return String(titled[0].file_path || "");
+}
+
 const TmdbInfo = {
   empty() { return { total: 0, maintained: 0, ended: false, vote: 0, cur: 0, airCur: -1, genres: [], origin: [], lang: "", seasons: [], hasNext: false, hasNextKnown: false, poster: "", backdrop: "", firstAir: "" }; },
   // v2.2.8：缓存键升 v4，刷掉 v3 的旧口径缓存（v3 条目无 poster/backdrop/firstAir，
   // 动画疯等无海报源回填时会读不到；新口径见 _fetchOne 回填字段）
-  key(id) { return "tmdbinfo:v4:" + id; },
+  key(id) { return "tmdbinfo:v5:" + id; },
   // TMDB 请求并发上限 + 失败重试一次：首页多行并发调用时无上限爆发会触发限流，
   // season 请求失败曾使 airCur=-1 并被缓存，频道间集数就此分叉
   _sem: 0,
@@ -1304,6 +1323,10 @@ const TmdbInfo = {
     this._sem--;
     const next = this._queue.shift();
     if (next) next();
+  },
+  async detailGet(api) {
+    try { return await this.tmdbGet(api, { language: "zh-CN", append_to_response: "images", include_image_language: "zh,en,null" }); }
+    catch (e) { return await this.tmdbGet(api, { language: "zh-CN" }); }
   },
   async tmdbGet(api, params) {
     await this._acquire();
@@ -1384,7 +1407,7 @@ const TmdbInfo = {
   async _fetchOne(id) {
     let info = this.empty();
     try {
-      const d = await this.tmdbGet("tv/" + id, { language: "zh-CN" });
+      const d = await this.detailGet("tv/" + id);
       if (!d || typeof d !== "object") return info;
       info.seasons = (Array.isArray(d.seasons) ? d.seasons : [])
         .map(x => [Math.floor(Number(x && x.season_number)) || 0, Math.floor(Number(x && x.episode_count)) || 0])
@@ -1408,7 +1431,8 @@ const TmdbInfo = {
       info.lang = String(d.original_language || "").toLowerCase();
       info.genres = (Array.isArray(d.genres) ? d.genres : []).map(g => Math.floor(Number(g && g.id)) || 0).filter(x => x > 0);
       info.poster = String(d.poster_path || "");
-      info.backdrop = String(d.backdrop_path || "");
+      info.backdrop = pickTitledBackdrop(d.images) || String(d.backdrop_path || "");
+      info.backdropTitled = !!pickTitledBackdrop(d.images);
       info.firstAir = String(d.first_air_date || d.release_date || "");
       if (!info.ended) {
         try { info.airCur = await this.fetchAir(id, info); } catch (e) { info.airCur = -2; }
@@ -1480,7 +1504,7 @@ const TmdbInfo = {
         if (rating > 0) it.rating = Math.round(rating * 10) / 10;
         // 海报/首播日回填：仅补条目缺失的字段（动画疯等源无海报数据时用 TMDB detail 补齐）
         if (!it.posterPath && info.poster) it.posterPath = info.poster;
-        if (!it.backdropPath && info.backdrop) it.backdropPath = info.backdrop;
+        if (info.backdrop && (info.backdropTitled || !it.backdropPath)) it.backdropPath = info.backdrop;
         if (!it.releaseDate && info.firstAir) it.releaseDate = info.firstAir;
         // 当前集数三源取大：豆瓣 episodeText / TMDB 分集播出日期累计 / 动漫共和国 continu（动画）
         const firstLine = typeof it.description === "string" ? it.description.split("\n")[0] : "";

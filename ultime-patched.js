@@ -16,7 +16,7 @@ var WidgetMetadata = {
     title: "终极聚合（角标补丁版）",
     description: "动漫、影剧、综艺、流行风向与平台分流一网打尽（角标补丁版，基于上游 1.4.0：补 TMDB 总集数/当前集数/评分，列表副标题剧集年月+集数、电影年月+评分）",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
-    version: "1.4.5",
+    version: "1.4.6",
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -1305,10 +1305,29 @@ const DynamicDataProcessor = (() => {
 // 输出形态遵循 13.8/13.10/13.11 定版：tmdb 型条目会被宿主用 TMDB 元数据重建并覆盖
 // 模块自加字段，故转 type:"url" 自带字段，剥离全部 TMDB 身份字段（身份只编码进 link），
 // link 用自有协议 ultime:tv:{id}，loadDetail 还原 tmdb 条目进原生详情页。
+
+// 带剧名 backdrop 选图（2026-12-13 用户截图：原版横图带剧名艺术字、修复版无字剧照）。
+// 根因：原版返裸 tmdb 身份，宿主原生渲染时从 TMDB images 里选带语言标记的 backdrop；
+// 富集转 url 型后 backdropPath 写死 detail 的 backdrop_path（主图多为无字 iso_639_1=null）。
+// 修法：detail 请求 append_to_response=images 同请求带回图库（不加请求数），
+// 优先 zh、其次 en、再其它带语言标记图（同语言按评分/票数/宽度取优），无带字图回退 backdrop_path。
+function pickTitledBackdrop(images) {
+  const list = (images && Array.isArray(images.backdrops)) ? images.backdrops : [];
+  const titled = list.filter(b => b && b.file_path && b.iso_639_1 &&
+    (!b.aspect_ratio || (b.aspect_ratio > 1.5 && b.aspect_ratio < 2.1)));
+  if (!titled.length) return "";
+  const rank = b => b.iso_639_1 === "zh" ? 0 : (b.iso_639_1 === "en" ? 1 : 2);
+  titled.sort((a, b) => rank(a) - rank(b) ||
+    (Number(b.vote_average) || 0) - (Number(a.vote_average) || 0) ||
+    (Number(b.vote_count) || 0) - (Number(a.vote_count) || 0) ||
+    (Number(b.width) || 0) - (Number(a.width) || 0));
+  return String(titled[0].file_path || "");
+}
+
 const UltimeInfo = {
   empty() { return { total: 0, maintained: 0, ended: false, vote: 0, cur: 0, airCur: -1, genres: [], seasons: [], hasNext: false, hasNextKnown: false, poster: "", backdrop: "", firstAir: "", title: "", overview: "" }; },
   // 缓存键升 v1（本补丁首版）；连载 12 小时/完结 30 天/无总集数 7 天，与平台补丁同 TTL
-  key(mediaType, id) { return "ultimeinfo:v1:" + mediaType + ":" + id; },
+  key(mediaType, id) { return "ultimeinfo:v2:" + mediaType + ":" + id; },
   _sem: 0,
   _queue: [],
   _inflight: {},
@@ -1321,6 +1340,10 @@ const UltimeInfo = {
     this._sem--;
     const next = this._queue.shift();
     if (next) next();
+  },
+  async detailGet(api) {
+    try { return await this.tmdbGet(api, { language: "zh-CN", append_to_response: "images", include_image_language: "zh,en,null" }); }
+    catch (e) { return await this.tmdbGet(api, { language: "zh-CN" }); }
   },
   async tmdbGet(api, params) {
     await this._acquire();
@@ -1402,19 +1425,20 @@ const UltimeInfo = {
     let info = this.empty();
     try {
       if (mediaType === "movie") {
-        const d = await this.tmdbGet("movie/" + id, { language: "zh-CN" });
+        const d = await this.detailGet("movie/" + id);
         if (!d || typeof d !== "object") return info;
         info.vote = Number(d.vote_average) || 0;
         info.genres = (Array.isArray(d.genres) ? d.genres : []).map(g => Math.floor(Number(g && g.id)) || 0).filter(x => x > 0);
         info.poster = String(d.poster_path || "");
-        info.backdrop = String(d.backdrop_path || "");
+        info.backdrop = pickTitledBackdrop(d.images) || String(d.backdrop_path || "");
+        info.backdropTitled = !!pickTitledBackdrop(d.images);
         info.firstAir = String(d.release_date || "");
         info.title = String(d.title || "");
         info.overview = String(d.overview || "");
         this.write(mediaType, id, info);
         return info;
       }
-      const d = await this.tmdbGet("tv/" + id, { language: "zh-CN" });
+      const d = await this.detailGet("tv/" + id);
       if (!d || typeof d !== "object") return info;
       info.seasons = (Array.isArray(d.seasons) ? d.seasons : [])
         .map(x => [Math.floor(Number(x && x.season_number)) || 0, Math.floor(Number(x && x.episode_count)) || 0])
@@ -1434,7 +1458,8 @@ const UltimeInfo = {
       info.hasNextKnown = true;
       info.genres = (Array.isArray(d.genres) ? d.genres : []).map(g => Math.floor(Number(g && g.id)) || 0).filter(x => x > 0);
       info.poster = String(d.poster_path || "");
-      info.backdrop = String(d.backdrop_path || "");
+      info.backdrop = pickTitledBackdrop(d.images) || String(d.backdrop_path || "");
+        info.backdropTitled = !!pickTitledBackdrop(d.images);
       info.firstAir = String(d.first_air_date || "");
       info.title = String(d.name || d.title || "");
       info.overview = String(d.overview || "");

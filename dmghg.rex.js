@@ -16,17 +16,18 @@
 var WidgetMetadata = {
     id: "rex.dmghg",
     title: "动漫共和国",
-    version: "2.2.19",
+    version: "2.2.20",
     requiredVersion: "0.0.7",
     contentType: "video",
     detailCacheDuration: 600,
-    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.17：首页副标题年月·更新时间，列表页过百只写当前集数；播出角标）",
+    description: "动漫共和国视频源：日漫、国漫、剧场、美漫、特摄等分类浏览、搜索与播放。（v2.2.20：国漫 native 轮播原生条目；播出角标）",
     author: "dmghg",
     modules: [
         {id: "ch21", title: "国漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
             {name: "channel", title: "频道", type: "constant", value: "21"},
             {name: "sortBy", title: "排序", type: "enumeration", enumOptions: [{title: "最新更新", value: "addtime"}, {title: "热门", value: "hits"}, {title: "综合排序", value: "default"}]},
             {name: "airing", title: "播出角标", type: "enumeration", value: "on", enumOptions: [{title: "显示更新集数", value: "on"}, {title: "关闭", value: "off"}]},
+            {name: "native", title: "原生渲染（轮播）", type: "enumeration", value: "off", enumOptions: [{title: "关（角标富集）", value: "off"}, {title: "开（原版轮播）", value: "on"}]},
             {name: "page", title: "页码", type: "page"}
         ]},
         {id: "ch20", title: "日漫", functionName: "loadList", type: "video", cacheDuration: 1800, params: [
@@ -753,6 +754,13 @@ function nextAirLine(schedule, episode, now) {
 function airingOn(params) {
     return String((params && params.airing) || "on") !== "off";
 }
+// 原生渲染开关 (v2.2.20, 首页轮播 banner 行专用, 仅国漫入口声明): native=on 时
+// 只返裸 tmdb 身份 {id:"tv.<id>", type:"tmdb"}, 宿主原生渲染 logo 特效标题图/
+// 背景图/多源评分 (经验库 14.12, 与终极聚合 native 同口径); 富集 url 型即丢艺术字。
+// 缺省/未知按 off, 默认行为不变。无 TMDB 匹配条目在 native 下过滤 (见 resolveTmdb)。
+function nativeOn(params) {
+    return String((params && params.native) || "off") === "on";
+}
 // url 型条目 (未绑定) 角标: subtitle 即 continu 原文, 集数写 durationText; 首页副标题
 // 由模板拼排期原文 (未绑定无 TMDB 年月, 只显更新时间), 列表页 subtitle 另行降级。
 // v2.2.9 按 MakkaPakka 样式对齐: description 首行 episodeText (组件样式解析通道之一),
@@ -807,7 +815,7 @@ async function loadList(params) {
     // 全部约等于请求时刻, 与原生序逆序 105/199), 按它重排等于按同步秒数洗牌, 故不重排。
     var data = await apiGetRetry("/pc/video/list", {channel: channel, page: page, limit: PAGE_SIZE, sort: sort}, 10);
     var items = (data && Array.isArray(data.items) ? data.items : []).map(mapItem).filter(Boolean);
-    return await resolveTmdb(items, undefined, airingOn(params));
+    return await resolveTmdb(items, undefined, airingOn(params), nativeOn(params));
 }
 // ===== 搜索 =====
 // 上游搜索实测 (2026-12-05): 标题包含匹配 (另有别名匹配, 如搜海贼王返回航海王剧场版),
@@ -850,7 +858,7 @@ function matchTier(titleNorm, kwNorm) {
 // 关键词提取: App 按契约注入 params.keyword; 其余别名/嵌套/未知字段兜底只防调用方差异,
 // 含旧版保存参数把 keyword 覆盖成空字符串时从其他字段找回关键词的情形。
 var KEYWORD_ALIASES = ["keyword", "searchKeyword", "key", "q", "query", "text", "title", "name", "input", "wd", "kw", "searchText", "value"];
-var NON_KEYWORD_KEYS = {page: 1, offset: 1, channel: 1, sortBy: 1, sort: 1, airing: 1, language: 1, timezone: 1, userId: 1, configId: 1, type: 1, id: 1, link: 1, actionId: 1, itemId: 1, count: 1, folder: 1};
+var NON_KEYWORD_KEYS = {page: 1, offset: 1, channel: 1, sortBy: 1, sort: 1, airing: 1, native: 1, language: 1, timezone: 1, userId: 1, configId: 1, type: 1, id: 1, link: 1, actionId: 1, itemId: 1, count: 1, folder: 1};
 function keywordFromValue(v, depth) {
     if (v == null) return "";
     depth = depth || 0;
@@ -1303,7 +1311,7 @@ function cachedToMatch(c) {
 }
 // 输入 mapItem 产出的 url 型条目数组, 返回同序数组 (命中换 TMDB 绑定条目, 未命中原样;
 // airing=true 时绑定条目为角标 url 形态、未命中条目同样补 durationText 角标)。
-async function resolveTmdb(items, budgetMs, airing) {
+async function resolveTmdb(items, budgetMs, airing, native) {
     if (!items || !items.length) return items || [];
     var budget = (typeof budgetMs === "number" && budgetMs > 0) ? budgetMs : TMDB_RESOLVE_BUDGET_MS;
     var deadline = Date.now() + budget;
@@ -1408,6 +1416,20 @@ async function resolveTmdb(items, budgetMs, airing) {
                 tmdbCacheWrite(p.key, p.fallback);
             }
         });
+    }
+    if (native) {
+        // 轮播原生形态: 只返裸 tmdb 身份 (两字段, 与终极聚合 native 一致), 不带
+        // title/subtitle/poster 等富集字段, 宿主自行拉 logo/backdrop/评分。
+        // 无 TMDB 匹配 (含解析预算耗尽未决) 条目直接过滤——混入 url 型会丢艺术字
+        // 且轮播点开走不了原生详情; 同一 TMDB id 多条上游条目只留首条防重复轮播。
+        var seenNative = {}, nativeOut = [];
+        perItem.forEach(function (p) {
+            var tid = p.match ? Math.floor(Number(p.match.id) || 0) : 0;
+            if (!(tid > 0) || seenNative[tid]) return;
+            seenNative[tid] = 1;
+            nativeOut.push({id: "tv." + tid, type: "tmdb"});
+        });
+        return nativeOut;
     }
     return perItem.map(function (p) {
         if (p.match) return buildTmdbItem(p.item, p.match, airing);

@@ -1,0 +1,31 @@
+#!name=JavDB 分流
+#!desc=JavDB 核心/封面拼接/播放源/预告片元数据走代理，115 网盘直连。注意：核心需非日本节点、封面拼接（dmm.co.jp）需日本节点，Loon 规则策略只能写 PROXY、无法在规则内指定节点，需手动选节点；两个节点要求冲突时请自行拆分策略组后改对应规则策略名。
+#!author=danf
+#!homepage=https://github.com/q1azq1a/catpaw
+
+[Rule]
+# JavDB 核心（必须代理，使用非日本节点）
+DOMAIN-SUFFIX,jdforrepam.com,PROXY
+DOMAIN-SUFFIX,c0.jdbstatic.com,PROXY
+DOMAIN-SUFFIX,tp.spfcas.com,PROXY
+
+# 封面拼接（建议代理，必须使用日本节点）
+DOMAIN-SUFFIX,pics.dmm.co.jp,PROXY
+DOMAIN-SUFFIX,awsimgsrc.dmm.co.jp,PROXY
+
+# 播放源
+DOMAIN-SUFFIX,jable.tv,PROXY
+DOMAIN-SUFFIX,memojav.com,PROXY
+DOMAIN-SUFFIX,javp.cc,PROXY
+DOMAIN-SUFFIX,javp.cc.cd,PROXY
+DOMAIN-SUFFIX,missav.ai,PROXY
+
+# 预告片/元数据
+DOMAIN-SUFFIX,fourhoi.com,PROXY
+DOMAIN-SUFFIX,image.mgstage.com,PROXY
+
+# 115 网盘（直连）
+DOMAIN-SUFFIX,115.com,DIRECT
+DOMAIN-SUFFIX,webapi.115.com,DIRECT
+DOMAIN-SUFFIX,v.115.com,DIRECT
+DOMAIN-SUFFIX,cpats01.115.com,DIRECT

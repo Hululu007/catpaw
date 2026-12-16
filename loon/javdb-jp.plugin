@@ -1,0 +1,9 @@
+#!name=JavDB 封面拼接（日本节点）
+#!desc=封面拼接（dmm.co.jp）走代理，必须使用日本节点。JavDB 核心/播放源等需非日本节点，见 javdb.plugin，导入后两个插件分别选不同策略组/节点。
+#!author=danf
+#!homepage=https://github.com/q1azq1a/catpaw
+
+[Rule]
+# 封面拼接（建议代理，必须使用日本节点）
+DOMAIN-SUFFIX,pics.dmm.co.jp,PROXY
+DOMAIN-SUFFIX,awsimgsrc.dmm.co.jp,PROXY

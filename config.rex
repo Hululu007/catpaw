@@ -2,8 +2,8 @@
   "description": "",
   "icon": "",
   "logo": "",
-  "name": "「设」通用配置",
-  "title": "「设」通用配置",
+  "name": "dou",
+  "title": "dou",
   "widgets": [
     {
       "author": "danf",

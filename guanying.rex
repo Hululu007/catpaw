@@ -12,8 +12,8 @@
       "id": "rex.guanying",
       "requiredVersion": "0.0.1",
       "title": "「盘」观影",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.guanying.103.js",
-      "version": "1.0.3"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.guanying.104.js",
+      "version": "1.0.4"
     }
   ]
 }

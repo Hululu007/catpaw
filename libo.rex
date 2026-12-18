@@ -12,8 +12,8 @@
       "id": "rex.libo",
       "requiredVersion": "0.0.1",
       "title": "「盘」立播",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.libo.103.js",
-      "version": "1.0.3"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.libo.104.js",
+      "version": "1.0.4"
     }
   ]
 }

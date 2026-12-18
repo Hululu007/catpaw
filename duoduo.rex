@@ -12,8 +12,8 @@
       "id": "rex.duoduo",
       "requiredVersion": "0.0.1",
       "title": "「盘」多多",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.duoduo.103.js",
-      "version": "1.0.3"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.duoduo.104.js",
+      "version": "1.0.4"
     }
   ]
 }

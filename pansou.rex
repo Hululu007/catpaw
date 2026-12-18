@@ -12,8 +12,8 @@
       "id": "rex.pansou",
       "requiredVersion": "0.0.1",
       "title": "PanSou",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.pansou.100.js",
-      "version": "1.0.0"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.pansou.101.js",
+      "version": "1.0.1"
     }
   ]
 }

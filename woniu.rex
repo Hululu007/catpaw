@@ -2,8 +2,8 @@
   "description": "",
   "icon": "",
   "logo": "",
-  "name": "蜗牛",
-  "title": "蜗牛",
+  "name": "「盘」蜗牛",
+  "title": "「盘」蜗牛",
   "widgets": [
     {
       "author": "danf",
@@ -11,9 +11,9 @@
       "icon": "",
       "id": "rex.woniu",
       "requiredVersion": "0.0.1",
-      "title": "蜗牛",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.woniu.101.js",
-      "version": "1.0.1"
+      "title": "「盘」蜗牛",
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.woniu.102.js",
+      "version": "1.0.2"
     }
   ]
 }

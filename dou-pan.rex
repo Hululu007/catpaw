@@ -12,8 +12,8 @@
       "id": "rex.dou",
       "requiredVersion": "0.0.1",
       "title": "「盘」聚合",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.dou.106.js",
-      "version": "1.0.6"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.dou.107.js",
+      "version": "1.0.7"
     }
   ]
 }

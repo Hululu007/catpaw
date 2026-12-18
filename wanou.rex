@@ -12,8 +12,8 @@
       "id": "rex.wanou",
       "requiredVersion": "0.0.1",
       "title": "「盘」玩偶",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.wanou.102.js",
-      "version": "1.0.2"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.wanou.103.js",
+      "version": "1.0.3"
     }
   ]
 }

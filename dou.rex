@@ -12,8 +12,8 @@
       "id": "rex.jianpian",
       "requiredVersion": "0.0.1",
       "title": "荐片",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.jianpian.102.js",
-      "version": "1.0.2"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.jianpian.103.js",
+      "version": "1.0.3"
     }
   ]
 }

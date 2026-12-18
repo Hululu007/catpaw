@@ -12,8 +12,8 @@
       "id": "rex.muou",
       "requiredVersion": "0.0.1",
       "title": "木偶",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.muou.100.js",
-      "version": "1.0.0"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.muou.101.js",
+      "version": "1.0.1"
     }
   ]
 }

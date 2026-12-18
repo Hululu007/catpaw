@@ -12,8 +12,8 @@
       "id": "rex.quanpan",
       "requiredVersion": "0.0.1",
       "title": "全盘搜",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.quanpan.101.js",
-      "version": "1.0.1"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.quanpan.102.js",
+      "version": "1.0.2"
     }
   ]
 }

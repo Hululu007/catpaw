@@ -1,0 +1,19 @@
+{
+  "description": "",
+  "icon": "",
+  "logo": "",
+  "name": "dou",
+  "title": "dou",
+  "widgets": [
+    {
+      "author": "danf",
+      "description": "",
+      "icon": "",
+      "id": "rex.dou",
+      "requiredVersion": "0.0.1",
+      "title": "「盘」聚合",
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.dou.102.js",
+      "version": "1.0.2"
+    }
+  ]
+}

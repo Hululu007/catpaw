@@ -2,8 +2,8 @@
   "description": "",
   "icon": "",
   "logo": "",
-  "name": "「盘」蜡笔",
-  "title": "「盘」蜡笔",
+  "name": "dou",
+  "title": "dou",
   "widgets": [
     {
       "author": "danf",
@@ -12,8 +12,8 @@
       "id": "rex.labi",
       "requiredVersion": "0.0.1",
       "title": "「盘」蜡笔",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.labi.105.js",
-      "version": "1.0.5"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.labi.110.js",
+      "version": "1.1.0"
     }
   ]
 }

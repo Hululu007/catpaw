@@ -2,8 +2,8 @@
   "description": "",
   "icon": "",
   "logo": "",
-  "name": "「盘」PanSou",
-  "title": "「盘」PanSou",
+  "name": "dou",
+  "title": "dou",
   "widgets": [
     {
       "author": "danf",
@@ -12,8 +12,8 @@
       "id": "rex.pansou",
       "requiredVersion": "0.0.1",
       "title": "「盘」PanSou",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.pansou.105.js",
-      "version": "1.0.5"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.pansou.110.js",
+      "version": "1.1.0"
     }
   ]
 }

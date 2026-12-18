@@ -12,8 +12,8 @@
       "id": "rex.shandian",
       "requiredVersion": "0.0.1",
       "title": "「盘」闪电",
-      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.shandian.104.js",
-      "version": "1.0.4"
+      "url": "https://raw.githubusercontent.com/q1azq1a/catpaw/main/rex.shandian.105.js",
+      "version": "1.0.5"
     }
   ]
 }
